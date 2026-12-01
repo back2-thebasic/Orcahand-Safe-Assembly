@@ -1,0 +1,2 @@
+# Keep extracted working copies out of the frozen handoff commit.
+/orcahand_training_workspace/
