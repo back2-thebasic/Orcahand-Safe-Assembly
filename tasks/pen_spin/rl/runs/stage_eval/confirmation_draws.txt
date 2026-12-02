@@ -1,0 +1,12 @@
+Written Tue Dec  1 22:44:52 PST 2026 BEFORE any confirmation result exists.
+Confirmation test, one pre-specified comparison: track003_37 vs track003_22 on draws no run has been evaluated or chosen on:
+ seeds 3000-4999, pushes, nominal physics (2000 clips) and seeds 11400-12199, pushes + randomized physics (800 clips);
+ sim2real on, joint speeds differenced, --disturb 1.0, full clip after a 1 s hold, deterministic policy.
+track003_37 replaces track003_22 only if it drops the pen significantly less often over the 2800 clips together
+(exact McNemar p < 0.05, no adjustment: a single comparison) and not significantly more often (p < 0.05) in either set alone.
+
+Result:
+track003_22: nominal 1959/2000  rp+push 746/800
+track003_37: nominal 1973/2000  rp+push 774/800
+track003_37 vs 22 (confirmation): nominal only22 11 only37 25 p=0.0288 | rp+push only22 12 only37 40 p=0.0001 | combined drops 22=95 37=53 only22 23 only37 65 p=0.0000 (exact 8.50111e-06)
+'onlyNN' = clips only track003_NN completes; exact McNemar p. track003_37 passes: fewer drops over the 2800 clips (p < 0.0001) and not more in either set.

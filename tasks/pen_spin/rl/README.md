@@ -15,18 +15,21 @@ docstring of `track_env.py`.
   model: servo command delay 0–40 ms, encoder bias and noise, and a camera
   model for the pen pose (calibration offset, jitter, 1–2 ticks of latency,
   dropped frames). About 210M steps, PPO with 10 environments.
-- The best policy so far, `runs/track003_22/`, continues it with disturbances: pushes
+- The best policy so far, `runs/track003_37/`, continues it with disturbances: pushes
   on the pen and kicks on the fingertips (Wuji's disturbance events, at the
   strengths of the group's config; `track_env.DISTURB`), and joint speeds
-  differenced from the reported angles, as on the hand. 430M steps in all, the
-  last 90M with the pushes and kicks 1.3 times as strong, the last 60M of
+  differenced from the reported angles, as on the hand. 490M steps in all, the
+  last 150M with the pushes and kicks 1.3 times as strong, the last 120M of
   those with a longer reward horizon (discount 0.995 instead of 0.99), and the
-  last 30M with twice the samples per update; `runs/track003_10/`,
-  `runs/track003_11/`, `runs/track003_12/`, `runs/track003_14/` and
-  `runs/track003_18/` are earlier stages. track003_22 drops the pen less often
-  than track003_14 and track003_18 under pushes but tracks slightly less
-  closely and shakes slightly more than track003_14 (see Results);
-  track003_14 is the alternative if shaking matters on the hand.
+  last 90M with more samples per update (twice track003_18's for 30M, then
+  four and eight times; track003_23, the four-times stage, is not kept in
+  git); `runs/track003_10/`, `runs/track003_11/`, `runs/track003_12/`,
+  `runs/track003_14/`, `runs/track003_18/` and `runs/track003_22/` are earlier
+  stages. track003_37 drops the pen less often than track003_22 under pushes,
+  with nominal and with randomized physics (see Confirmation draws), and
+  tracks as closely as track003_22; like track003_22, it tracks slightly less
+  closely and shakes slightly more than track003_14 (see Results), which is
+  the alternative if shaking matters on the hand.
 
 ## Results
 
@@ -56,17 +59,18 @@ for every run). All tests but the last have the delay and noise on and
 difference the joint speeds, as on the hand; "pushes" are the full-strength pen
 pushes and fingertip kicks.
 
-| Test | track003_8 | track003_9 | track003_10 | track003_11 | track003_12 | track003_13 | track003_14 | track003_18 | track003_22 (best so far) |
-|---|---|---|---|---|---|---|---|---|---|
-| No pushes, 100 clips | **100%**, 0.79 cm / 4.0° | **100%**, 0.79 cm / 5.9° | **100%**, 0.81 cm / 4.9° | 99%, 0.80 cm / 4.7° | **100%**, 0.79 cm / 5.1° | **100%**, 0.81 cm / 5.2° | **100%**, 0.78 cm / 5.6° | **100%**, 0.84 cm / 5.7° | **100%**, 0.83 cm / 5.8° |
-| No pushes, 100 random start frames | **100%** reach the end | 99% | 98% | 98% | 98% | **100%** | **100%** | **100%** | 99% |
-| No pushes, randomized physics, 200 clips | 96% | 93% | 93% | 96% | **98%** | 97% | **98%** | **98%** | **98%** |
-| Pushes at half strength, 100 clips | 88% | 95% | 96% | 98% | 97% | 97% | 98% | **100%** | **100%** |
-| … and randomized physics, 100 clips | 85% | 88% | 92% | 92% | 96% | 92% | 95% | 94% | **98%** |
-| Pushes, 200 clips | 66% | 86% | 92% | 93% | 92% | 94% | 92% | 96% | **99%** |
-| Pushes and randomized physics, 200 clips | 65% | 80% | 82% | 87% | 86% | 87% | 92% | 91% | **94%** |
-| No delay, noise or pushes, randomized physics, 200 clips | 98% | 90% | 95% | 92% | 95% | 92% | **99%** | 98% | 98% |
+| Test | track003_8 | track003_9 | track003_10 | track003_11 | track003_12 | track003_13 | track003_14 | track003_18 | track003_22 | track003_37 (best so far) |
+|---|---|---|---|---|---|---|---|---|---|---|
+| No pushes, 100 clips | **100%**, 0.79 cm / 4.0° | **100%**, 0.79 cm / 5.9° | **100%**, 0.81 cm / 4.9° | 99%, 0.80 cm / 4.7° | **100%**, 0.79 cm / 5.1° | **100%**, 0.81 cm / 5.2° | **100%**, 0.78 cm / 5.6° | **100%**, 0.84 cm / 5.7° | **100%**, 0.83 cm / 5.8° | **100%**, 0.83 cm / 5.8° |
+| No pushes, 100 random start frames | **100%** reach the end | 99% | 98% | 98% | 98% | **100%** | **100%** | **100%** | 99% | **100%** |
+| No pushes, randomized physics, 200 clips | 96% | 93% | 93% | 96% | 98% | 97% | 98% | 98% | 98% | **99.5%** |
+| Pushes at half strength, 100 clips | 88% | 95% | 96% | 98% | 97% | 97% | 98% | **100%** | **100%** | **100%** |
+| … and randomized physics, 100 clips | 85% | 88% | 92% | 92% | 96% | 92% | 95% | 94% | **98%** | 97% |
+| Pushes, 200 clips | 66% | 86% | 92% | 93% | 92% | 94% | 92% | 96% | 99% | **99.5%** |
+| Pushes and randomized physics, 200 clips | 65% | 80% | 82% | 87% | 86% | 87% | 92% | 91% | **94%** | **94%** |
+| No delay, noise or pushes, randomized physics, 200 clips | 98% | 90% | 95% | 92% | 95% | 92% | 99% | 98% | 98% | **99.5%** |
 
+track003_37's 99.5% are 199 of 200 clips (the suite prints them as 100%).
 track003_15–17, track003_19–21 and track003_23–36, later runs that were not
 kept (see the training history for what each was trained on from), are left
 out of this table; their outputs are in `runs/stage_eval/` too. A point or two is
@@ -77,11 +81,11 @@ speeds differenced (`evaluate.py --sim2real on --joint-vel diff --starts 0
 --seed-offset 200 --s2r-clips 800 --random-physics 400`, with `--disturb 1.0`
 for the pushes):
 
-| Further draws | track003_11 | track003_12 | track003_13 | track003_14 | track003_15 | track003_16 | track003_17 | track003_18 | track003_19 | track003_20 | track003_21 | track003_22 | track003_23 | track003_24 | track003_25 | track003_26 | track003_27 | track003_28 | track003_29 | track003_30 | track003_31 | track003_32 | track003_33 | track003_34 | track003_35 | track003_36 |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Pushes, 800 clips | 94.5% | 95.5% | 94.6% | 95.2% | 96.1% | 94.2% | 94.5% | 97.2% | 96.5% | 98.0% | 95.8% | 99.1% | 99.5% | 98.8% | 97.4% | 97.9% | 98.5% | 98.4% | 98.9% | 98.4% | 98.2% | 99.2% | 99.2% | 97.4% | 98.9% | 97.8% |
-| Pushes and randomized physics, 400 clips | 89.0% | 88.2% | 91.0% | 91.8% | 90.5% | 92.2% | 89.5% | 91.5% | 91.8% | 91.2% | 90.2% | 91.8% | 93.8% | 93.8% | 95.0% | 95.5% | 94.0% | 95.8% | 94.2% | 95.5% | 92.8% | 94.2% | 95.5% | 91.8% | 94.8% | 94.5% |
-| No pushes, randomized physics, 400 clips | 94.5% | 97.2% | 97.2% | 98.2% | 96.8% | 98.8% | 97.8% | 97.5% | 98.2% | 96.8% | 98.0% | 98.2% | 98.0% | 98.5% | 99.0% | 98.0% | 98.8% | 99.2% | 99.0% | 98.5% | 98.0% | 98.0% | 97.8% | 98.2% | 98.5% | 98.5% |
+| Further draws | track003_11 | track003_12 | track003_13 | track003_14 | track003_15 | track003_16 | track003_17 | track003_18 | track003_19 | track003_20 | track003_21 | track003_22 | track003_23 | track003_24 | track003_25 | track003_26 | track003_27 | track003_28 | track003_29 | track003_30 | track003_31 | track003_32 | track003_33 | track003_34 | track003_35 | track003_36 | track003_37 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Pushes, 800 clips | 94.5% | 95.5% | 94.6% | 95.2% | 96.1% | 94.2% | 94.5% | 97.2% | 96.5% | 98.0% | 95.8% | 99.1% | 99.5% | 98.8% | 97.4% | 97.9% | 98.5% | 98.4% | 98.9% | 98.4% | 98.2% | 99.2% | 99.2% | 97.4% | 98.9% | 97.8% | 99.4% |
+| Pushes and randomized physics, 400 clips | 89.0% | 88.2% | 91.0% | 91.8% | 90.5% | 92.2% | 89.5% | 91.5% | 91.8% | 91.2% | 90.2% | 91.8% | 93.8% | 93.8% | 95.0% | 95.5% | 94.0% | 95.8% | 94.2% | 95.5% | 92.8% | 94.2% | 95.5% | 91.8% | 94.8% | 94.5% | 94.8% |
+| No pushes, randomized physics, 400 clips | 94.5% | 97.2% | 97.2% | 98.2% | 96.8% | 98.8% | 97.8% | 97.5% | 98.2% | 96.8% | 98.0% | 98.2% | 98.0% | 98.5% | 99.0% | 98.0% | 98.8% | 99.2% | 99.0% | 98.5% | 98.0% | 98.0% | 97.8% | 98.2% | 98.5% | 98.5% | 99.0% |
 
 Under full pushes with nominal physics track003_11 to track003_17 stay within
 two points of each other (94.2–96.1%). With randomized physics, track003_12 drops the pen less often than
@@ -407,6 +411,24 @@ nominal physics, see Fresh draws below). Without pushes it tracks about as close
 (0.192 rad/s against 0.190; 0.194 against 0.192 under pushes), slightly less
 than track003_31 (0.200; 0.201 under pushes).
 
+track003_37, trained on from track003_23 with the samples per update doubled
+again (`--n-steps 8192 --batch-size 20480`, eight times track003_18's;
+standard deviation of the action noise 0.169 → 0.175 at the end of
+training), completes more than track003_22 with randomized physics and
+pushes, though not clearly so: 94.8% of the 400 clips against 91.8% (19 clips
+only track003_37 completes, 7 only track003_22; p = 0.03, or about 0.43
+allowing for the fifteen runs compared with track003_22). It also completes
+more in the other tests on these draws, though not clearly either: 99.4% of the 800 clips against 99.1%
+under pushes with nominal physics (6 against 4; p = 0.75), 99.4% of 1000
+against 99.1% with the 200 standard clips added (7 against 4; p = 0.55),
+96.8% against 95.9% under pushes 1.5 times as strong (18 against 11;
+p = 0.26) and 99.0% against 98.2% with randomized physics and no pushes (4
+against 1; p = 0.38). It is not clearly different from track003_23, which it
+was trained on from, in any test on these draws (p ≥ 0.21). Without pushes it
+tracks as closely as track003_22 (0.83 cm / 5.8° against 0.83 cm / 5.8°) and
+shakes slightly less (0.186 rad/s against 0.190; 0.187 against 0.192 under
+pushes).
+
 #### Fresh draws
 
 Every run from track003_24 to track003_31 completed fewer of the clips under pushes with
@@ -425,13 +447,13 @@ significantly less often over the 2800 clips together (exact McNemar p < 0.05
 allowing for the six runs compared with track003_22) and not significantly
 more often (p < 0.05, not adjusted) in either set alone.
 
-| Pen dropped, fresh draws | track003_22 | track003_23 | track003_26 | track003_28 | track003_29 | track003_30 | track003_31 | track003_32 (after the test) | track003_33 (after the test) | track003_34 (after the test) | track003_35 (after the test) | track003_36 (after the test) |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Pushes, 2000 clips | 29 | **22** | 51 | 48 | 34 | 37 | 37 | 37 | 41 | 59 | 37 | 56 |
-| Pushes and randomized physics, 800 clips | 46 | 47 | 51 | 49 | **43** | 46 | 51 | 44 | 60 | 76 | 54 | 54 |
-| Both, 2800 clips | 75 | **69** | 102 | 97 | 77 | 83 | 88 | 81 | 101 | 135 | 91 | 110 |
+| Pen dropped, fresh draws | track003_22 | track003_23 | track003_26 | track003_28 | track003_29 | track003_30 | track003_31 | track003_32 (after the test) | track003_33 (after the test) | track003_34 (after the test) | track003_35 (after the test) | track003_36 (after the test) | track003_37 (after the test) |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Pushes, 2000 clips | 29 | **22** | 51 | 48 | 34 | 37 | 37 | 37 | 41 | 59 | 37 | 56 | 23 |
+| Pushes and randomized physics, 800 clips | 46 | 47 | 51 | 49 | 43 | 46 | 51 | 44 | 60 | 76 | 54 | 54 | **33** |
+| Both, 2800 clips | 75 | 69 | 102 | 97 | 77 | 83 | 88 | 81 | 101 | 135 | 91 | 110 | **56** |
 
-No run of the six passes. track003_23 drops the pen least often (69 against 75; 33
+No run of the six passes. Of the six, track003_23 drops the pen least often (69 against 75; 33
 clips only track003_23 completes, 27 only track003_22; p = 0.52). track003_26
 and track003_28 drop it more often under pushes with nominal physics (51 and
 48 against 29; p = 0.003 and 0.004), and their gain with randomized physics
@@ -445,14 +467,15 @@ allowing for the six runs), and the other four runs of the test are not
 clearly different from track003_22 (p ≥ 0.2). Under pushes with nominal physics track003_22 drops
 the pen in 1.45% of the fresh clips against 0.9% on the earlier draws, a
 rise in line with the other six runs' (0.1–0.8 points), so its figure there
-was not much flattered. Under the test fixed beforehand track003_22 stays the
-policy to use; track003_23 is level with it rather than worse (fewer drops
+was not much flattered. Under the test fixed beforehand track003_22 stayed the
+policy to use (until track003_37 passed a test of its own, see Confirmation
+draws below); track003_23 is level with it rather than worse (fewer drops
 under pushes with nominal physics on both the earlier and the fresh draws, 4
 against 7 and 22 against 29, neither significant). The paired counts, and the
 breakdown below, are in `runs/stage_eval/fresh_draws.txt`.
 
-track003_32 to track003_36, trained after the test, were run on the same
-fresh draws (last five columns; not part of the test). track003_32 is not
+track003_32 to track003_37, trained after the test, were run on the same
+fresh draws (last six columns; not part of the test). track003_32 is not
 clearly different from track003_22 there: 81 drops in the 2800 clips against 75 (32 clips only track003_32
 completes, 38 only track003_22; p = 0.55), 37 against 29 under pushes with
 nominal physics (p = 0.20) and 44 against 46 with randomized physics and
@@ -492,7 +515,26 @@ often than track003_31 under pushes with nominal physics (56 against 37; 18
 clips only track003_36 completes, 37 only track003_31; p = 0.01) and over the
 2800 clips (110 against 88; 46 against 68; p = 0.05).
 
-Where track003_22 drops the pen with randomized physics and pushes, over the
+track003_37 drops the pen less often than track003_22: 56 times in the 2800
+clips against 75 (43 clips only track003_37 completes, 24 only track003_22;
+p = 0.03, about 0.33 allowing for the twelve runs compared with track003_22
+on these draws), 33 against 46 with randomized physics and pushes (25 against
+12; p = 0.05) and 23 against 29 under pushes with nominal physics (18 against
+12; p = 0.36). Its gain with randomized physics and pushes on the earlier
+draws (94.8% against 91.8%) holds up here, unlike track003_23's,
+track003_26's, track003_28's, track003_30's, track003_33's, track003_35's and
+track003_36's: on these draws
+it completes 95.9% of those clips against track003_22's 94.2%. Against
+track003_23 it drops the pen less often with randomized physics and pushes
+(33 against 47; 25 clips only track003_37 completes, 11 only track003_23;
+p = 0.03), is level under pushes with nominal physics (23 against 22; 14
+against 15; p = 1.0) and drops it 56 times against 69 over the 2800 clips (39
+against 26; p = 0.14). Its gain over track003_22 is not significant allowing
+for the runs compared on these draws, and it was trained on from
+track003_23 partly because track003_23 had done best on them, so it was
+tested again on draws of its own (Confirmation draws below).
+
+Where track003_22 (the policy to use before track003_37) drops the pen with randomized physics and pushes, over the
 earlier and the fresh draws together (the 1200 clips of seeds 10200–11399; not
 part of the test): in 12.0% of the quarter with the heaviest pens
 (1.39–2 times the nominal mass) against 4.3–5.3% in the other three quarters,
@@ -500,6 +542,23 @@ and in 14.0% of the clips with both a pen in the heaviest third (1.25–2
 times) and friction in the highest third (1.05–1.5 times; 17 of 121). Across
 the quarters of friction, servo stiffness and joint damping, and across servo
 delays, the rate stays between 4.3% and 8.3%.
+
+#### Confirmation draws
+
+track003_37 and track003_22 were then run on draws neither had been run or
+chosen on: seeds 3000–4999 under pushes with nominal physics (2000 clips;
+`--seed-offset 3000 --s2r-clips 2000`) and seeds 11400–12199 under pushes
+with randomized physics (800 clips; `--seed-offset 1400 --s2r-clips 0
+--random-physics 800`), with the other settings as on the fresh draws. The
+test was written down before these were run, as a single comparison:
+track003_37 would replace track003_22 only if it dropped the pen significantly less
+often over the 2800 clips together (exact McNemar p < 0.05) and not
+significantly more often (p < 0.05) in either set alone. It passes: 53 drops
+in the 2800 clips against 95 (65 clips only track003_37 completes, 23 only
+track003_22; p < 0.0001), 27 against 41 under pushes with nominal physics (25
+against 11; p = 0.03) and 26 against 54 with randomized physics and pushes (40
+against 12; p = 0.0001). track003_37 is therefore the policy to use. The test
+and the paired counts are in `runs/stage_eval/confirmation_draws.txt`.
 
 #### Videos
 
@@ -566,17 +625,18 @@ drops (both drop seed 80) and drops one (seed 23) that track003_18 completes.
 | track003_34 | +30M on track003_22 | as track003_22 with GAE lambda 0.95 → 0.98 (`--gae-lambda 0.98`) | 94% under pushes, 92% with randomized physics too (track003_22: 99%, 94%); action noise higher (standard deviation 0.179 against 0.159); on further draws below track003_22 under pushes with nominal physics (97.4% against 99.1%, p = 0.004; 96.8% against 99.1% with the 200 standard clips, p < 0.0001; 91.9% against 95.9% under pushes 1.5 times as strong, p < 0.0001) and level with it with randomized physics (91.8% against 91.8% under pushes, p = 1.0; 98.2% against 98.2% without); below track003_22 on fresh draws too (135 drops in 2800 clips against 75, p < 0.0001); axis error without pushes 6.3° (5.8°), position error 0.87 cm (0.83 cm), shaking 0.201 rad/s (0.190); not kept |
 | track003_35 | +30M on track003_22 | as track003_22 with GAE lambda 0.95 → 0.9 (`--gae-lambda 0.9`); resumed from its 18M checkpoint after a MuJoCo crash at about 19.5M steps | 96% under pushes, 94% with randomized physics too (track003_22: 99%, 94%); action noise higher (standard deviation 0.165 against 0.159); on further draws not clearly different from track003_22 under full pushes with nominal physics (98.9% against 99.1%, p = 0.79; 98.3% against 99.1% with the 200 standard clips, p = 0.13), below it under pushes 1.5 times as strong (94.0% against 95.9%, p = 0.03) and above it with randomized physics and pushes, though not clearly (94.8% against 91.8%, p = 0.02, about 0.29 allowing for the thirteen runs compared with track003_22); not clearly different from track003_31 (p ≥ 0.07) and above track003_34 under pushes (p ≤ 0.04); on fresh draws the gain with randomized physics and pushes not borne out (54 drops in 800 clips against 46, p = 0.34) and not clearly different from track003_22 over the 2800 clips (91 drops in 2800 clips against 75, p = 0.13); axis error without pushes 5.9° (5.8°), position error 0.85 cm (0.83 cm), shaking 0.201 rad/s (0.190); not kept |
 | track003_36 | +30M on track003_22 | as track003_22 with the PPO clip range 0.2 → 0.1 (`--clip-range 0.1`) | 98% under pushes, 93% with randomized physics too (track003_22: 99%, 94%); action noise higher (standard deviation 0.175 against 0.159); on further draws below track003_22 under pushes with nominal physics (97.8% against 99.1%, p = 0.007; 97.7% against 99.1% with the 200 standard clips, p = 0.003; 93.9% against 95.9% under pushes 1.5 times as strong, p = 0.02), above it with randomized physics and pushes, though not clearly (94.5% against 91.8%, p = 0.03, about 0.49 allowing for the fourteen runs compared with track003_22); not clearly different from track003_31 (p ≥ 0.24); on fresh draws the gain with randomized physics and pushes not borne out (54 drops in 800 clips against 46, p = 0.28), below track003_22 over the 2800 clips (110 drops in 2800 clips against 75, p = 0.0004) and below track003_31 under pushes with nominal physics (56 drops in 2000 clips against 37, p = 0.01); axis error without pushes 5.9° (5.8°), position error 0.82 cm (0.83 cm), shaking 0.192 rad/s (0.190); not kept |
+| track003_37 | +30M on track003_23 | as track003_23 with the samples per update doubled again (`--n-steps 8192 --batch-size 20480`) | 199 of 200 clips under pushes (track003_22: 198), 94% with randomized physics too (94%); action noise slightly higher (standard deviation 0.175 against track003_23's 0.169); on further draws above track003_22 with randomized physics and pushes, though not clearly (94.8% against 91.8%, p = 0.03, about 0.43 allowing for the fifteen runs compared with track003_22), and higher in the other tests, though not clearly (99.4% against 99.1% under pushes, p = 0.75; 96.8% against 95.9% under pushes 1.5 times as strong, p = 0.26); not clearly different from track003_23 (p ≥ 0.21); on fresh draws fewer drops than track003_22 (56 in 2800 clips against 75, p = 0.03, about 0.33 allowing for the twelve runs compared there; 33 against 46 with randomized physics and pushes, p = 0.05) and than track003_23 with randomized physics and pushes (33 in 800 clips against 47, p = 0.03); on confirmation draws, with the test fixed beforehand, 53 drops in 2800 clips against 95 (p < 0.0001); axis error without pushes 5.8° (5.8°), position error 0.83 cm (0.83 cm), shaking 0.186 rad/s (0.190) |
 
 ## Usage
 
 ```bash
 pip install -r requirements.txt
-python train.py --name my_run --resume runs/track003_22/final_model.zip --timesteps 10_000_000 \
+python train.py --name my_run --resume runs/track003_37/final_model.zip --timesteps 10_000_000 \
     --time-scale 1 --w-action-rate 0.5 --ema-alpha 0.3 --min-std 0.1 --randomize-physics --sim2real \
-    --joint-vel diff --disturb 1.3 --disturb-ramp 0 0 --lr 5e-5 --gamma 0.995 --n-steps 2048 --batch-size 5120
-python evaluate.py --model runs/track003_22/final_model.zip --sim2real on --joint-vel diff --random-physics 40
-python evaluate.py --model runs/track003_22/final_model.zip --sim2real on --joint-vel diff --disturb 1.0 --s2r-clips 40
-PY=python bash eval_suite.sh track003_22   # the standard suite, into runs/stage_eval/track003_22/
+    --joint-vel diff --disturb 1.3 --disturb-ramp 0 0 --lr 5e-5 --gamma 0.995 --n-steps 8192 --batch-size 20480
+python evaluate.py --model runs/track003_37/final_model.zip --sim2real on --joint-vel diff --random-physics 40
+python evaluate.py --model runs/track003_37/final_model.zip --sim2real on --joint-vel diff --disturb 1.0 --s2r-clips 40
+PY=python bash eval_suite.sh track003_37   # the standard suite, into runs/stage_eval/track003_37/
 python evaluate.py --model runs/track003_8/final_model.zip --sim2real off --video out.mp4
 python compare_video.py runs/track003_5/final_model.zip runs/track003_8/final_model.zip \
     --labels before after --sim2real on --seed 2 --out compare.mp4
