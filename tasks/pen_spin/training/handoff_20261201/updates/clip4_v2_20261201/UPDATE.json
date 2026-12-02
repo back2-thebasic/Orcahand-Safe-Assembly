@@ -1,0 +1,60 @@
+{
+  "schema": "orcahand.handoff-update.v1",
+  "date": "2026-12-01",
+  "base_archive_sha256": "b96ca00b46b136fa7d323c79833844048869d4815f2f6f6917193f362e5d8b76",
+  "clip4_sha256": "8b3ee114d5621ec2da443d4532c62b1123b1f24021b449b1a0527a048d858e53",
+  "clip2_unchanged": true,
+  "training_started": false,
+  "files": {
+    "HANDOFF_MANIFEST.json": {
+      "bytes": 262125,
+      "sha256": "4dc1a7f2fe9f766fa2051bb07cec79d47b7502efd7fbfcd61fc9f0b58976049f",
+      "before_sha256": "3d183328324fde6da1d23976a0efe89f13d2f94e29935660278d7db06597469d"
+    },
+    "README_HANDOFF.md": {
+      "bytes": 3557,
+      "sha256": "a1896e33b1ce72a612baaf9b59ed8a9652b46b6be04ed76f7a6a1324d4bdaf6e",
+      "before_sha256": "f5cb0feef33e38a5c17adc4385b4233bd8dff60c599514c03f86835b6733f0ed"
+    },
+    "tasks/pen_spin/training/sim2real_20261130_v2/clip_004_v2_report.json": {
+      "bytes": 9433,
+      "sha256": "87ffe00e71aea04eebd60eb6db9943b3c24db11f05c06958a2b9200bf14e4206",
+      "before_sha256": "7aa6cb6a1c10acf65a197c4c575c240e91c71f9a9bff1d01b05624756c0fca58"
+    },
+    "tasks/pen_spin/training/sim2real_20261130_v2/data/clips/orcahand_v1_lab20261130_v2/clip_004.npz": {
+      "bytes": 151722,
+      "sha256": "8b3ee114d5621ec2da443d4532c62b1123b1f24021b449b1a0527a048d858e53",
+      "before_sha256": null
+    },
+    "tasks/pen_spin/training/sim2real_20261130_v2/data/clips/orcahand_v1_lab20261130_v2/index.json": {
+      "bytes": 544,
+      "sha256": "98a05f1a456d81d97f4f47566659a09eba258828973043ea46c01b26896c0829",
+      "before_sha256": "5fee66711b10b07e7c0f2b21797a7e3864e448d94c6a69a59009fceb2519cb39"
+    },
+    "tasks/pen_spin/training/sim2real_20261130_v2/data/references.json": {
+      "bytes": 423,
+      "sha256": "361affe35d0ff98ac8277f45e348c31355ace786ba3fdeeb2078e3f78ce6446c",
+      "before_sha256": "3643c31253c18dc7327d1cb8d0d900272baa4f1226bc72ebe91ef132a6cbc7cf"
+    },
+    "tasks/pen_spin/training/sim2real_20261130_v2/prepare_v2.py": {
+      "bytes": 13249,
+      "sha256": "7a4a23a0ef47174c23db1d762061630285714a38bb09f6c35c9a5f17d505bbce",
+      "before_sha256": "83b6f2a8a41201f3c972e13333c22c77ccc1f3dd6c78467f0a3770f113f73652"
+    },
+    "tasks/reorient/wuji-mjlab/src/wuji_mjlab/tasks/pen_spin/data/sim2real_20261130_v2/clips/orcahand_v1_lab20261130_v2/clip_004.npz": {
+      "bytes": 151722,
+      "sha256": "8b3ee114d5621ec2da443d4532c62b1123b1f24021b449b1a0527a048d858e53",
+      "before_sha256": "81dfe956876c8ab349936d9e80c742fca97cbb04998ac26c652b044a9cd07342"
+    },
+    "tasks/reorient/wuji-mjlab/src/wuji_mjlab/tasks/pen_spin/data/sim2real_20261130_v2/clips/orcahand_v1_lab20261130_v2/index.json": {
+      "bytes": 544,
+      "sha256": "98a05f1a456d81d97f4f47566659a09eba258828973043ea46c01b26896c0829",
+      "before_sha256": "69c813af0e7ee20a2c330e9516810f18946049cee5a18e7319a088cb0fc6bdeb"
+    },
+    "tasks/reorient/wuji-mjlab/src/wuji_mjlab/tasks/pen_spin/data/sim2real_20261130_v2/references.json": {
+      "bytes": 423,
+      "sha256": "361affe35d0ff98ac8277f45e348c31355ace786ba3fdeeb2078e3f78ce6446c",
+      "before_sha256": "50d9aaf02777202f6fbb37aa628f3b5d404bfdaaf3446c0e180117080d6ff804"
+    }
+  }
+}

@@ -2,6 +2,8 @@
 
 [中文交接与上传说明](README.zh-CN.md)
 
+**Latest clip4 V2:** apply [the incremental update](updates/clip4_v2_20261201/README.md) after extracting the base archive. The base archive and the original notes below remain frozen; the update includes repaired clip4 geometry, current code/report, catalogs and workspace manifest. Earlier clip4 dynamics reviews concern the old reference. Read the update for current limitations.
+
 This snapshot contains the modified training code, prepared V1/V2 references, measured hardware profile, source demonstrations, MuJoCo models/meshes, generation tools, and review evidence.
 
 Status: candidate references only. V2 clip2 still exceeds nominal reference acceleration; V2 clip4 also has speed/acceleration and penetration issues. No new policy has been trained. Read the Chinese comparison report before starting experiments.
