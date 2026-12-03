@@ -1,0 +1,14 @@
+{
+  "schema": "wuji_pen_spin_clips:1",
+  "group_id": "orcahand_v1_lab20261130_v3n8",
+  "group_name": "OrcaHand measured 2026-11-30 v3n: nominal servo budget (1900 ticks/s, 5000 ticks/s^2); starts at source 0.80 s after the clip2 trim (frame 64)",
+  "frame_dt": 0.02,
+  "clip_count": 1,
+  "clips": [
+    {
+      "clip_id": "clip_002",
+      "file": "clip_002.npz",
+      "sha256": "b23673335dd2d37023618ea41760d1c37284c0ab0fcff103390a46997adefd74"
+    }
+  ]
+}

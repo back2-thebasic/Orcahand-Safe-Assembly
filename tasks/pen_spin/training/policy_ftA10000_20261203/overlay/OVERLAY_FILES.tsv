@@ -1,0 +1,15 @@
+# action	group	sha256	bytes	team_tarball_sha256	path
+add	v3n-parent	8dedca842b4847134017cdfb0af6e97d0ff14c8641072daaa973d0825b81711c	3608	-	tasks/pen_spin/training/sim2real_20261130_v3/make_late_start.py
+add	source-time-map	136bb7c9ad50e7ceb4a6d76e65233f707c69401f79c883476e8c1fe646154a8b	6146	-	tasks/pen_spin/training/sim2real_20261130_v3/reports/v3n8_clip_002_preparation.npz
+add	source-time-map	e82bda75f943ea8ad126335319a15cef78e7fc17f70fc25ba46870b200b692ab	4595	-	tasks/pen_spin/training/sim2real_20261130_v3/reports/v3n_clip_002_preparation.npz
+replace	packaging	bb1aea31426eb9986f79267bec2c46ee8da7d61bcbd06f00baa6d3ede4ac6a56	2808	16444f0aa486e07d6eccd5d1d7d94b6b2c479968fd3d058a6b89f88407874b46	tasks/reorient/wuji-mjlab/pyproject.toml
+replace	task-registration	482e3807c1fe21eed2a278adc6b4c6c3826975d20873c855bbed9bfd430000f9	2256	ad647a68887246c1115eb6ef7525f2c7311001018e3cacf1bc2d36171c06b471	tasks/reorient/wuji-mjlab/src/wuji_mjlab/tasks/pen_spin/config/orcahand_v1_lab20261130/__init__.py
+add	v3n8-reference	78b41718d288250a9e7373c5b7c7e63df22dea75107365b7bb41a106192fb094	103	-	tasks/reorient/wuji-mjlab/src/wuji_mjlab/tasks/pen_spin/data/recipe/lab20261130_v3n8_clip2.json
+add	v3n-parent	a2e40295e020e860e6d90c640e393481325a5388b90bb5801e26f27b38098377	102	-	tasks/reorient/wuji-mjlab/src/wuji_mjlab/tasks/pen_spin/data/recipe/lab20261130_v3n_clip2.json
+add	v3n-parent	8e458a1628e6725d970c40d4c4a2d4734a0e0776c1ce9d8a35bebb2254c9abb1	116025	-	tasks/reorient/wuji-mjlab/src/wuji_mjlab/tasks/pen_spin/data/sim2real_20261130_v3n/clips/orcahand_v1_lab20261130_v3n/clip_002.npz
+add	v3n-parent	479b4b0e0458d6bbc55f1863f2bb08f7cd9abc7e21cb9e1e9f969b1c3159a481	207162	-	tasks/reorient/wuji-mjlab/src/wuji_mjlab/tasks/pen_spin/data/sim2real_20261130_v3n/clips/orcahand_v1_lab20261130_v3n/clip_004.npz
+add	v3n-parent	65dd8150bac160e630e4c5081179759dfa7a0268556920daf7aca749633b4b9e	556	-	tasks/reorient/wuji-mjlab/src/wuji_mjlab/tasks/pen_spin/data/sim2real_20261130_v3n/clips/orcahand_v1_lab20261130_v3n/index.json
+add	v3n-parent	ab1e1d06a5fa7207524bb191588ccbb4bcec5af9b4fb3678098c09fbf5f5255a	510	-	tasks/reorient/wuji-mjlab/src/wuji_mjlab/tasks/pen_spin/data/sim2real_20261130_v3n/references.json
+add	v3n8-reference	b23673335dd2d37023618ea41760d1c37284c0ab0fcff103390a46997adefd74	205492	-	tasks/reorient/wuji-mjlab/src/wuji_mjlab/tasks/pen_spin/data/sim2real_20261130_v3n8/clips/orcahand_v1_lab20261130_v3n8/clip_002.npz
+add	v3n8-reference	2ace1bc9b3f13c3246d10f7d9a27d61fee245d7fb7e97b58a4f6b2a7ce116df3	459	-	tasks/reorient/wuji-mjlab/src/wuji_mjlab/tasks/pen_spin/data/sim2real_20261130_v3n8/clips/orcahand_v1_lab20261130_v3n8/index.json
+add	v3n8-reference	62b930d2419f94b66230f44ff44b1958b7dcff159e95590c9676edea95acca2b	409	-	tasks/reorient/wuji-mjlab/src/wuji_mjlab/tasks/pen_spin/data/sim2real_20261130_v3n8/references.json

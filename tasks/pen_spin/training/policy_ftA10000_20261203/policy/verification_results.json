@@ -1,0 +1,235 @@
+{
+  "policy": "ftA 10000",
+  "checkpoint": "model_10000.pt",
+  "checkpoint_run": "2026-12-03_10-32-53_ftA",
+  "checkpoint_iteration": 10000,
+  "checkpoint_sha256": "3c7d7c4bbecdd21e93290f3510800684c30964e917c884420fe4d1709ac216dd",
+  "onnx_metadata": {
+    "policy": "OrcaHand v1 pen spin, run ftA (2026-12-03_10-32-53_ftA) iteration 10000 (rsl_rl 5.4.2 MLPModel actor, deterministic mean)",
+    "checkpoint": "model_10000.pt = carc_checkpoints/runpod/2026-12-03_10-32-53_ftA/model_10000.pt",
+    "checkpoint_iteration": "10000",
+    "checkpoint_sha256": "3c7d7c4bbecdd21e93290f3510800684c30964e917c884420fe4d1709ac216dd",
+    "task": "OrcaHandV1_PenSpin_Lab20261130v3n8_Clip2_DR",
+    "reference": "v3n8 reference (Wuji clip_002 retargeted): 631 frames at 50 Hz, one frame per 50 Hz control tick",
+    "input": "obs float32 [1,127]: RAW policy observation (not normalised), order per docs/POLICY_IO.md",
+    "output": "actions float32 [1,16]: raw residual action (policy mean), before scale/clip/EMA; not joint targets",
+    "post_processing": "target = ref_qpos[frame] + EMA_0.5(clip(0.5*raw, +/-0.6)), clamped to profile command_range_rad (not the MJCF ctrlrange); next obs last_action = raw",
+    "normalizer": "(obs - mean) / (std + 0.01) inside the graph, no clipping"
+  },
+  "task": "OrcaHandV1_PenSpin_Lab20261130v3n8_Clip2_DR",
+  "seed": 7,
+  "episode_steps": 680,
+  "hold_steps": 49,
+  "traj_len": 631,
+  "end_terms": [
+    "reference_end"
+  ],
+  "tracking_ticks": 631,
+  "tracking_error_definition": "pen error at the start of each tick with time_step >= 0 (ticks 49..679): distance between true and reference pen centres (cm) and angle between true and reference shaft axes (deg), palm frame",
+  "perturbed_rows": 1024,
+  "batch_vs_single": 0.00011444091796875,
+  "results": {
+    "inference policy re-run (batch 1)": {
+      "max_all": 0.0,
+      "max_episode": 0.0,
+      "max_perturbed": 0.0,
+      "mean_all": 0.0,
+      "exact_fraction": 1.0
+    },
+    "TorchScript actor_torchscript.pt (batch 1)": {
+      "max_all": 0.0,
+      "max_episode": 0.0,
+      "max_perturbed": 0.0,
+      "mean_all": 0.0,
+      "exact_fraction": 1.0
+    },
+    "TorchScript actor_torchscript.pt (batched)": {
+      "max_all": 0.00011444091796875,
+      "max_episode": 3.5762786865234375e-06,
+      "max_perturbed": 0.00011444091796875,
+      "mean_all": 7.817522569860049e-07,
+      "exact_fraction": 0.0707893192488263
+    },
+    "env-free rebuild (export_policy.build_actor)": {
+      "max_all": 0.0,
+      "max_episode": 0.0,
+      "max_perturbed": 0.0,
+      "mean_all": 0.0,
+      "exact_fraction": 1.0
+    },
+    "numpy run_policy_numpy.py float32": {
+      "max_all": 9.918212890625e-05,
+      "max_episode": 3.5762786865234375e-06,
+      "max_perturbed": 9.918212890625e-05,
+      "mean_all": 7.802329978595724e-07,
+      "exact_fraction": 0.07687793427230047
+    },
+    "numpy run_policy_numpy.py float64": {
+      "max_all": 1.818714886780981e-05,
+      "max_episode": 8.511958231594008e-07,
+      "max_perturbed": 1.818714886780981e-05,
+      "mean_all": 1.6837777830400273e-07,
+      "exact_fraction": 0.2794894366197183
+    },
+    "ONNX actor.onnx (onnxruntime, batch 1)": {
+      "max_all": 9.918212890625e-05,
+      "max_episode": 3.5762786865234375e-06,
+      "max_perturbed": 9.918212890625e-05,
+      "mean_all": 7.786361301198117e-07,
+      "exact_fraction": 0.07768485915492958
+    }
+  },
+  "by_category": {
+    "episode": {
+      "rows": 680,
+      "max_abs_action": 6.3499908447265625,
+      "max_abs_normalised_obs": 4.673154830932617,
+      "err": {
+        "inference policy re-run (batch 1)": 0.0,
+        "TorchScript actor_torchscript.pt (batch 1)": 0.0,
+        "TorchScript actor_torchscript.pt (batched)": 3.5762786865234375e-06,
+        "env-free rebuild (export_policy.build_actor)": 0.0,
+        "numpy run_policy_numpy.py float32": 3.5762786865234375e-06,
+        "numpy run_policy_numpy.py float64": 8.511958231594008e-07,
+        "ONNX actor.onnx (onnxruntime, batch 1)": 3.5762786865234375e-06
+      }
+    },
+    "episode+0.1std": {
+      "rows": 300,
+      "max_abs_action": 6.327712059020996,
+      "max_abs_normalised_obs": 4.6219353675842285,
+      "err": {
+        "inference policy re-run (batch 1)": 0.0,
+        "TorchScript actor_torchscript.pt (batch 1)": 0.0,
+        "TorchScript actor_torchscript.pt (batched)": 2.384185791015625e-06,
+        "env-free rebuild (export_policy.build_actor)": 0.0,
+        "numpy run_policy_numpy.py float32": 2.384185791015625e-06,
+        "numpy run_policy_numpy.py float64": 5.783770102851804e-07,
+        "ONNX actor.onnx (onnxruntime, batch 1)": 2.384185791015625e-06
+      }
+    },
+    "episode+1std": {
+      "rows": 300,
+      "max_abs_action": 5.697818279266357,
+      "max_abs_normalised_obs": 5.610135555267334,
+      "err": {
+        "inference policy re-run (batch 1)": 0.0,
+        "TorchScript actor_torchscript.pt (batch 1)": 0.0,
+        "TorchScript actor_torchscript.pt (batched)": 4.291534423828125e-06,
+        "env-free rebuild (export_policy.build_actor)": 0.0,
+        "numpy run_policy_numpy.py float32": 4.172325134277344e-06,
+        "numpy run_policy_numpy.py float64": 8.574792205173765e-07,
+        "ONNX actor.onnx (onnxruntime, batch 1)": 3.933906555175781e-06
+      }
+    },
+    "normal(mean,std)": {
+      "rows": 200,
+      "max_abs_action": 5.370879650115967,
+      "max_abs_normalised_obs": 3.7149200439453125,
+      "err": {
+        "inference policy re-run (batch 1)": 0.0,
+        "TorchScript actor_torchscript.pt (batch 1)": 0.0,
+        "TorchScript actor_torchscript.pt (batched)": 3.2186508178710938e-06,
+        "env-free rebuild (export_policy.build_actor)": 0.0,
+        "numpy run_policy_numpy.py float32": 3.874301910400391e-06,
+        "numpy run_policy_numpy.py float64": 7.156366026439542e-07,
+        "ONNX actor.onnx (onnxruntime, batch 1)": 3.546476364135742e-06
+      }
+    },
+    "normal(mean,5std)": {
+      "rows": 150,
+      "max_abs_action": 22.16021728515625,
+      "max_abs_normalised_obs": 20.56944465637207,
+      "err": {
+        "inference policy re-run (batch 1)": 0.0,
+        "TorchScript actor_torchscript.pt (batch 1)": 0.0,
+        "TorchScript actor_torchscript.pt (batched)": 1.239776611328125e-05,
+        "env-free rebuild (export_policy.build_actor)": 0.0,
+        "numpy run_policy_numpy.py float32": 1.33514404296875e-05,
+        "numpy run_policy_numpy.py float64": 3.17399871008206e-06,
+        "ONNX actor.onnx (onnxruntime, batch 1)": 1.049041748046875e-05
+      }
+    },
+    "uniform[-3,3]": {
+      "rows": 50,
+      "max_abs_action": 78.68962860107422,
+      "max_abs_normalised_obs": 301.906005859375,
+      "err": {
+        "inference policy re-run (batch 1)": 0.0,
+        "TorchScript actor_torchscript.pt (batch 1)": 0.0,
+        "TorchScript actor_torchscript.pt (batched)": 0.00011444091796875,
+        "env-free rebuild (export_policy.build_actor)": 0.0,
+        "numpy run_policy_numpy.py float32": 9.918212890625e-05,
+        "numpy run_policy_numpy.py float64": 1.818714886780981e-05,
+        "ONNX actor.onnx (onnxruntime, batch 1)": 9.918212890625e-05
+      }
+    },
+    "special": {
+      "rows": 24,
+      "max_abs_action": 13.827620506286621,
+      "max_abs_normalised_obs": 68.09874725341797,
+      "err": {
+        "inference policy re-run (batch 1)": 0.0,
+        "TorchScript actor_torchscript.pt (batch 1)": 0.0,
+        "TorchScript actor_torchscript.pt (batched)": 7.867813110351562e-06,
+        "env-free rebuild (export_policy.build_actor)": 0.0,
+        "numpy run_policy_numpy.py float32": 6.67572021484375e-06,
+        "numpy run_policy_numpy.py float64": 1.4096874415281402e-06,
+        "ONNX actor.onnx (onnxruntime, batch 1)": 6.67572021484375e-06
+      }
+    }
+  },
+  "obs_terms": [
+    [
+      "motion",
+      73
+    ],
+    [
+      "joint_pos",
+      16
+    ],
+    [
+      "joint_vel",
+      16
+    ],
+    [
+      "object_pose",
+      6
+    ],
+    [
+      "last_action",
+      16
+    ]
+  ],
+  "normaliser_zero_std_dims": [
+    "motion[22]",
+    "motion[23]",
+    "motion[24]",
+    "motion[25]",
+    "motion[26]",
+    "motion[27]"
+  ],
+  "pen_err_tracking_median_cm": 1.86769437789917,
+  "pen_err_tracking_median_deg": 5.601646900177002,
+  "pen_err_tracking_max_cm": 3.490018129348755,
+  "pen_err_tracking_max_deg": 43.706085205078125,
+  "raw_action_episode_abs": {
+    "median": 0.6476950645446777,
+    "p99": 3.5654921531677246,
+    "max": 6.3499908447265625
+  },
+  "sha256": {
+    "model_10000.pt": "3c7d7c4bbecdd21e93290f3510800684c30964e917c884420fe4d1709ac216dd",
+    "params/agent.yaml": "4c80e6d7093f8c8ae6b1b1c0722fd7304ac0db29f2cd03af601d218cbe196bba",
+    "params/env.yaml": "2f885248e8ed7806441253b4270b9d791298b354106d80f8ccde760c68118819",
+    "actor_torchscript.pt": "627fb70603717c8d540fe06d4f75321b1810e3b2408e3675cc8c5ece2f5f2296",
+    "actor.onnx": "974e6e43f59c495ccff9ad4f97c9d6c0e354127673f5595b24c26cb462f2bdd1",
+    "actor_weights.npz": "0e0cfc5d6a82c7e89b9f560a16168eb464f3e47160f2b9d717a4985d615ad5e2",
+    "test_vectors.npz": "9d1bf6de045a2596c4159f6b538f085cbc8a53dacae9586556bad418cf98211d",
+    "run_policy_numpy.py": "ba8838ff3e6f8d7ad80244316b0ca2dda13ab2fc73085cdd288df0e5c23be08d",
+    "check_onnx.py": "eb7453f6a84bee6fafc44f010b7f559819b25806dd1c6edf2f08baaf72a3b50e",
+    "export_policy.py": "b865c63b6a6252f54cfe2e6d29d9b6c82e5f67ca26035d220c96897866229706",
+    "verify_export.py": "03c71a7760be189ea8dbea84ad42d1e49cfb1bd8de66044125ca3143437af9a3",
+    "sensitivity.py": "320c78b487e430865991c8090013156265c8abf4c021488489be89b87fe51690"
+  }
+}

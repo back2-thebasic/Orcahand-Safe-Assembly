@@ -1,0 +1,2519 @@
+{
+ "schema": "orcahand_pen_spin_policy_io:1",
+ "generated": "2026-12-03T15:03:06",
+ "generated_by": [
+  "docs/tools/dump_io.py (runtime measurement)",
+  "docs/tools/build_policy_io.py (this file)"
+ ],
+ "policy": {
+  "checkpoint": {
+   "file": "model_10000.pt",
+   "run": "2026-12-03_10-32-53_ftA",
+   "sha256": "3c7d7c4bbecdd21e93290f3510800684c30964e917c884420fe4d1709ac216dd",
+   "iteration": 10000,
+   "path": "carc_checkpoints/runpod/2026-12-03_10-32-53_ftA/model_10000.pt"
+  },
+  "task": "OrcaHandV1_PenSpin_Lab20261130v3n8_Clip2_DR",
+  "reference": "the v3n8 reference (Wuji clip_002 retargeted): Wuji official pen-spin dataset clip 02_continuous_single_axis/clip_002 (MediaPipe hand landmarks + pen pose, 658 frames at 50 Hz) retargeted to OrcaHand v1, refitted to the joint ranges measured on the lab hand on 2026-11-30, V3 \"v3n\" variant (trimmed at source frame 92 = 1.84 s, retimed x1.228 to the measured servo speed/acceleration budget, 695 frames), sliced at v3n frame 64 (source 0.818 s after the trim) = \"v3n8\", 631 frames. It is NOT a lab recording: \"20261130\" in names is the date of the lab hardware measurements.",
+  "history": "v3n trained from scratch for 7500 iterations on OrcaHandV1_PenSpin_Lab20261130v3n_Clip2_DR (CARC V100); fine-tuned 2500 iterations (7500 -> 10000) on OrcaHandV1_PenSpin_Lab20261130v3n8_Clip2_DR with env.commands.motion.first_frame_hold_prob=0.4 (RunPod A40, run 2026-12-03_10-32-53_ftA, same params/agent.yaml and params/env.yaml as the earlier ftA 9500 release)",
+  "selection": {
+   "note": "quoted from the release's large-sample GPU evaluation from source 0.8 s (not re-measured here)",
+   "stress_full_dr_plus_disturbances_2048_episodes": "success 47.0 % [44.9, 49.2], tied best with ftA 9000 and ft0 8500; v3n 7500 (before fine-tuning) 38.7 %",
+   "dr_only_no_disturbances_1024_episodes": "success 89.6 % +/- 1.9 (best group, start-hold failures 0.1 %); v3n 7500 78.1 %",
+   "nominal_play": "completes the clip",
+   "failure_modes": "failures cluster in the 1 s start hold under pushes (~35 % of stress episodes, mostly disturbance-driven) and at source 5.75-7.0 s (fast shaft rotation, mostly shaft-axis errors)",
+   "training_stability": "occasional numerically exploding episodes caused value-loss blow-ups and policy collapses (ft0 >= 11800, ftB2k 13300+); ftA 10000 precedes ftA's minor event at 10147. When the pen is lost, the physics often also trips the \"unstable\" termination in the same step."
+  },
+  "network": "rsl_rl MLPModel actor: 127 -> 1024 -> 512 -> 256 -> 32 (ELU), reshaped [2, 16]; the deterministic action is the first row (Gaussian mean); clip_actions = None (raw output is unbounded)",
+  "input_normalization": "(obs - mean) / (std + 0.01)  [rsl_rl EmpiricalNormalization, eps=1e-2], inside the actor; feed the RAW 127-D observation, the normalizer is part of the actor weights",
+  "normalizer_std": {
+   "per_term_std_median": {
+    "motion": 0.0027338736690580845,
+    "joint_pos": 0.23818358778953552,
+    "joint_vel": 0.13728836178779602,
+    "object_pose": 0.05257730185985565,
+    "last_action": 0.8313501477241516
+   },
+   "object_pose_mean": [
+    -0.005309999920427799,
+    0.056279998272657394,
+    0.046939998865127563,
+    -0.01931999996304512,
+    0.05590000003576279,
+    0.036400001496076584
+   ],
+   "object_pose_std": [
+    0.06458999961614609,
+    0.023679999634623528,
+    0.05121999979019165,
+    0.06789000332355499,
+    0.027799999341368675,
+    0.053929999470710754
+   ],
+   "joint_pos_std": [
+    0.35089999437332153,
+    0.2062000036239624,
+    0.2515999972820282,
+    0.11779999732971191,
+    0.2345999926328659,
+    0.24709999561309814,
+    0.17440000176429749,
+    0.25760000944137573,
+    0.19020000100135803,
+    0.49140000343322754,
+    0.06729999929666519,
+    0.022700000554323196,
+    0.5981000065803528,
+    0.12770000100135803,
+    0.45980000495910645,
+    0.241799995303154
+   ],
+   "joint_vel_std": [
+    0.1387999951839447,
+    0.12430000305175781,
+    0.13570000231266022,
+    0.09359999746084213,
+    0.14030000567436218,
+    0.14030000567436218,
+    0.10790000110864639,
+    0.14730000495910645,
+    0.1420000046491623,
+    0.19059999287128448,
+    0.06989999860525131,
+    0.027000000700354576,
+    0.17190000414848328,
+    0.13009999692440033,
+    0.20569999516010284,
+    0.13169999420642853
+   ],
+   "joint_pos_std_deg": {
+    "right_finger1_joint1": 20.10700035095215,
+    "right_finger1_joint2": 11.812000274658203,
+    "right_finger1_joint3": 14.414999961853027,
+    "right_finger1_joint4": 6.751999855041504,
+    "right_finger2_joint2": 13.442999839782715,
+    "right_finger2_joint1": 14.157999992370605,
+    "right_finger2_joint3": 9.991000175476074,
+    "right_finger3_joint2": 14.758999824523926,
+    "right_finger3_joint1": 10.895999908447266,
+    "right_finger3_joint3": 28.156999588012695,
+    "right_finger4_joint2": 3.8580000400543213,
+    "right_finger4_joint1": 1.2990000247955322,
+    "right_finger4_joint3": 34.268001556396484,
+    "right_finger5_joint2": 7.315999984741211,
+    "right_finger5_joint1": 26.3439998626709,
+    "right_finger5_joint3": 13.85099983215332
+   },
+   "joint_pos_norm_units_per_deg": {
+    "right_finger1_joint1": 0.0484,
+    "right_finger1_joint2": 0.0807,
+    "right_finger1_joint3": 0.0667,
+    "right_finger1_joint4": 0.1365,
+    "right_finger2_joint2": 0.0713,
+    "right_finger2_joint1": 0.0679,
+    "right_finger2_joint3": 0.0947,
+    "right_finger3_joint2": 0.0652,
+    "right_finger3_joint1": 0.0872,
+    "right_finger3_joint3": 0.0348,
+    "right_finger4_joint2": 0.2257,
+    "right_finger4_joint1": 0.5343,
+    "right_finger4_joint3": 0.0287,
+    "right_finger5_joint2": 0.1268,
+    "right_finger5_joint1": 0.0372,
+    "right_finger5_joint3": 0.0693
+   },
+   "object_pose_norm_units_per_mm": [
+    0.013399999588727951,
+    0.02969999983906746,
+    0.016300000250339508,
+    0.012799999676644802,
+    0.026499999687075615,
+    0.015599999576807022
+   ]
+  },
+  "versions": {
+   "python": "3.11.16",
+   "torch": "2.7.1",
+   "mujoco": "3.11.0",
+   "mujoco-warp": "3.11.0",
+   "warp-lang": "1.19.0",
+   "mjlab": "1.6.0",
+   "rsl-rl-lib": "5.4.2"
+  }
+ },
+ "conventions": {
+  "units": "SI: metres, radians, seconds; joint velocity rad/s before the 0.25 scale",
+  "quaternion": "scalar-first (w, x, y, z), Hamilton product, MuJoCo/mjlab convention; verified against CPU MuJoCo mj_kinematics",
+  "quaternion_sign": {
+   "convention": "wxyz, scalar first, Hamilton product; q maps body vectors into the parent frame",
+   "reference_frames_with_w_negative": 97,
+   "reference_frames": 631,
+   "reference_min_w": -0.6293232027574869,
+   "golden_trace_ticks_with_w_negative_pen_pose_palm": 290,
+   "note": "raw sign as computed (MuJoCo xquat / clip quaternions); rollouts/ stores w >= 0. Compare rotations or shaft axes, never quaternion components.",
+   "rule": "the sign is NOT canonical across files: rollouts/ stores w >= 0, demonstration/ and docs/ keep the raw sign. q and -q are the same rotation; compare rotations or shaft axes, never quaternion components."
+  },
+  "rotation_semantics": "q maps body-frame vectors into the parent frame: v_parent = R(q) v_body",
+  "joint_angles": "MuJoCo qpos of the official OrcaHand v1 MJCF (orcahand_description v1, joint ref included); the lab joint_mapping.json converts servo ticks to exactly this coordinate. NOT orca_core degrees.",
+  "joint_order": [
+   "right_finger1_joint1",
+   "right_finger1_joint2",
+   "right_finger1_joint3",
+   "right_finger1_joint4",
+   "right_finger2_joint2",
+   "right_finger2_joint1",
+   "right_finger2_joint3",
+   "right_finger3_joint2",
+   "right_finger3_joint1",
+   "right_finger3_joint3",
+   "right_finger4_joint2",
+   "right_finger4_joint1",
+   "right_finger4_joint3",
+   "right_finger5_joint2",
+   "right_finger5_joint1",
+   "right_finger5_joint3"
+  ],
+  "joint_order_lab_names": [
+   "thumb_mcp",
+   "thumb_abd",
+   "thumb_pip",
+   "thumb_dip",
+   "index_abd",
+   "index_mcp",
+   "index_pip",
+   "middle_abd",
+   "middle_mcp",
+   "middle_pip",
+   "ring_abd",
+   "ring_mcp",
+   "ring_pip",
+   "pinky_abd",
+   "pinky_mcp",
+   "pinky_pip"
+  ],
+  "joint_names": "training_joint = MJCF name (right_fingerN_jointM). lab_joint = the short lab / orca_core name (thumb_mcp, ..., pinky_pip) used throughout this release; joint_mapping.json and profile.json spell the same joint with a \"right_\" prefix (joint_mapping_json_name, e.g. right_thumb_mcp).",
+  "frames": {
+   "world": "simulation world, z up, gravity (0, 0, -9.81). Only used to place the fixed palm; nothing in the policy observation is expressed in world.",
+   "palm": "right_palm_link (see palm_frame); every Cartesian quantity in the observation is in this frame",
+   "pen": "body \"cube\" of the pen asset (see pen)"
+  }
+ },
+ "observation": {
+  "dim": 127,
+  "dtype": "float32",
+  "group": "policy",
+  "concatenation": "flat concatenation in term order; verified every tick of a full play rollout",
+  "enable_corruption": {
+   "train": true,
+   "play": false
+  },
+  "terms": [
+   {
+    "index": 0,
+    "name": "motion",
+    "slice": [
+     0,
+     73
+    ],
+    "dim": 73,
+    "function": "mjlab.envs.mdp.observations.generated_commands",
+    "defined_at": "site-packages/mjlab/envs/mdp/observations.py:91",
+    "params_train": {
+     "command_name": "motion"
+    },
+    "params_play": {
+     "command_name": "motion"
+    },
+    "scale": null,
+    "clip": null,
+    "noise_train": null,
+    "noise_play": null,
+    "delay_lag_ticks": [
+     0,
+     0
+    ],
+    "history_length": 0,
+    "source_on_hardware": "reference table (the v3n8 reference (Wuji clip_002 retargeted)), indexed by the reference frame; no measurement. reference_command_v3n8_clip_002.npz[\"command\"][frame] holds exactly these 73 values per frame.",
+    "rate": "50 Hz; advances one reference frame per control tick (see timing)",
+    "noise_note": "no noise, no delay, train and play",
+    "computation": "SingleHandTrackingCommand.command (orcahand_training_workspace/tasks/reorient/wuji-mjlab/src/wuji_mjlab/tasks/pen_spin/mdp/commands.py:457-463) = concat(joint_pos, bounded_object_axis_points, link_pos.flatten) of the current frame (frame_ids, commands.py:400-403)",
+    "layout": [
+     {
+      "slice": [
+       0,
+       16
+      ],
+      "name": "ref_joint_pos",
+      "units": "rad",
+      "frame": "joint space (MuJoCo qpos)",
+      "elements": [
+       "right_finger1_joint1",
+       "right_finger1_joint2",
+       "right_finger1_joint3",
+       "right_finger1_joint4",
+       "right_finger2_joint2",
+       "right_finger2_joint1",
+       "right_finger2_joint3",
+       "right_finger3_joint2",
+       "right_finger3_joint1",
+       "right_finger3_joint3",
+       "right_finger4_joint2",
+       "right_finger4_joint1",
+       "right_finger4_joint3",
+       "right_finger5_joint2",
+       "right_finger5_joint1",
+       "right_finger5_joint3"
+      ],
+      "representation": "reference joint angles of the v3n8 reference, policy joint order",
+      "computation": "clip reference_qpos (orcahand_training_workspace/tasks/reorient/wuji-mjlab/src/wuji_mjlab/tasks/pen_spin/mdp/commands.py:727)"
+     },
+     {
+      "slice": [
+       16,
+       22
+      ],
+      "name": "ref_pen_axis_points_bounded",
+      "units": "m (tanh-bounded)",
+      "frame": "palm (right_palm_link)",
+      "elements": [
+       "p_plus(A_top side).x",
+       "p_plus(A_top side).y",
+       "p_plus(A_top side).z",
+       "p_minus(A_bottom side).x",
+       "p_minus(A_bottom side).y",
+       "p_minus(A_bottom side).z"
+      ],
+      "representation": "two points on the reference pen shaft at +/-0.10 m along pen +X (+X point first), each coordinate mapped by 0.15*tanh(c/0.15); same transform as object_pose",
+      "computation": "reference pen pose in the reference palm frame: subtract_frame_transforms(wrist_pose_w, object_pose_w) (orcahand_training_workspace/tasks/reorient/wuji-mjlab/src/wuji_mjlab/tasks/pen_spin/mdp/commands.py:751-757); points/bound (orcahand_training_workspace/tasks/reorient/wuji-mjlab/src/wuji_mjlab/tasks/pen_spin/mdp/observations.py:144-183, commands.py:240-244)"
+     },
+     {
+      "slice": [
+       22,
+       73
+      ],
+      "name": "ref_link_pos",
+      "units": "m",
+      "frame": "palm (right_palm_link)",
+      "elements": [
+       "right_palm_link.x",
+       "right_palm_link.y",
+       "right_palm_link.z",
+       "right_finger1_link1.x",
+       "right_finger1_link1.y",
+       "right_finger1_link1.z",
+       "right_finger1_link2.x",
+       "right_finger1_link2.y",
+       "right_finger1_link2.z",
+       "right_finger1_link3.x",
+       "right_finger1_link3.y",
+       "right_finger1_link3.z",
+       "right_finger1_link4.x",
+       "right_finger1_link4.y",
+       "right_finger1_link4.z",
+       "right_finger2_link1.x",
+       "right_finger2_link1.y",
+       "right_finger2_link1.z",
+       "right_finger2_link2.x",
+       "right_finger2_link2.y",
+       "right_finger2_link2.z",
+       "right_finger2_link3.x",
+       "right_finger2_link3.y",
+       "right_finger2_link3.z",
+       "right_finger3_link1.x",
+       "right_finger3_link1.y",
+       "right_finger3_link1.z",
+       "right_finger3_link2.x",
+       "right_finger3_link2.y",
+       "right_finger3_link2.z",
+       "right_finger3_link3.x",
+       "right_finger3_link3.y",
+       "right_finger3_link3.z",
+       "right_finger4_link1.x",
+       "right_finger4_link1.y",
+       "right_finger4_link1.z",
+       "right_finger4_link2.x",
+       "right_finger4_link2.y",
+       "right_finger4_link2.z",
+       "right_finger4_link3.x",
+       "right_finger4_link3.y",
+       "right_finger4_link3.z",
+       "right_finger5_link1.x",
+       "right_finger5_link1.y",
+       "right_finger5_link1.z",
+       "right_finger5_link2.x",
+       "right_finger5_link2.y",
+       "right_finger5_link2.z",
+       "right_finger5_link3.x",
+       "right_finger5_link3.y",
+       "right_finger5_link3.z"
+      ],
+      "representation": "reference body-origin positions of 17 hand bodies (not bounded); right_palm_link is always 0 and the link1 knuckle bodies are constant",
+      "computation": "world_points_to_wrist_local(link_pos_w) (orcahand_training_workspace/tasks/reorient/wuji-mjlab/src/wuji_mjlab/tasks/pen_spin/mdp/commands.py:758-762, observations.py:86-89)"
+     }
+    ]
+   },
+   {
+    "index": 1,
+    "name": "joint_pos",
+    "slice": [
+     73,
+     89
+    ],
+    "dim": 16,
+    "function": "wuji_mjlab.tasks.pen_spin.mdp.lab20261130.measured_joint_pos",
+    "defined_at": "orcahand_training_workspace/tasks/reorient/wuji-mjlab/src/wuji_mjlab/tasks/pen_spin/mdp/lab20261130.py:192",
+    "params_train": {
+     "asset_cfg": {
+      "entity": "robot",
+      "joint_names": [
+       "right_finger1_joint1",
+       "right_finger1_joint2",
+       "right_finger1_joint3",
+       "right_finger1_joint4",
+       "right_finger2_joint2",
+       "right_finger2_joint1",
+       "right_finger2_joint3",
+       "right_finger3_joint2",
+       "right_finger3_joint1",
+       "right_finger3_joint3",
+       "right_finger4_joint2",
+       "right_finger4_joint1",
+       "right_finger4_joint3",
+       "right_finger5_joint2",
+       "right_finger5_joint1",
+       "right_finger5_joint3"
+      ]
+     },
+     "biased": true
+    },
+    "params_play": {
+     "asset_cfg": {
+      "entity": "robot",
+      "joint_names": [
+       "right_finger1_joint1",
+       "right_finger1_joint2",
+       "right_finger1_joint3",
+       "right_finger1_joint4",
+       "right_finger2_joint2",
+       "right_finger2_joint1",
+       "right_finger2_joint3",
+       "right_finger3_joint2",
+       "right_finger3_joint1",
+       "right_finger3_joint3",
+       "right_finger4_joint2",
+       "right_finger4_joint1",
+       "right_finger4_joint3",
+       "right_finger5_joint2",
+       "right_finger5_joint1",
+       "right_finger5_joint3"
+      ]
+     },
+     "biased": true
+    },
+    "scale": null,
+    "clip": null,
+    "noise_train": {
+     "class": "UniformNoiseCfg",
+     "operation": "add",
+     "n_min": -0.015,
+     "n_max": 0.015
+    },
+    "noise_play": null,
+    "delay_lag_ticks": [
+     0,
+     0
+    ],
+    "history_length": 0,
+    "source_on_hardware": "servo encoders (STS3215 present position, ticks), converted with the lab mapping qpos_rad = rad_per_tick * ticks + offset_rad (orcahand_sim2real_info_20261130/joint_mapping/joint_mapping.json, 2026-11-30 map; identical slopes/offsets to the training profile.json, sha256 cec38f52...). Do not clamp.",
+    "frame": "joint space: MuJoCo qpos of the official OrcaHand v1 MJCF (includes each joint's ref); policy joint order",
+    "units": "rad",
+    "representation": "absolute joint angle minus default_joint_pos; default_joint_pos is 0 for all 16 joints (verified), so this is the absolute qpos",
+    "elements": [
+     "right_finger1_joint1",
+     "right_finger1_joint2",
+     "right_finger1_joint3",
+     "right_finger1_joint4",
+     "right_finger2_joint2",
+     "right_finger2_joint1",
+     "right_finger2_joint3",
+     "right_finger3_joint2",
+     "right_finger3_joint1",
+     "right_finger3_joint3",
+     "right_finger4_joint2",
+     "right_finger4_joint1",
+     "right_finger4_joint3",
+     "right_finger5_joint2",
+     "right_finger5_joint1",
+     "right_finger5_joint3"
+    ],
+    "rate": "50 Hz, sampled at the control tick (sim latency 0)",
+    "computation": "measured_joint_pos (orcahand_training_workspace/tasks/reorient/wuji-mjlab/src/wuji_mjlab/tasks/pen_spin/mdp/lab20261130.py:192-197): servo.nominal_position(true qpos) - default (nominal_position: lab20261130.py:92-93)",
+    "noise_note": "train: + U(-0.015, 0.015) rad per joint per tick (verified: min/max/std {'min': -0.014999541910920566, 'max': 0.015000034848882793, 'std': 0.00866463023923164}); per-world calibration error true = anchor + scale*(nominal - anchor) + offset (scale +/-2..3.3 %, offset +/-1.5..5.5 deg, fixed per simulated world for the whole run) shared by commands and readings; not quantized. play: none."
+   },
+   {
+    "index": 2,
+    "name": "joint_vel",
+    "slice": [
+     89,
+     105
+    ],
+    "dim": 16,
+    "function": "wuji_mjlab.tasks.pen_spin.mdp.lab20261130.measured_joint_vel",
+    "defined_at": "orcahand_training_workspace/tasks/reorient/wuji-mjlab/src/wuji_mjlab/tasks/pen_spin/mdp/lab20261130.py:200",
+    "params_train": {
+     "asset_cfg": {
+      "entity": "robot",
+      "joint_names": [
+       "right_finger1_joint1",
+       "right_finger1_joint2",
+       "right_finger1_joint3",
+       "right_finger1_joint4",
+       "right_finger2_joint2",
+       "right_finger2_joint1",
+       "right_finger2_joint3",
+       "right_finger3_joint2",
+       "right_finger3_joint1",
+       "right_finger3_joint3",
+       "right_finger4_joint2",
+       "right_finger4_joint1",
+       "right_finger4_joint3",
+       "right_finger5_joint2",
+       "right_finger5_joint1",
+       "right_finger5_joint3"
+      ]
+     }
+    },
+    "params_play": {
+     "asset_cfg": {
+      "entity": "robot",
+      "joint_names": [
+       "right_finger1_joint1",
+       "right_finger1_joint2",
+       "right_finger1_joint3",
+       "right_finger1_joint4",
+       "right_finger2_joint2",
+       "right_finger2_joint1",
+       "right_finger2_joint3",
+       "right_finger3_joint2",
+       "right_finger3_joint1",
+       "right_finger3_joint3",
+       "right_finger4_joint2",
+       "right_finger4_joint1",
+       "right_finger4_joint3",
+       "right_finger5_joint2",
+       "right_finger5_joint1",
+       "right_finger5_joint3"
+      ]
+     }
+    },
+    "scale": 0.25,
+    "clip": null,
+    "noise_train": {
+     "class": "UniformNoiseCfg",
+     "operation": "add",
+     "n_min": -0.05,
+     "n_max": 0.05
+    },
+    "noise_play": null,
+    "delay_lag_ticks": [
+     0,
+     0
+    ],
+    "history_length": 0,
+    "source_on_hardware": "no velocity sensor is modelled: the sim uses the exact MuJoCo joint velocity at the tick. On hardware estimate it (finite difference of encoder angles, or the servo present-speed register) and convert to rad/s in the same qpos convention, then multiply by 0.25.",
+    "frame": "joint space, policy joint order",
+    "units": "0.25 * rad/s",
+    "representation": "joint velocity / calibration_scale, minus default_joint_vel (0), noise added BEFORE the 0.25 scale (mjlab order compute -> noise -> clip -> scale)",
+    "elements": [
+     "right_finger1_joint1",
+     "right_finger1_joint2",
+     "right_finger1_joint3",
+     "right_finger1_joint4",
+     "right_finger2_joint2",
+     "right_finger2_joint1",
+     "right_finger2_joint3",
+     "right_finger3_joint2",
+     "right_finger3_joint1",
+     "right_finger3_joint3",
+     "right_finger4_joint2",
+     "right_finger4_joint1",
+     "right_finger4_joint3",
+     "right_finger5_joint2",
+     "right_finger5_joint1",
+     "right_finger5_joint3"
+    ],
+    "rate": "50 Hz, sampled at the control tick (sim latency 0)",
+    "computation": "measured_joint_vel (orcahand_training_workspace/tasks/reorient/wuji-mjlab/src/wuji_mjlab/tasks/pen_spin/mdp/lab20261130.py:200-203); scale applied by the observation manager (site-packages/mjlab/managers/observation_manager.py:346-356)",
+    "noise_note": "train: + U(-0.05, 0.05) rad/s before scaling (= +/-0.0125 in obs units; verified {'min': -0.04999991018206466, 'max': 0.049998743621313735, 'std': 0.028875383182234912}). play: none."
+   },
+   {
+    "index": 3,
+    "name": "object_pose",
+    "slice": [
+     105,
+     111
+    ],
+    "dim": 6,
+    "function": "wuji_mjlab.tasks.pen_spin.mdp.lab20261130.StereoCaptureCameraModel",
+    "defined_at": "orcahand_training_workspace/tasks/reorient/wuji-mjlab/src/wuji_mjlab/tasks/pen_spin/mdp/lab20261130.py:206",
+    "params_train": {
+     "command_name": "motion",
+     "robot_cfg": {
+      "entity": "robot",
+      "body_names": [
+       "right_palm_link"
+      ]
+     },
+     "object_cfg": {
+      "entity": "object"
+     },
+     "bias_position_m": [
+      -0.008,
+      0.008
+     ],
+     "bias_orientation_rad": [
+      -0.05,
+      0.05
+     ],
+     "noise_position_m": [
+      -0.002,
+      0.002
+     ],
+     "noise_orientation_rad": [
+      -0.015,
+      0.015
+     ],
+     "lag_ticks": [
+      1,
+      1
+     ],
+     "dropout_enter_prob": 0.03,
+     "dropout_continue_prob": 0.78,
+     "dropout_max_ticks": 40,
+     "capture_hz": 15.0
+    },
+    "params_play": {
+     "command_name": "motion",
+     "robot_cfg": {
+      "entity": "robot",
+      "body_names": [
+       "right_palm_link"
+      ]
+     },
+     "object_cfg": {
+      "entity": "object"
+     },
+     "bias_position_m": [
+      0.0,
+      0.0
+     ],
+     "bias_orientation_rad": [
+      0.0,
+      0.0
+     ],
+     "noise_position_m": [
+      0.0,
+      0.0
+     ],
+     "noise_orientation_rad": [
+      0.0,
+      0.0
+     ],
+     "lag_ticks": [
+      1,
+      1
+     ],
+     "dropout_enter_prob": 0.0,
+     "dropout_continue_prob": 0.78,
+     "dropout_max_ticks": 40,
+     "capture_hz": 15.0
+    },
+    "scale": null,
+    "clip": null,
+    "noise_train": null,
+    "noise_play": null,
+    "delay_lag_ticks": [
+     0,
+     0
+    ],
+    "history_length": 0,
+    "camera_model_train": {
+     "period": 0.06666666666666667,
+     "lag_min": 1,
+     "lag_max": 1,
+     "dropout_enter_prob": 0.03,
+     "dropout_continue_prob": 0.78,
+     "dropout_max_ticks": 40,
+     "bias_position": [
+      -0.008,
+      0.008
+     ],
+     "bias_orientation": [
+      -0.05,
+      0.05
+     ],
+     "noise_position": [
+      -0.002,
+      0.002
+     ],
+     "noise_orientation": [
+      -0.015,
+      0.015
+     ]
+    },
+    "camera_model_play": {
+     "period": 0.06666666666666667,
+     "lag_min": 1,
+     "lag_max": 1,
+     "dropout_enter_prob": 0.0,
+     "dropout_continue_prob": 0.78,
+     "dropout_max_ticks": 40,
+     "bias_position": [
+      0.0,
+      0.0
+     ],
+     "bias_orientation": [
+      0.0,
+      0.0
+     ],
+     "noise_position": [
+      0.0,
+      0.0
+     ],
+     "noise_orientation": [
+      0.0,
+      0.0
+     ]
+    },
+    "source_on_hardware": "PERCEPTION: the latest pen pose in the palm frame (right_palm_link): position of the pen body origin (geometric centre = shaft midpoint) [m] and orientation (w, x, y, z) with body +X along the shaft pointing to the A_top head. Convert to the 6 values with the formula below.",
+    "frame": "palm (right_palm_link body frame; see palm_frame)",
+    "units": "m (tanh-bounded)",
+    "representation": "p_plus = pos + R(q)*(+0.10,0,0), p_minus = pos + R(q)*(-0.10,0,0); each of the 6 coordinates mapped by 0.15*tanh(c/0.15). Order [p_plus.xyz, p_minus.xyz] (+X point first). Invariant to roll about the shaft (unobserved) and to the quaternion sign; NOT invariant to swapping the pen ends (a swap moves the shaft 180 deg; the training failure threshold is 60 deg).",
+    "elements": [
+     "p_plus(A_top side).x",
+     "p_plus(A_top side).y",
+     "p_plus(A_top side).z",
+     "p_minus(A_bottom side).x",
+     "p_minus(A_bottom side).y",
+     "p_minus(A_bottom side).z"
+    ],
+    "computation": "StereoCaptureCameraModel (orcahand_training_workspace/tasks/reorient/wuji-mjlab/src/wuji_mjlab/tasks/pen_spin/mdp/lab20261130.py:206-236) over ObjectPoseCameraModel (orcahand_training_workspace/tasks/reorient/wuji-mjlab/src/wuji_mjlab/tasks/pen_spin/mdp/observations.py:193-351); true pose = object_pose_wrist_local (orcahand_training_workspace/tasks/reorient/wuji-mjlab/src/wuji_mjlab/tasks/pen_spin/mdp/observations.py:35-44) = subtract_frame_transforms(palm pos/quat, pen root pos/quat); points/bound observations.py:47-56,144-183",
+    "rate": "15 Hz sample-and-hold inside a 50 Hz loop: a new value every 3 or 4 control ticks, random phase per episode",
+    "latency": "1 control tick (20 ms) at capture, then held: observation age 1..4 ticks (20..80 ms, mean ~44 ms) without dropouts",
+    "hardware_latency_budget": {
+     "trained_band": "age of the pen value at the policy input, nominal camera (no dropout): 20, 40, 60 or 80 ms (1-4 ticks), measured mean 43.9 ms in play",
+     "sim_model": "on a capture tick c (every 3 or 4 ticks, 15 Hz, random phase) the camera latches the true pose of tick c-1 and holds it; at tick n the age is (n - c + 1) ticks. The latched exposure is always tick-aligned, so the hold part takes only the values 0/20/40/60 ms (mean 1.2 ticks = 24 ms): mean age = 20 + 24 = 44 ms, max 80 ms. Equivalently: a fixed 20 ms latency plus the 15 Hz hold.",
+     "hardware_model": "the camera exposes at t_e (free-running, any phase relative to the 50 Hz loop); the pose is usable by the controller at t_e + D, D = end-to-end exposure-to-usable latency (exposure/readout, USB/driver, detection + PnP, message transport). A tick at time t uses the newest usable pose, so age = D + w, where w = time since that pose became usable is uniform on [0, T), T = 1/f. Age range D .. D+T, mean D + T/2.",
+     "conditions": "max age <= 80 ms (the trained maximum without dropouts) needs D <= 80 - T; mean age = 44 ms (the trained mean) needs D = 44 - T/2. L = D - 20 ms is the extra latency beyond the modelled 1-tick lag.",
+     "shift_view": "tick-aligned approximation: extra latency L shifts the whole trained band to 20+L .. 80+L (mean 44+L), so at 15 Hz any L > 0 pushes the maximum past 80 ms. A free-running camera adds up to 6.7 ms to the maximum and 9.3 ms to the mean on top of that (T/2 = 33.3 ms vs the sim hold mean of 24 ms).",
+     "by_capture_rate": [
+      {
+       "capture_hz": 15.0,
+       "frame_period_ms": 66.7,
+       "age_range_ms": "D .. D + 66.7",
+       "age_mean_ms": "D + 33.3",
+       "D_max_for_max_age_le_80ms": 13.3,
+       "D_for_mean_age_44ms": 10.7,
+       "L_extra_beyond_20ms_for_max_age_le_80ms": -6.7,
+       "L_extra_beyond_20ms_for_mean_age_44ms": -9.3,
+       "whole_band_inside_20_80ms_possible": false,
+       "D_range_keeping_whole_band_inside_20_80ms": null
+      },
+      {
+       "capture_hz": 30.0,
+       "frame_period_ms": 33.3,
+       "age_range_ms": "D .. D + 33.3",
+       "age_mean_ms": "D + 16.7",
+       "D_max_for_max_age_le_80ms": 46.7,
+       "D_for_mean_age_44ms": 27.3,
+       "L_extra_beyond_20ms_for_max_age_le_80ms": 26.7,
+       "L_extra_beyond_20ms_for_mean_age_44ms": 7.3,
+       "whole_band_inside_20_80ms_possible": true,
+       "D_range_keeping_whole_band_inside_20_80ms": [
+        20.0,
+        46.7
+       ]
+      },
+      {
+       "capture_hz": 60.0,
+       "frame_period_ms": 16.7,
+       "age_range_ms": "D .. D + 16.7",
+       "age_mean_ms": "D + 8.3",
+       "D_max_for_max_age_le_80ms": 63.3,
+       "D_for_mean_age_44ms": 35.7,
+       "L_extra_beyond_20ms_for_max_age_le_80ms": 43.3,
+       "L_extra_beyond_20ms_for_mean_age_44ms": 15.7,
+       "whole_band_inside_20_80ms_possible": true,
+       "D_range_keeping_whole_band_inside_20_80ms": [
+        20.0,
+        63.3
+       ]
+      }
+     ],
+     "conclusion": "At 15 Hz the hardware band is 66.7 ms wide, wider than the trained 60 ms band, so it cannot fit inside 20..80 ms for any D; staying at or below 80 ms needs D <= 13.3 ms (L <= -6.7 ms) and matching the trained mean needs D = 10.7 ms, both shorter than the modelled 20 ms, i.e. not realistic for a USB camera pipeline. Example: D = 40 ms at 15 Hz gives ages 40..107 ms (mean 73 ms). At 30 Hz, D in 20..46.7 ms keeps the whole band inside 20..80 ms and D = 27.3 ms matches the mean. Ages above 80 ms occurred in training only during dropouts (see measured_age_train).",
+     "lab_log_caveat": "penspin_deploy logs pen_age from a timestamp taken after cv2 read() returns (perception/pen_perception/camera.py:78), so exposure, sensor readout and USB/driver time are excluded: the logged pen_age is a LOWER bound of the true age and of D. Measure D once end to end (blinking LED or a moving pen filmed next to a running clock)."
+    },
+    "measured_age_play": {
+     "ticks": 680,
+     "unambiguous_ticks": 680,
+     "ambiguous_ticks": 0,
+     "age_ticks_histogram": {
+      "0": 1,
+      "1": 204,
+      "2": 204,
+      "3": 203,
+      "4": 68
+     },
+     "age_ms_mean": 43.911764705882355,
+     "age_ms_min": 0.0,
+     "age_ms_max": 80.0,
+     "ticks_between_new_pen_values_histogram": {
+      "3": 134,
+      "4": 68
+     },
+     "new_pen_values_per_second": 14.926470588235295
+    },
+    "measured_age_train": {
+     "note": "training config with camera bias and per-tick jitter set to zero so the frame age can be read exactly; latency, 15 Hz sample-and-hold and dropout as trained",
+     "envs": 16,
+     "ticks": 300,
+     "unambiguous_samples": 3649,
+     "ambiguous_samples": 1071,
+     "age_ticks_histogram": {
+      "0": 4,
+      "1": 940,
+      "2": 969,
+      "3": 996,
+      "4": 393,
+      "5": 73,
+      "6": 58,
+      "7": 45,
+      "8": 29,
+      "9": 26,
+      "10": 23,
+      "11": 17,
+      "12": 16,
+      "13": 9,
+      "14": 9,
+      "15": 7,
+      "16": 5,
+      "17": 3,
+      "18": 3,
+      "19": 3,
+      "20": 3,
+      "21": 3,
+      "22": 3,
+      "23": 2,
+      "24": 2,
+      "25": 2,
+      "26": 2,
+      "27": 1,
+      "28": 1,
+      "29": 1,
+      "30": 1
+     },
+     "age_ms_mean": 58.262537681556594,
+     "age_ms_p50": 40.0,
+     "age_ms_p95": 140.0,
+     "age_ms_p99": 300.0,
+     "age_ms_max": 600.0,
+     "share_of_samples_older_than_4_ticks": 0.09509454645108249
+    },
+    "measured_age_train_note": "a 16-env x 300-tick sample with this policy; the dropout tail varies from run to run (which envs reset changes the random draws)",
+    "noise_note": "train (per episode): position bias U(-8, 8) mm per palm axis; orientation bias = rotation by U(-0.05, 0.05) rad about a random axis, left-multiplied in the palm frame (rotates the pen about its own centre); (per capture): position jitter U(-2, 2) mm per axis, orientation jitter U(-0.015, 0.015) rad about a random axis; dropout: enter 0.03 / continue 0.78 / max 40 ticks (the last frame is held and ages). Bias/jitter are frozen during a 15 Hz hold. play: bias, jitter and dropout 0; the 1-tick lag and the 15 Hz hold remain."
+   },
+   {
+    "index": 4,
+    "name": "last_action",
+    "slice": [
+     111,
+     127
+    ],
+    "dim": 16,
+    "function": "mjlab.envs.mdp.observations.last_action",
+    "defined_at": "site-packages/mjlab/envs/mdp/observations.py:80",
+    "params_train": {
+     "action_name": "joint_pos"
+    },
+    "params_play": {
+     "action_name": "joint_pos"
+    },
+    "scale": null,
+    "clip": null,
+    "noise_train": null,
+    "noise_play": null,
+    "delay_lag_ticks": [
+     0,
+     0
+    ],
+    "history_length": 0,
+    "source_on_hardware": "internal controller state: the raw 16-D policy output of the previous tick (before scale, clip and EMA); zeros on the first tick after reset / entering HOLD",
+    "frame": "action space, policy joint order",
+    "units": "raw policy units (dimensionless; 0.5 rad per unit before clipping)",
+    "representation": "SingleHandResidualEMAAction.raw_action",
+    "elements": [
+     "right_finger1_joint1",
+     "right_finger1_joint2",
+     "right_finger1_joint3",
+     "right_finger1_joint4",
+     "right_finger2_joint2",
+     "right_finger2_joint1",
+     "right_finger2_joint3",
+     "right_finger3_joint2",
+     "right_finger3_joint1",
+     "right_finger3_joint3",
+     "right_finger4_joint2",
+     "right_finger4_joint1",
+     "right_finger4_joint3",
+     "right_finger5_joint2",
+     "right_finger5_joint1",
+     "right_finger5_joint3"
+    ],
+    "rate": "50 Hz",
+    "computation": "mjlab last_action(action_name=\"joint_pos\") (site-packages/mjlab/envs/mdp/observations.py:80-83)",
+    "noise_note": "none"
+   }
+  ],
+  "critic_group_reference_only": {
+   "dim": 245,
+   "terms": [
+    {
+     "index": 0,
+     "name": "motion",
+     "slice": [
+      0,
+      73
+     ],
+     "dim": 73,
+     "function": "mjlab.envs.mdp.observations.generated_commands"
+    },
+    {
+     "index": 1,
+     "name": "joint_pos",
+     "slice": [
+      73,
+      89
+     ],
+     "dim": 16,
+     "function": "mjlab.envs.mdp.observations.joint_pos_rel"
+    },
+    {
+     "index": 2,
+     "name": "joint_vel",
+     "slice": [
+      89,
+      105
+     ],
+     "dim": 16,
+     "function": "mjlab.envs.mdp.observations.joint_vel_rel"
+    },
+    {
+     "index": 3,
+     "name": "object_pose",
+     "slice": [
+      105,
+      111
+     ],
+     "dim": 6,
+     "function": "wuji_mjlab.tasks.pen_spin.mdp.observations.object_axis_points_wrist_local_bounded"
+    },
+    {
+     "index": 4,
+     "name": "last_action",
+     "slice": [
+      111,
+      127
+     ],
+     "dim": 16,
+     "function": "mjlab.envs.mdp.observations.last_action"
+    },
+    {
+     "index": 5,
+     "name": "link_pos",
+     "slice": [
+      127,
+      178
+     ],
+     "dim": 51,
+     "function": "wuji_mjlab.tasks.pen_spin.mdp.observations.link_pos_wrist_local"
+    },
+    {
+     "index": 6,
+     "name": "joint_position_error",
+     "slice": [
+      178,
+      194
+     ],
+     "dim": 16,
+     "function": "wuji_mjlab.tasks.pen_spin.mdp.observations.joint_position_error"
+    },
+    {
+     "index": 7,
+     "name": "link_position_error",
+     "slice": [
+      194,
+      245
+     ],
+     "dim": 51,
+     "function": "wuji_mjlab.tasks.pen_spin.mdp.observations.link_position_error"
+    }
+   ],
+   "note": "privileged; not needed for deployment"
+  }
+ },
+ "action": {
+  "dim": 16,
+  "order": [
+   "right_finger1_joint1",
+   "right_finger1_joint2",
+   "right_finger1_joint3",
+   "right_finger1_joint4",
+   "right_finger2_joint2",
+   "right_finger2_joint1",
+   "right_finger2_joint3",
+   "right_finger3_joint2",
+   "right_finger3_joint1",
+   "right_finger3_joint3",
+   "right_finger4_joint2",
+   "right_finger4_joint1",
+   "right_finger4_joint3",
+   "right_finger5_joint2",
+   "right_finger5_joint1",
+   "right_finger5_joint3"
+  ],
+  "dtype": "float32",
+  "class": "wuji_mjlab.tasks.pen_spin.mdp.lab20261130.MeasuredResidualAction",
+  "defined_at": "orcahand_training_workspace/tasks/reorient/wuji-mjlab/src/wuji_mjlab/tasks/pen_spin/mdp/lab20261130.py:171",
+  "config_train": {
+   "entity_name": "robot",
+   "clip": null,
+   "transmission_type": "joint",
+   "actuator_names": [
+    "right_finger.*_joint.*"
+   ],
+   "scale": 0.5,
+   "offset": 0.0,
+   "preserve_order": false,
+   "command_name": "motion",
+   "residual_clip": [
+    -0.6,
+    0.6
+   ],
+   "alpha": 0.5,
+   "mask_prob": 0.06,
+   "mask_num_dofs": 3,
+   "mask_duration_min": 1,
+   "mask_duration_max": 5,
+   "mask_curriculum_term": "disturbance_success_rate"
+  },
+  "config_play": {
+   "entity_name": "robot",
+   "clip": null,
+   "transmission_type": "joint",
+   "actuator_names": [
+    "right_finger.*_joint.*"
+   ],
+   "scale": 0.5,
+   "offset": 0.0,
+   "preserve_order": false,
+   "command_name": "motion",
+   "residual_clip": [
+    -0.6,
+    0.6
+   ],
+   "alpha": 0.5,
+   "mask_prob": 0.0,
+   "mask_num_dofs": 3,
+   "mask_duration_min": 1,
+   "mask_duration_max": 10,
+   "mask_curriculum_term": null
+  },
+  "processing": [
+   "residual = clip(0.5 * raw, -0.6, +0.6)                     [rad]",
+   "ema = 0.5 * residual + 0.5 * ema_prev                      (ema = 0 after reset / entering HOLD)",
+   "target = reference_qpos[frame] + ema                       (frame = the frame shown in THIS tick's observation)",
+   "target = clip(target, target_clamp_range_rad lo, hi)        (profile.json command_range_rad, per joint; NOT the MJCF ctrlrange)",
+   "servo goal [ticks] = round((target - offset_rad) / rad_per_tick)   (lab mapping; sim quantizes the same way)"
+  ],
+  "processing_cited": "orcahand_training_workspace/tasks/reorient/wuji-mjlab/src/wuji_mjlab/tasks/pen_spin/mdp/actions.py:49-67 (residual, EMA, target), orcahand_training_workspace/tasks/reorient/wuji-mjlab/src/wuji_mjlab/tasks/pen_spin/mdp/lab20261130.py:178-180 (clamp), orcahand_training_workspace/tasks/reorient/wuji-mjlab/src/wuji_mjlab/tasks/pen_spin/mdp/lab20261130.py:129-131 (tick quantization in the servo)",
+  "training_only": "action masking: with probability 0.06*curriculum per tick, 3 random joints keep the previous target for 1..5 ticks. encoder_bias is 0 (the event is removed in this task).",
+  "target_hold": "one target per 20 ms control tick, held over the 4 physics substeps; no interpolation, filtering or rate limiting other than the servo itself",
+  "clamp_activity_play_rollout": {
+   "tolerance_rad": 1e-05,
+   "ticks": 680,
+   "share_of_joint_ticks_at_clamp": 0.3402573529411765,
+   "share_of_ticks_with_any_joint_at_clamp": 1.0,
+   "share_of_ticks_with_any_residual_clip_hit": 0.9985294117647059,
+   "per_joint": {
+    "right_finger1_joint1": {
+     "at_lower": 0.0,
+     "at_upper": 0.0,
+     "residual_clip_hit": 0.5073529411764706,
+     "median_abs_ema_rad": 0.5896027088165283
+    },
+    "right_finger1_joint2": {
+     "at_lower": 0.0,
+     "at_upper": 0.08970588235294118,
+     "residual_clip_hit": 0.0014705882352941176,
+     "median_abs_ema_rad": 0.152080200612545
+    },
+    "right_finger1_joint3": {
+     "at_lower": 0.0,
+     "at_upper": 0.0,
+     "residual_clip_hit": 0.4117647058823529,
+     "median_abs_ema_rad": 0.4469074308872223
+    },
+    "right_finger1_joint4": {
+     "at_lower": 0.9691176470588235,
+     "at_upper": 0.0,
+     "residual_clip_hit": 0.6588235294117647,
+     "median_abs_ema_rad": 0.5999994874000549
+    },
+    "right_finger2_joint2": {
+     "at_lower": 0.0,
+     "at_upper": 0.2485294117647059,
+     "residual_clip_hit": 0.2676470588235294,
+     "median_abs_ema_rad": 0.31212015450000763
+    },
+    "right_finger2_joint1": {
+     "at_lower": 0.0,
+     "at_upper": 0.04264705882352941,
+     "residual_clip_hit": 0.020588235294117647,
+     "median_abs_ema_rad": 0.20331628620624542
+    },
+    "right_finger2_joint3": {
+     "at_lower": 0.8117647058823529,
+     "at_upper": 0.0,
+     "residual_clip_hit": 0.09264705882352942,
+     "median_abs_ema_rad": 0.1847241297364235
+    },
+    "right_finger3_joint2": {
+     "at_lower": 0.0,
+     "at_upper": 0.008823529411764706,
+     "residual_clip_hit": 0.14411764705882352,
+     "median_abs_ema_rad": 0.1830311268568039
+    },
+    "right_finger3_joint1": {
+     "at_lower": 0.0,
+     "at_upper": 0.2323529411764706,
+     "residual_clip_hit": 0.18235294117647058,
+     "median_abs_ema_rad": 0.23393184691667557
+    },
+    "right_finger3_joint3": {
+     "at_lower": 0.0,
+     "at_upper": 0.3735294117647059,
+     "residual_clip_hit": 0.4764705882352941,
+     "median_abs_ema_rad": 0.562812328338623
+    },
+    "right_finger4_joint2": {
+     "at_lower": 0.0,
+     "at_upper": 0.7279411764705882,
+     "residual_clip_hit": 0.013235294117647059,
+     "median_abs_ema_rad": 0.17430245131254196
+    },
+    "right_finger4_joint1": {
+     "at_lower": 0.0,
+     "at_upper": 0.9985294117647059,
+     "residual_clip_hit": 0.047058823529411764,
+     "median_abs_ema_rad": 0.2826189249753952
+    },
+    "right_finger4_joint3": {
+     "at_lower": 0.2073529411764706,
+     "at_upper": 0.0,
+     "residual_clip_hit": 0.5779411764705882,
+     "median_abs_ema_rad": 0.5999564528465271
+    },
+    "right_finger5_joint2": {
+     "at_lower": 0.0,
+     "at_upper": 0.0,
+     "residual_clip_hit": 0.0058823529411764705,
+     "median_abs_ema_rad": 0.2071877270936966
+    },
+    "right_finger5_joint1": {
+     "at_lower": 0.0,
+     "at_upper": 0.0,
+     "residual_clip_hit": 0.6205882352941177,
+     "median_abs_ema_rad": 0.5999669432640076
+    },
+    "right_finger5_joint3": {
+     "at_lower": 0.7338235294117647,
+     "at_upper": 0.0,
+     "residual_clip_hit": 0.6808823529411765,
+     "median_abs_ema_rad": 0.6000000238418579
+    }
+   },
+   "median_abs_ema_rad_all": 0.32267966866493225,
+   "per_joint_lab_names": {
+    "thumb_mcp": {
+     "at_lower": 0.0,
+     "at_upper": 0.0,
+     "residual_clip_hit": 0.5073529411764706,
+     "median_abs_ema_rad": 0.5896027088165283
+    },
+    "thumb_abd": {
+     "at_lower": 0.0,
+     "at_upper": 0.08970588235294118,
+     "residual_clip_hit": 0.0014705882352941176,
+     "median_abs_ema_rad": 0.152080200612545
+    },
+    "thumb_pip": {
+     "at_lower": 0.0,
+     "at_upper": 0.0,
+     "residual_clip_hit": 0.4117647058823529,
+     "median_abs_ema_rad": 0.4469074308872223
+    },
+    "thumb_dip": {
+     "at_lower": 0.9691176470588235,
+     "at_upper": 0.0,
+     "residual_clip_hit": 0.6588235294117647,
+     "median_abs_ema_rad": 0.5999994874000549
+    },
+    "index_abd": {
+     "at_lower": 0.0,
+     "at_upper": 0.2485294117647059,
+     "residual_clip_hit": 0.2676470588235294,
+     "median_abs_ema_rad": 0.31212015450000763
+    },
+    "index_mcp": {
+     "at_lower": 0.0,
+     "at_upper": 0.04264705882352941,
+     "residual_clip_hit": 0.020588235294117647,
+     "median_abs_ema_rad": 0.20331628620624542
+    },
+    "index_pip": {
+     "at_lower": 0.8117647058823529,
+     "at_upper": 0.0,
+     "residual_clip_hit": 0.09264705882352942,
+     "median_abs_ema_rad": 0.1847241297364235
+    },
+    "middle_abd": {
+     "at_lower": 0.0,
+     "at_upper": 0.008823529411764706,
+     "residual_clip_hit": 0.14411764705882352,
+     "median_abs_ema_rad": 0.1830311268568039
+    },
+    "middle_mcp": {
+     "at_lower": 0.0,
+     "at_upper": 0.2323529411764706,
+     "residual_clip_hit": 0.18235294117647058,
+     "median_abs_ema_rad": 0.23393184691667557
+    },
+    "middle_pip": {
+     "at_lower": 0.0,
+     "at_upper": 0.3735294117647059,
+     "residual_clip_hit": 0.4764705882352941,
+     "median_abs_ema_rad": 0.562812328338623
+    },
+    "ring_abd": {
+     "at_lower": 0.0,
+     "at_upper": 0.7279411764705882,
+     "residual_clip_hit": 0.013235294117647059,
+     "median_abs_ema_rad": 0.17430245131254196
+    },
+    "ring_mcp": {
+     "at_lower": 0.0,
+     "at_upper": 0.9985294117647059,
+     "residual_clip_hit": 0.047058823529411764,
+     "median_abs_ema_rad": 0.2826189249753952
+    },
+    "ring_pip": {
+     "at_lower": 0.2073529411764706,
+     "at_upper": 0.0,
+     "residual_clip_hit": 0.5779411764705882,
+     "median_abs_ema_rad": 0.5999564528465271
+    },
+    "pinky_abd": {
+     "at_lower": 0.0,
+     "at_upper": 0.0,
+     "residual_clip_hit": 0.0058823529411764705,
+     "median_abs_ema_rad": 0.2071877270936966
+    },
+    "pinky_mcp": {
+     "at_lower": 0.0,
+     "at_upper": 0.0,
+     "residual_clip_hit": 0.6205882352941177,
+     "median_abs_ema_rad": 0.5999669432640076
+    },
+    "pinky_pip": {
+     "at_lower": 0.7338235294117647,
+     "at_upper": 0.0,
+     "residual_clip_hit": 0.6808823529411765,
+     "median_abs_ema_rad": 0.6000000238418579
+    }
+   },
+   "note": "share of the 680 ticks of the nominal play rollout (golden_trace_play.npz) with the target within 1e-5 rad of the clamp, and with |0.5*raw| >= 0.6 (residual clip hit). Same tolerance as rollouts/summary.json."
+  },
+  "reference_vs_clamp": {
+   "tolerance_rad": 1e-06,
+   "frames": 631,
+   "clip_dtype": "float32",
+   "frames_beyond_clamp_by_more_than_tolerance": 0,
+   "frames_beyond_clamp_float32_vs_float32": 0,
+   "max_excess_beyond_clamp_rad_float32_ref_vs_float64_clamp": 1.215516465258304e-08,
+   "per_joint_share_on_boundary": {
+    "right_finger2_joint3": {
+     "lower": 0.30269413629160064,
+     "upper": 0.0
+    },
+    "right_finger4_joint2": {
+     "lower": 0.0,
+     "upper": 0.24088748019017434
+    },
+    "right_finger4_joint1": {
+     "lower": 0.0,
+     "upper": 0.5673534072900158
+    },
+    "right_finger5_joint3": {
+     "lower": 0.004754358161648178,
+     "upper": 0.0
+    }
+   },
+   "per_joint_share_on_boundary_lab_names": {
+    "index_pip": {
+     "lower": 0.30269413629160064,
+     "upper": 0.0
+    },
+    "ring_abd": {
+     "lower": 0.0,
+     "upper": 0.24088748019017434
+    },
+    "ring_mcp": {
+     "lower": 0.0,
+     "upper": 0.5673534072900158
+    },
+    "pinky_pip": {
+     "lower": 0.004754358161648178,
+     "upper": 0.0
+    }
+   },
+   "note": "the reference itself sits ON the clamp boundary for these joints (within 1e-6 rad) and never goes beyond it; the residual of ~1e-8 rad is float32 rounding of the clip, not a violation"
+  },
+  "servo_model": {
+   "class": "wuji_mjlab.tasks.pen_spin.mdp.lab20261130.MeasuredServo",
+   "defined_at": "orcahand_training_workspace/tasks/reorient/wuji-mjlab/src/wuji_mjlab/tasks/pen_spin/mdp/lab20261130.py:33",
+   "profile": {
+    "pure_delay_s": [
+     0.03,
+     0.07
+    ],
+    "nominal_pure_delay_s": 0.045,
+    "speed_ticks_s": 1900.0,
+    "speed_scale_range": [
+     0.85,
+     1.15
+    ],
+    "acceleration_ticks_s2": 5000.0,
+    "acceleration_scale_range": [
+     0.8,
+     1.2
+    ],
+    "deadband_ticks": 3.0,
+    "backlash_ticks": 5.0,
+    "quantize_encoder_ticks": true
+   },
+   "runtime_play": {
+    "delay_substeps_nominal": 9,
+    "delay_substeps_min": 6,
+    "delay_substeps_max": 14,
+    "randomize": false
+   },
+   "description": "goal clamped to the command range and quantized to encoder ticks -> pure delay (nominal 45 ms, train U{30..70} ms in 5 ms physics steps, drawn per episode) -> backlash (5 ticks, scaled U(0,1) per world in train) and deadband (3 ticks) -> trapezoidal profile (1900 ticks/s x U(0.85,1.15), 5000 ticks/s^2 x U(0.8,1.2)) -> MuJoCo position actuator ctrl (clamped to the model range)",
+   "measured_step_response_play": {
+    "joint": "right_finger2_joint1",
+    "servo_calls_per_control_tick": 4.0,
+    "first_substep_with_new_goal": 20,
+    "first_substep_output_moves": 29,
+    "pure_delay_substeps": 9,
+    "pure_delay_ms": 45.0,
+    "peak_planned_speed_rad_s": 2.1680593490600586,
+    "expected_vmax_rad_s": 3.652735787909478,
+    "expected_amax_rad_s2": 9.612462599761784,
+    "goal_quantum_rad": 0.0019224925199523568
+   }
+  }
+ },
+ "timing": {
+  "physics_dt_s": 0.005,
+  "decimation": 4,
+  "control_dt_s": 0.02,
+  "integrator": "implicitfast",
+  "episode_length_s": 60.0,
+  "control_rate_hz": 50.0,
+  "reference_fps": 50.0,
+  "reference": {
+   "clip": "v3n8 clip_002",
+   "frames": 631,
+   "duration_s": 12.62,
+   "span_first_to_last_frame_s": 12.6,
+   "duration_note": "631 frames at 50 fps, one frame per 20 ms tick: 12.62 s of frames; the span from the first to the last frame is 12.60 s",
+   "file": "orcahand_training_workspace/tasks/reorient/wuji-mjlab/src/wuji_mjlab/tasks/pen_spin/data/sim2real_20261130_v3n8/clips/orcahand_v1_lab20261130_v3n8/clip_002.npz",
+   "sha256": "b23673335dd2d37023618ea41760d1c37284c0ab0fcff103390a46997adefd74",
+   "origin": "the v3n8 reference (Wuji clip_002 retargeted); v3n frames 64..694 (v3n = clip_002 trimmed at source frame 92 = 1.84 s and retimed x1.228). Source time after the trim = source_frame/50 - 1.84: 0.818 s at frame 0, 11.30 s at frame 630; source frames advance 0.30-1.00 per tick (per-frame mapping in ../demonstration/)"
+  },
+  "tick_order": [
+   "1. the policy reads obs[n] (state at t_n, reference frame f_n)",
+   "2. target[n] = clip(ref_qpos[f_n] + EMA(clip(0.5*raw[n])))",
+   "3. 4 physics substeps of 5 ms with the servo model (target held)",
+   "4. terminations / tracking metrics on the post-physics state, still against f_n",
+   "5. reference time step += 1 (f_{n+1})",
+   "6. obs[n+1] computed after the physics (camera term updates its history; 15 Hz latch)"
+  ],
+  "frame_index_play": "play reset: frame 0 is observed on ticks 0..49 (50 ticks = 1.0 s); ticks 0..48 have time_steps < 0 (HOLD), tick 49 is frame 0 with time_steps 0 (= the deploy's first POLICY tick); frame k at tick 49 + k; frame 630 at tick 679; the episode ends after the action of tick 679 (reference_end: time_steps + 1 >= 631): 680 ticks = 13.6 s. obs tick n shows frame clamp(n - 49, 0, 630); time_steps = n - 49.",
+  "frame_index_train": "40 % of resets set time_steps = -k with k ~ U{25..150}: frame 0 is then observed for k ticks (0.5..3.0 s), of which k-1 have time_steps < 0 (the deploy HOLD equivalent: 0.48..2.98 s). 60 % start at a frame s drawn by adaptive sampling (0.5 s bins, 20 % uniform mix): state written at frame s, the first observation already shows frame s+1.",
+  "reference_semantics": "the reference in obs[n] is the target for the coming 20 ms step: the residual of tick n is added to that same frame",
+  "start_state_play": {
+   "qpos_at_reset_equals_reference_frame0": true,
+   "pen_pose_palm_at_reset": [
+    -0.010532049768465501,
+    0.07107992677891822,
+    0.06673612524409013,
+    0.8771840634155961,
+    0.4318148477900514,
+    -0.20074215375737192,
+    0.06153756313022296
+   ],
+   "pen_reset_error_vs_reference_frame0_m": 8.807429856977084e-09,
+   "qvel_at_reset_max_abs": 0.0,
+   "last_action_at_reset": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "command_cfg_train": {
+   "axis_point_radius_m": 0.1,
+   "object_position_tanh_scale_m": 0.15,
+   "trajectory_sampling_mode": "adaptive",
+   "first_frame_hold_prob": 0.4,
+   "first_frame_hold_s": [
+    0.5,
+    3.0
+   ],
+   "adaptive_sampling_bin_seconds": 0.5,
+   "fixed_wrist_pose_w": [
+    3.5829459705e-08,
+    3.0385670251e-07,
+    0.4952997823,
+    0.42831563065,
+    0.55687705084,
+    -0.54706568083,
+    -0.45514043069
+   ]
+  },
+  "command_cfg_play": {
+   "trajectory_sampling_mode": "uniform",
+   "first_frame_hold_prob": 1.0,
+   "first_frame_hold_s": [
+    1.0,
+    1.0
+   ]
+  },
+  "reset_noise_train": {
+   "command_name": "motion",
+   "object_reset_axial_slide_range": [
+    -0.02,
+    0.02
+   ],
+   "object_reset_roll_range": [
+    -0.3490658503988659,
+    0.3490658503988659
+   ],
+   "curriculum_term": "disturbance_success_rate"
+  }
+ },
+ "pen": {
+  "body": "object/cube (asset wuji_mjlab/assets/objects/aruco_pen250/xmls/pen_tracking.xml, identical to the team branch models/pen/assets/pen_tracking.xml)",
+  "frame": "origin at the geometric centre (shaft midpoint, between the two head centres); +X along the shaft toward the A_top head; Y/Z: the head box axes (unobserved by the policy)",
+  "geometry_play": {
+   "shaft_radius_m": 0.007449999917298555,
+   "shaft_half_length_m": 0.08900000154972076,
+   "A_top_box_center_in_pen_frame_m": [
+    0.107,
+    0.0,
+    0.0
+   ],
+   "A_bottom_box_center_in_pen_frame_m": [
+    -0.107,
+    0.0,
+    0.0
+   ],
+   "head_box_half_sizes_m_in_geom_frame": [
+    0.009,
+    0.009,
+    0.018
+   ],
+   "total_length_m": 0.25,
+   "body_mass_kg": 0.029999999329447746,
+   "body_ipos_m": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "dimensions_play": {
+   "diameter_range_m": [
+    0.0149,
+    0.0149
+   ],
+   "total_length_range_m": [
+    0.25,
+    0.25
+   ],
+   "asset_cfg": {
+    "entity": "object",
+    "body_names": [
+     "cube"
+    ],
+    "geom_names": [
+     "cube",
+     "A_bottom",
+     "A_top"
+    ]
+   }
+  },
+  "dimensions_train_dr": {
+   "diameter_range_m": [
+    0.014,
+    0.016
+   ],
+   "total_length_range_m": [
+    0.205,
+    0.265
+   ],
+   "asset_cfg": {
+    "entity": "object",
+    "body_names": [
+     "cube"
+    ],
+    "geom_names": [
+     "cube",
+     "A_bottom",
+     "A_top"
+    ]
+   }
+  },
+  "mass_play_kg": 0.03,
+  "train_dr_other": "mass x[0.4, 1.6] (pseudo-inertia); COM offset +/-4 cm along the shaft, +/-0.5 mm radial; the body origin stays at the geometric centre for every drawn length",
+  "observed_points": "p_plus/p_minus at +/-0.10 m along +X for every pen length (7 mm inboard of the 250 mm pen's head centres)"
+ },
+ "palm_frame": {
+  "body": "robot/right_palm_link = upstream MJCF body right_palm (orcahand_right.mjcf), made the root; same frame as the lab cameras.json T_cam_from_palm (\"MuJoCo right_palm body frame\") and the team wrist_tag.yaml",
+  "axes": "+X from the index toward the pinky (ulnar), +Y out of the palm face (palmar normal; the pen is held at y = +5..9 cm), +Z distal (toward the finger bases)",
+  "origin": "right_palm body origin: ~3.9 cm distal of the (dropped) wrist hinge, see upstream_wrist_joint_in_palm_frame",
+  "palm_world_pose_wxyz": [
+   3.582945851121622e-08,
+   3.0385669447241526e-07,
+   0.4952997863292694,
+   0.4283156394958496,
+   0.556877076625824,
+   -0.5470656752586365,
+   -0.45514044165611267
+  ],
+  "R_world_from_palm_row_major": [
+   [
+    -0.01287,
+    -0.21941,
+    -0.97555
+   ],
+   [
+    -0.99918,
+    -0.03453,
+    0.02095
+   ],
+   [
+    -0.03828,
+    0.97502,
+    -0.21879
+   ]
+  ],
+  "R_world_from_palm_note": "R_world_from_palm = R(palm quat), written row-major (a list of the 3 ROWS). v_world = R v_palm, so the palm axes in world are the COLUMNS of this matrix; they are spelled out in palm_axes_in_world.",
+  "palm_axes_in_world": {
+   "description": "unit palm (right_palm_link) +X, +Y, +Z axes in world coordinates (world +Z up) = the COLUMNS of R_world_from_palm",
+   "palm_x_axis_in_world": [
+    -0.01287,
+    -0.99918,
+    -0.03828
+   ],
+   "palm_y_axis_in_world": [
+    -0.21941,
+    -0.03453,
+    0.97502
+   ],
+   "palm_z_axis_in_world": [
+    -0.97555,
+    0.02095,
+    -0.21879
+   ]
+  },
+  "gravity_unit_vector_in_palm_frame": [
+   0.03828,
+   -0.97502,
+   0.21879
+  ],
+  "palm_plus_y_angle_from_vertical_up_deg": 12.83296916896683,
+  "palm_plus_z_angle_below_horizontal_deg": 12.63772802691686,
+  "palm_landmarks_in_palm_frame_m": {
+   "right_finger1_link1 origin (MCP/knuckle body)": [
+    -0.02821,
+    0.01777,
+    -0.01321
+   ],
+   "right_finger2_link1 origin (MCP/knuckle body)": [
+    -0.02512,
+    0.00169,
+    0.04514
+   ],
+   "right_finger3_link1 origin (MCP/knuckle body)": [
+    -0.00206,
+    0.0,
+    0.04989
+   ],
+   "right_finger4_link1 origin (MCP/knuckle body)": [
+    0.03293,
+    0.0023,
+    0.03724
+   ],
+   "right_finger5_link1 origin (MCP/knuckle body)": [
+    0.05357,
+    0.00804,
+    0.02368
+   ],
+   "right_finger1_tip site at reference frame 0": [
+    -0.02225,
+    0.05911,
+    0.05168
+   ],
+   "right_finger2_tip site at reference frame 0": [
+    -0.02274,
+    0.0617,
+    0.0915
+   ],
+   "right_finger3_tip site at reference frame 0": [
+    -0.00208,
+    0.06614,
+    0.04522
+   ],
+   "right_finger4_tip site at reference frame 0": [
+    0.03077,
+    0.08624,
+    0.04071
+   ],
+   "right_finger5_tip site at reference frame 0": [
+    0.0735,
+    0.06131,
+    0.06598
+   ]
+  },
+  "upstream_wrist_joint_in_palm_frame": {
+   "name": "right_wrist",
+   "pos_m": [
+    0.002,
+    -0.00144,
+    -0.03872
+   ],
+   "axis": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "range_rad": [
+    -0.6736,
+    0.8972
+   ],
+   "ref_rad": -0.15,
+   "mjcf": "orcahand_training_workspace/tasks/reorient/wuji-mjlab/src/wuji_mjlab/assets/robots/orcahand_v1/description/orcahand_right.mjcf"
+  },
+  "wrist_tag_site_in_palm": {
+   "pos_m": [
+    0.0,
+    -0.016,
+    -0.01
+   ],
+   "quat_wxyz": [
+    0.70710678,
+    0.70710678,
+    0.0,
+    0.0
+   ]
+  },
+  "gravity_note": "gravity in the palm frame (0.0383, -0.9750, 0.2188): the palm faces up, palm +Y is 12.8 deg from vertical-up and the fingers (palm +Z) point 12.6 deg below horizontal. These are the palm-frame axis angles (what an IMU or level on the palm measures). The v3n8 reference was contact-repaired in simulation under this gravity direction (the Wuji fixed-wrist mount); the palm is fixed (no wrist action)."
+ },
+ "start_pose": {
+  "reference_qpos_frame0_rad": [
+   0.057814,
+   -0.089759,
+   0.544184,
+   -0.526761,
+   -0.015247,
+   1.011581,
+   -0.327239,
+   -0.103224,
+   1.06023,
+   1.148634,
+   0.51613,
+   1.5025,
+   -0.134115,
+   0.420198,
+   0.800693,
+   -0.331342
+  ],
+  "reference_pen_pose_palm_frame0_wxyz": [
+   -0.010532,
+   0.07108,
+   0.066736,
+   0.877184,
+   0.431815,
+   -0.200742,
+   0.061538
+  ],
+  "reference_pen_shaft_dir_palm_frame0": [
+   0.91183,
+   -0.06541,
+   0.40532
+  ],
+  "reference_pen_center_palm_range_m": [
+   [
+    -0.0246,
+    0.0479,
+    0.0451
+   ],
+   [
+    -0.0061,
+    0.0902,
+    0.0868
+   ]
+  ],
+  "reference_axis_point_abs_max_m": 0.14976871435542635,
+  "tanh_compression_at_that_max": 0.7621209524722404
+ },
+ "joints": [
+  {
+   "index": 0,
+   "training_joint": "right_finger1_joint1",
+   "lab_joint": "thumb_mcp",
+   "joint_mapping_json_name": "right_thumb_mcp",
+   "orca_core_id": "thumb_mcp",
+   "servo_id": 13,
+   "lab_rad_per_tick": -0.0018208979105399715,
+   "lab_offset_rad": 3.6471494614530857,
+   "lab_usable_ticks": [
+    1524,
+    2309
+   ],
+   "model_joint_range_rad_mjcf_original": [
+    -0.87266,
+    0.87266
+   ],
+   "model_joint_range_rad_used": [
+    -0.5573038139837085,
+    0.8721010457901692
+   ],
+   "target_clamp_range_rad": [
+    -0.5398505214637652,
+    0.8546477532702259
+   ],
+   "calibration_dr_scale_pct": 2.0,
+   "calibration_dr_offset_rad": 0.054105206811824215,
+   "calibration_dr_anchor_rad": -0.021959828284956906,
+   "reference_qpos_frame0_rad": 0.05781397968530655,
+   "reference_qpos_min_max_rad": [
+    -0.0438125915825367,
+    0.145022451877594
+   ],
+   "policy_target_min_max_rad_play_rollout": [
+    -0.09522964805364609,
+    0.68901526927948
+   ]
+  },
+  {
+   "index": 1,
+   "training_joint": "right_finger1_joint2",
+   "lab_joint": "thumb_abd",
+   "joint_mapping_json_name": "right_thumb_abd",
+   "orca_core_id": "thumb_abd",
+   "servo_id": 14,
+   "lab_rad_per_tick": -0.0021892389178610576,
+   "lab_offset_rad": 5.625363608053752,
+   "lab_usable_ticks": [
+    2570,
+    3059
+   ],
+   "model_joint_range_rad_mjcf_original": [
+    -1.08211,
+    0.0
+   ],
+   "model_joint_range_rad_used": [
+    -1.071518241683223,
+    -0.0009804108491655583
+   ],
+   "target_clamp_range_rad": [
+    -1.0540649491632796,
+    -0.018433703369108854
+   ],
+   "calibration_dr_scale_pct": 2.0,
+   "calibration_dr_offset_rad": 0.027925268031909273,
+   "calibration_dr_anchor_rad": -0.9073253228436435,
+   "reference_qpos_frame0_rad": -0.08975880593061447,
+   "reference_qpos_min_max_rad": [
+    -0.4049752354621887,
+    -0.051506467163562775
+   ],
+   "policy_target_min_max_rad_play_rollout": [
+    -0.6398584246635437,
+    -0.018433703109622
+   ]
+  },
+  {
+   "index": 2,
+   "training_joint": "right_finger1_joint3",
+   "lab_joint": "thumb_pip",
+   "joint_mapping_json_name": "right_thumb_pip",
+   "orca_core_id": "thumb_pip",
+   "servo_id": 16,
+   "lab_rad_per_tick": -0.001962609346213741,
+   "lab_offset_rad": 1.2251459845320345,
+   "lab_usable_ticks": [
+    3,
+    1029
+   ],
+   "model_joint_range_rad_mjcf_original": [
+    -0.7944,
+    1.23
+   ],
+   "model_joint_range_rad_used": [
+    -0.7943790327219049,
+    1.2192581564933933
+   ],
+   "target_clamp_range_rad": [
+    -0.7769257402019616,
+    1.20180486397345
+   ],
+   "calibration_dr_scale_pct": 2.0,
+   "calibration_dr_offset_rad": 0.038397243543875255,
+   "calibration_dr_anchor_rad": -0.34101627374653076,
+   "reference_qpos_frame0_rad": 0.5441843867301941,
+   "reference_qpos_min_max_rad": [
+    0.2657603919506073,
+    0.5697405934333801
+   ],
+   "policy_target_min_max_rad_play_rollout": [
+    -0.33376607298851013,
+    0.6025789976119995
+   ]
+  },
+  {
+   "index": 3,
+   "training_joint": "right_finger1_joint4",
+   "lab_joint": "thumb_dip",
+   "joint_mapping_json_name": "right_thumb_dip",
+   "orca_core_id": "thumb_dip",
+   "servo_id": 15,
+   "lab_rad_per_tick": -0.0019539887816212628,
+   "lab_offset_rad": 7.066590213263127,
+   "lab_usable_ticks": [
+    2909,
+    4053
+   ],
+   "model_joint_range_rad_mjcf_original": [
+    -0.85384,
+    1.45
+   ],
+   "model_joint_range_rad_used": [
+    -0.8529263186478513,
+    1.3824368475268738
+   ],
+   "target_clamp_range_rad": [
+    -0.835473026127908,
+    1.3649835550069305
+   ],
+   "calibration_dr_scale_pct": 2.0,
+   "calibration_dr_offset_rad": 0.09599310885968812,
+   "calibration_dr_anchor_rad": -0.09673266016042259,
+   "reference_qpos_frame0_rad": -0.5267611742019653,
+   "reference_qpos_min_max_rad": [
+    -0.823938250541687,
+    -0.4902489185333252
+   ],
+   "policy_target_min_max_rad_play_rollout": [
+    -0.8354730010032654,
+    -0.352577269077301
+   ]
+  },
+  {
+   "index": 4,
+   "training_joint": "right_finger2_joint2",
+   "lab_joint": "index_abd",
+   "joint_mapping_json_name": "right_index_abd",
+   "orca_core_id": "index_abd",
+   "servo_id": 3,
+   "lab_rad_per_tick": 0.0021400192747552866,
+   "lab_offset_rad": -6.829862718399374,
+   "lab_usable_ticks": [
+    2747,
+    3306
+   ],
+   "model_joint_range_rad_mjcf_original": [
+    -1.04577,
+    0.24577
+   ],
+   "model_joint_range_rad_used": [
+    -0.9512297706466022,
+    0.2450410039416031
+   ],
+   "target_clamp_range_rad": [
+    -0.9337764781266589,
+    0.22758771142165982
+   ],
+   "calibration_dr_scale_pct": 2.0,
+   "calibration_dr_offset_rad": 0.026179938779914945,
+   "calibration_dr_anchor_rad": -0.1487225426133696,
+   "reference_qpos_frame0_rad": -0.015247493050992489,
+   "reference_qpos_min_max_rad": [
+    -0.26631003618240356,
+    0.08203612267971039
+   ],
+   "policy_target_min_max_rad_play_rollout": [
+    -0.7192103266716003,
+    0.2275877147912979
+   ]
+  },
+  {
+   "index": 5,
+   "training_joint": "right_finger2_joint1",
+   "lab_joint": "index_mcp",
+   "joint_mapping_json_name": "right_index_mcp",
+   "orca_core_id": "index_mcp",
+   "servo_id": 2,
+   "lab_rad_per_tick": -0.0019224924822846617,
+   "lab_offset_rad": 2.0462512406683033,
+   "lab_usable_ticks": [
+    203,
+    1157
+   ],
+   "model_joint_range_rad_mjcf_original": [
+    -0.34907,
+    1.65806
+   ],
+   "model_joint_range_rad_used": [
+    -0.17807256133505023,
+    1.655985266764517
+   ],
+   "target_clamp_range_rad": [
+    -0.16061926881510694,
+    1.6385319742445736
+   ],
+   "calibration_dr_scale_pct": 2.0,
+   "calibration_dr_offset_rad": 0.026179938779914945,
+   "calibration_dr_anchor_rad": 0.029556626751693127,
+   "reference_qpos_frame0_rad": 1.0115807056427002,
+   "reference_qpos_min_max_rad": [
+    0.7839847803115845,
+    1.638482928276062
+   ],
+   "policy_target_min_max_rad_play_rollout": [
+    0.3375486731529236,
+    1.6385319232940674
+   ]
+  },
+  {
+   "index": 6,
+   "training_joint": "right_finger2_joint3",
+   "lab_joint": "index_pip",
+   "joint_mapping_json_name": "right_index_pip",
+   "orca_core_id": "index_pip",
+   "servo_id": 1,
+   "lab_rad_per_tick": -0.0020872623141173887,
+   "lab_offset_rad": 5.771589155022304,
+   "lab_usable_ticks": [
+    1881,
+    2932
+   ],
+   "model_joint_range_rad_mjcf_original": [
+    -0.34907,
+    1.88496
+   ],
+   "model_joint_range_rad_used": [
+    -0.34826394996987986,
+    1.8454487421674957
+   ],
+   "target_clamp_range_rad": [
+    -0.33081065744993654,
+    1.8279954496475523
+   ],
+   "calibration_dr_scale_pct": 2.0,
+   "calibration_dr_offset_rad": 0.026179938779914945,
+   "calibration_dr_anchor_rad": 0.3948014338559105,
+   "reference_qpos_frame0_rad": -0.32723888754844666,
+   "reference_qpos_min_max_rad": [
+    -0.33081066608428955,
+    -0.14137931168079376
+   ],
+   "policy_target_min_max_rad_play_rollout": [
+    -0.33081066608428955,
+    0.28506872057914734
+   ]
+  },
+  {
+   "index": 7,
+   "training_joint": "right_finger3_joint2",
+   "lab_joint": "middle_abd",
+   "joint_mapping_json_name": "right_middle_abd",
+   "orca_core_id": "middle_abd",
+   "servo_id": 4,
+   "lab_rad_per_tick": 0.002175969947457763,
+   "lab_offset_rad": -1.014207952799056,
+   "lab_usable_ticks": [
+    237,
+    762
+   ],
+   "model_joint_range_rad_mjcf_original": [
+    -0.64577,
+    0.64577
+   ],
+   "model_joint_range_rad_used": [
+    -0.4985030752515661,
+    0.6438811471637595
+   ],
+   "target_clamp_range_rad": [
+    -0.4810497827316228,
+    0.6264278546438162
+   ],
+   "calibration_dr_scale_pct": 2.0,
+   "calibration_dr_offset_rad": 0.026179938779914945,
+   "calibration_dr_anchor_rad": 0.02372971213829711,
+   "reference_qpos_frame0_rad": -0.10322440415620804,
+   "reference_qpos_min_max_rad": [
+    -0.3414803743362427,
+    0.3311491012573242
+   ],
+   "policy_target_min_max_rad_play_rollout": [
+    -0.37024858593940735,
+    0.6264278292655945
+   ]
+  },
+  {
+   "index": 8,
+   "training_joint": "right_finger3_joint1",
+   "lab_joint": "middle_mcp",
+   "joint_mapping_json_name": "right_middle_mcp",
+   "orca_core_id": "middle_mcp",
+   "servo_id": 9,
+   "lab_rad_per_tick": -0.001939321932938382,
+   "lab_offset_rad": 3.4719579557240206,
+   "lab_usable_ticks": [
+    976,
+    1970
+   ],
+   "model_joint_range_rad_mjcf_original": [
+    -0.34907,
+    1.58825
+   ],
+   "model_joint_range_rad_used": [
+    -0.3485062521645923,
+    1.5791797491761597
+   ],
+   "target_clamp_range_rad": [
+    -0.331052959644649,
+    1.5617264566562163
+   ],
+   "calibration_dr_scale_pct": 2.0,
+   "calibration_dr_offset_rad": 0.026179938779914945,
+   "calibration_dr_anchor_rad": 0.0684479634171602,
+   "reference_qpos_frame0_rad": 1.0602296590805054,
+   "reference_qpos_min_max_rad": [
+    0.7575783729553223,
+    1.4796366691589355
+   ],
+   "policy_target_min_max_rad_play_rollout": [
+    0.7114999294281006,
+    1.561726450920105
+   ]
+  },
+  {
+   "index": 9,
+   "training_joint": "right_finger3_joint3",
+   "lab_joint": "middle_pip",
+   "joint_mapping_json_name": "right_middle_pip",
+   "orca_core_id": "middle_pip",
+   "servo_id": 8,
+   "lab_rad_per_tick": -0.002008731863098564,
+   "lab_offset_rad": 4.359814609225251,
+   "lab_usable_ticks": [
+    1293,
+    2344
+   ],
+   "model_joint_range_rad_mjcf_original": [
+    -0.34907,
+    1.8675
+   ],
+   "model_joint_range_rad_used": [
+    -0.3486528778777833,
+    1.7625243102388075
+   ],
+   "target_clamp_range_rad": [
+    -0.33119958535784,
+    1.7450710177188642
+   ],
+   "calibration_dr_scale_pct": 2.0,
+   "calibration_dr_offset_rad": 0.026179938779914945,
+   "calibration_dr_anchor_rad": 0.6758003723024841,
+   "reference_qpos_frame0_rad": 1.1486339569091797,
+   "reference_qpos_min_max_rad": [
+    0.6857335567474365,
+    1.7450525760650635
+   ],
+   "policy_target_min_max_rad_play_rollout": [
+    0.08573514223098755,
+    1.7450710535049438
+   ]
+  },
+  {
+   "index": 10,
+   "training_joint": "right_finger4_joint2",
+   "lab_joint": "ring_abd",
+   "joint_mapping_json_name": "right_ring_abd",
+   "orca_core_id": "ring_abd",
+   "servo_id": 12,
+   "lab_rad_per_tick": -0.0017313059118687364,
+   "lab_offset_rad": -0.13435576134833896,
+   "lab_usable_ticks": [
+    -396,
+    103
+   ],
+   "model_joint_range_rad_mjcf_original": [
+    -0.47577,
+    0.80577
+   ],
+   "model_joint_range_rad_used": [
+    -0.3126802702708188,
+    0.5512413797516806
+   ],
+   "target_clamp_range_rad": [
+    -0.2952269777508755,
+    0.5337880872317373
+   ],
+   "calibration_dr_scale_pct": 3.3000000000000003,
+   "calibration_dr_offset_rad": 0.026179938779914945,
+   "calibration_dr_anchor_rad": 0.11841490178449657,
+   "reference_qpos_frame0_rad": 0.5161304473876953,
+   "reference_qpos_min_max_rad": [
+    0.36823347210884094,
+    0.5337880849838257
+   ],
+   "policy_target_min_max_rad_play_rollout": [
+    0.21118545532226562,
+    0.5337880849838257
+   ]
+  },
+  {
+   "index": 11,
+   "training_joint": "right_finger4_joint1",
+   "lab_joint": "ring_mcp",
+   "joint_mapping_json_name": "right_ring_mcp",
+   "orca_core_id": "ring_mcp",
+   "servo_id": 10,
+   "lab_rad_per_tick": -0.0019774851252172547,
+   "lab_offset_rad": 7.917118105277012,
+   "lab_usable_ticks": [
+    3235,
+    4180
+   ],
+   "model_joint_range_rad_mjcf_original": [
+    -0.34907,
+    1.58825
+   ],
+   "model_joint_range_rad_used": [
+    -0.3487697181311127,
+    1.5199537251991933
+   ],
+   "target_clamp_range_rad": [
+    -0.33131642561116936,
+    1.50250043267925
+   ],
+   "calibration_dr_scale_pct": 2.0,
+   "calibration_dr_offset_rad": 0.03490658503988659,
+   "calibration_dr_anchor_rad": 0.44617930220622437,
+   "reference_qpos_frame0_rad": 1.5025004148483276,
+   "reference_qpos_min_max_rad": [
+    1.4126538038253784,
+    1.5025004148483276
+   ],
+   "policy_target_min_max_rad_play_rollout": [
+    1.496585726737976,
+    1.5025004148483276
+   ]
+  },
+  {
+   "index": 12,
+   "training_joint": "right_finger4_joint3",
+   "lab_joint": "ring_pip",
+   "joint_mapping_json_name": "right_ring_pip",
+   "orca_core_id": "ring_pip",
+   "servo_id": 11,
+   "lab_rad_per_tick": -0.0019491148587804268,
+   "lab_offset_rad": 4.787181639883726,
+   "lab_usable_ticks": [
+    1532,
+    2620
+   ],
+   "model_joint_range_rad_mjcf_original": [
+    -0.34907,
+    1.8675
+   ],
+   "model_joint_range_rad_used": [
+    -0.31949929012099254,
+    1.8011376762321119
+   ],
+   "target_clamp_range_rad": [
+    -0.3020459976010492,
+    1.7836843837121685
+   ],
+   "calibration_dr_scale_pct": 2.6,
+   "calibration_dr_offset_rad": 0.029670597283903602,
+   "calibration_dr_anchor_rad": 0.43870638994459377,
+   "reference_qpos_frame0_rad": -0.13411520421504974,
+   "reference_qpos_min_max_rad": [
+    -0.13411520421504974,
+    1.258353352546692
+   ],
+   "policy_target_min_max_rad_play_rollout": [
+    -0.302046000957489,
+    1.4211742877960205
+   ]
+  },
+  {
+   "index": 13,
+   "training_joint": "right_finger5_joint2",
+   "lab_joint": "pinky_abd",
+   "joint_mapping_json_name": "right_pinky_abd",
+   "orca_core_id": "pinky_abd",
+   "servo_id": 5,
+   "lab_rad_per_tick": 0.002242849048381015,
+   "lab_offset_rad": -3.193972959504867,
+   "lab_usable_ticks": [
+    1370,
+    1904
+   ],
+   "model_joint_range_rad_mjcf_original": [
+    -0.12244,
+    1.1691
+   ],
+   "model_joint_range_rad_used": [
+    -0.12126976322287675,
+    1.0764116286125853
+   ],
+   "target_clamp_range_rad": [
+    -0.10381647070293346,
+    1.058958336092642
+   ],
+   "calibration_dr_scale_pct": 2.0,
+   "calibration_dr_offset_rad": 0.026179938779914945,
+   "calibration_dr_anchor_rad": 0.5605563474849515,
+   "reference_qpos_frame0_rad": 0.42019811272621155,
+   "reference_qpos_min_max_rad": [
+    0.20499014854431152,
+    0.4521781802177429
+   ],
+   "policy_target_min_max_rad_play_rollout": [
+    0.22246523201465607,
+    1.008952021598816
+   ]
+  },
+  {
+   "index": 14,
+   "training_joint": "right_finger5_joint1",
+   "lab_joint": "pinky_mcp",
+   "joint_mapping_json_name": "right_pinky_mcp",
+   "orca_core_id": "pinky_mcp",
+   "servo_id": 7,
+   "lab_rad_per_tick": -0.0019145390011037083,
+   "lab_offset_rad": 6.918843470368741,
+   "lab_usable_ticks": [
+    2721,
+    3796
+   ],
+   "model_joint_range_rad_mjcf_original": [
+    -0.34907,
+    1.71042
+   ],
+   "model_joint_range_rad_used": [
+    -0.3487465778209353,
+    1.7093828483655509
+   ],
+   "target_clamp_range_rad": [
+    -0.331293285300992,
+    1.6919295558456076
+   ],
+   "calibration_dr_scale_pct": 2.0,
+   "calibration_dr_offset_rad": 0.03316125578789226,
+   "calibration_dr_anchor_rad": 0.6812754047728591,
+   "reference_qpos_frame0_rad": 0.8006934523582458,
+   "reference_qpos_min_max_rad": [
+    0.48934510350227356,
+    1.129895806312561
+   ],
+   "policy_target_min_max_rad_play_rollout": [
+    -0.11065492033958435,
+    1.660503625869751
+   ]
+  },
+  {
+   "index": 15,
+   "training_joint": "right_finger5_joint3",
+   "lab_joint": "pinky_pip",
+   "joint_mapping_json_name": "right_pinky_pip",
+   "orca_core_id": "pinky_pip",
+   "servo_id": 6,
+   "lab_rad_per_tick": -0.0019779981048328897,
+   "lab_offset_rad": 2.2819417999426337,
+   "lab_usable_ticks": [
+    201,
+    1330
+   ],
+   "model_joint_range_rad_mjcf_original": [
+    -0.34907,
+    1.88496
+   ],
+   "model_joint_range_rad_used": [
+    -0.3487956794851095,
+    1.8843641808712228
+   ],
+   "target_clamp_range_rad": [
+    -0.33134238696516616,
+    1.8669108883512795
+   ],
+   "calibration_dr_scale_pct": 2.0,
+   "calibration_dr_offset_rad": 0.026179938779914945,
+   "calibration_dr_anchor_rad": 0.23866975765025877,
+   "reference_qpos_frame0_rad": -0.3313423991203308,
+   "reference_qpos_min_max_rad": [
+    -0.3313423991203308,
+    0.3009967505931854
+   ],
+   "policy_target_min_max_rad_play_rollout": [
+    -0.3313423991203308,
+    0.29487502574920654
+   ]
+  }
+ ],
+ "verification": {
+  "ticks": 680,
+  "max_abs_diff": {
+   "slice_vs_term": 0.0,
+   "motion": 7.268690141448708e-08,
+   "joint_pos": 1.1920928955078125e-07,
+   "joint_vel": 0.0,
+   "object_pose": 7.66148036401848e-08,
+   "last_action": 0.0,
+   "target": 1.2129039883568282e-07,
+   "ema": 6.347073555623695e-08,
+   "frame_index": 0.0
+  },
+  "cpu_mujoco_crosscheck": {
+   "tick": 120,
+   "max_abs_diff_xpos_palm_pen": 0.0,
+   "max_abs_diff_axis_points": 4.078534426854574e-09
+  },
+  "frame_rule_checked": "obs at tick n (n=0 after reset) shows frame clamp(n-49, 0, 630); time_steps = n-49",
+  "policy_deterministic": true,
+  "reset_state": {
+   "qpos_at_reset_equals_reference_frame0": true,
+   "pen_pose_palm_at_reset": [
+    -0.010532049768465501,
+    0.07107992677891822,
+    0.06673612524409013,
+    0.8771840634155961,
+    0.4318148477900514,
+    -0.20074215375737192,
+    0.06153756313022296
+   ],
+   "pen_reset_error_vs_reference_frame0_m": 8.807429856977084e-09,
+   "qvel_at_reset_max_abs": 0.0,
+   "last_action_at_reset": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "tracking_summary": {
+   "definition": "ticks with time_steps >= 0 (ticks 49..679, 631 ticks). eval_*: pen error right after the tick's 20 ms of physics against the frame shown in that tick (the rollouts/ eval_* columns and eval_ckpts3.py metric; headline). obs_time_*: state at the observation of tick n against the frame it shows.",
+   "tracked_ticks": 631,
+   "median_eval_pos_err_cm": 1.8800728023052216,
+   "median_eval_axis_err_deg": 5.588756561279297,
+   "max_eval_pos_err_cm": 3.505813702940941,
+   "max_eval_axis_err_deg": 44.55339431762695,
+   "median_obs_time_pos_err_cm": 1.8676939067650962,
+   "median_obs_time_axis_err_deg": 5.601318584742295,
+   "max_obs_time_pos_err_cm": 3.49001860901145,
+   "max_obs_time_axis_err_deg": 43.70600250141066,
+   "ticks_with_any_target_at_clamp": 680
+  }
+ },
+ "nominal_tracking_note": "nominal play rollout of ftA 10000, median pen-centre error 1.88 cm and shaft-axis error 5.59 deg (ticks with time_steps >= 0 (ticks 49..679, 631 ticks). eval_*: pen error right after the tick's 20 ms of physics against the frame shown in that tick (the rollouts/ eval_* columns and eval_ckpts3.py metric; headline). obs_time_*: state at the observation of tick n against the frame it shows.)",
+ "team_deploy_guide_comparison": {
+  "compared_against": "team repo back2-thebasic/Orcahand-Safe-Assembly, branch origin/share-penspin-handoff-20261201 at a91c879 ('Share pen-spin demonstration and training handoff'). That head commit only adds tasks/pen_spin/training/handoff_20261201; deploy/, perception/ and policies/ are unchanged since 32f03ce ('Show English pen spin deployment guide by default') and 45318e6 ('Add pen spin deployment guides and pose timeout'), checked with git diff. Files: tasks/pen_spin/deploy/README.md, deploy/export_bundle.py, deploy/penspin_deploy/*.py, perception/*, policies/clip002_004_dr_scratch/deploy/contract.json. Re-checked for ftA 10000 on 2026-12-03; line numbers refer to that branch.",
+  "items": [
+   {
+    "id": "M1",
+    "status": "mismatch",
+    "severity": "high",
+    "topic": "bundle, task and reference clip",
+    "training_expects": "task OrcaHandV1_PenSpin_Lab20261130v3n8_Clip2_DR; reference = the v3n8 reference (Wuji clip_002 retargeted): Wuji official clip 02_continuous_single_axis/clip_002 retargeted to OrcaHand v1, refitted to the 2026-11-30 lab joint ranges, v3n timing (trimmed at source 1.84 s, retimed x1.228), sliced at v3n frame 64 (source 0.818 s after the trim); 631 frames (12.62 s at one frame per tick, 12.60 s first-to-last); clip sha256 b2367333...",
+    "team_guide": "README.md:15 PEN_BUNDLE=policies/clip002_004_dr_scratch/deploy (old policy, task OrcaHandV1_PenSpin_Continuous002004_DR, clip_002 = 658 frames of the old recipe). export_bundle.py:46,56 forces env.commands.motion.recipe_path to the old orcahand_v1_continuous_single_axis__<clip>.json recipe. The training workspace in the branch's handoff_20261201 tarball does not register the v3n8 task and has no v3n8 data.",
+    "recommendation": "Export a new bundle for ftA 10000 (model_10000.pt) with --task OrcaHandV1_PenSpin_Lab20261130v3n8_Clip2_DR and WITHOUT the recipe_path override (the v3n8 task sets recipe_path and clips_root itself), after adding the task to the workspace with this release's overlay/ folder. The exported clip must reproduce docs/reference_command_v3n8_clip_002.npz."
+   },
+   {
+    "id": "M2",
+    "status": "mismatch",
+    "severity": "high",
+    "topic": "joint target clamp",
+    "training_expects": "target = clip(ref + EMA residual, command_range_rad) per joint (profile.json: lab usable range intersected with the MJCF range, shrunk by 1 deg); NOT the MJCF ctrlrange. The clamp binds in nominal play of ftA 10000 (share of the 680 ticks within 1e-5 rad of the bound): ring_mcp upper 99.9 %, thumb_dip lower 96.9 %, index_pip lower 81.2 %, pinky_pip lower 73.4 %, ring_abd upper 72.8 %, middle_pip upper 37.4 %, index_abd upper 24.9 %, middle_mcp upper 23.2 %, ring_pip lower 20.7 %. The reference itself sits ON the bound for index_pip lower (30 % of frames), ring_mcp upper (57 %), ring_abd upper (24 %) and pinky_pip lower (0.5 %), never beyond it.",
+    "team_guide": "control.py:58-60 ActionMap.clamp uses contract ctrl_range_rad = MJCF actuator ctrlrange (export_bundle.py:169-185). Versus the training clamp these are wider by up to 19.1 deg (thumb_mcp lower), 15.6 deg (ring_abd upper), 10.8 deg (index_mcp lower), 10.3 deg (ring_abd lower), 9.4 deg (middle_abd lower), 7.0 deg (middle_pip upper); for the most-clamped joints ring_mcp upper +4.9 deg, thumb_dip lower +1.05 deg, index_pip lower +1.05 deg, pinky_pip lower +1.02 deg. Re-exporting with the same script on the lab task would give hard_range_rad (still 1 deg wider than the training clamp).",
+    "recommendation": "Clamp to policy_io.json joints[*].target_clamp_range_rad (= profile command_range_rad = servo.lo/hi). Also make sure orca_core's own ROM clamp (hand.py:5,36) is not narrower in the lab convention."
+   },
+   {
+    "id": "M3",
+    "status": "mismatch",
+    "severity": "high",
+    "topic": "joint angle convention (readings and commands)",
+    "training_expects": "MuJoCo qpos with the lab mapping qpos_rad = rad_per_tick * ticks + offset_rad (orcahand_sim2real_info_20261130/joint_mapping/joint_mapping.json, 2026-11-30 map; identical to the profile.json that the servo model, the clamp and the calibration DR use; default_joint_pos = 0). The training calibration DR covers only +/-1.5..5.5 deg offset and +/-2..3.3 % scale around that mapping.",
+    "team_guide": "joint_map.py: orca_deg = sign * degrees(qpos - offset) with sign +1 and offset = MJCF ref (qpos0), through orca_core's calibrated degrees; its docstring says the convention 'still has to be confirmed on the hand'. The lab notes (TRAINING_NOTES.zh-CN.md sections 4 and 7) warn not to mix the orca_core default zero with the new mapping.",
+    "recommendation": "Read encoder ticks and write goal ticks through joint_mapping.json (or prove orca_core degrees + qpos0 equal it within ~1 deg on all 16 joints)."
+   },
+   {
+    "id": "M4",
+    "status": "mismatch",
+    "severity": "medium",
+    "topic": "palm orientation / gravity",
+    "training_expects": "palm fixed at ORCAHAND_V1_FIXED_WRIST_POSE_W: gravity in the palm frame (right_palm_link) = (0.0383, -0.9750, 0.2188), i.e. palm +Y is 12.8 deg from vertical-up and the fingers (palm +Z) point 12.6 deg below horizontal; the v3n8 reference was contact-repaired in simulation under this gravity direction. The old contract's palm.pose_w is the same pose.",
+    "team_guide": "README.md:70 --wrist-deg defaults to 0 with no stated relation to gravity; the lab measurements were done 'palm up, flat on the table'; wrist servo 17 has no measured mapping (lab README).",
+    "recommendation": "Mount/set the wrist so the measured gravity direction in the palm frame matches (0.0383, -0.9750, 0.2188) within a few degrees (e.g. an IMU or level on the palm, or the camera->palm calibration plus a level), and keep the same wrist angle for the palm-frame calibration and the run."
+   },
+   {
+    "id": "M5",
+    "status": "mismatch",
+    "severity": "medium",
+    "topic": "pen pose latency accounting",
+    "training_expects": "pen observation age (true pose -> policy input) 20..80 ms without dropouts (1-tick lag + 15 Hz sample-and-hold; play mean 44 ms); training adds dropouts (this policy's training-config sample: 9.5 % of samples older than 80 ms, p95 140 ms, p99 300 ms). Hardware budget (POLICY_IO.md 2.4): with a free-running camera at f Hz and exposure-to-usable latency D, age = D .. D + 1000/f ms, mean D + 500/f. At 15 Hz max age <= 80 ms needs D <= 13.3 ms and the trained mean needs D = 10.7 ms (no room for latency beyond the modelled 20 ms); at 30 Hz D <= 46.7 ms (mean match at D = 27.3 ms).",
+    "team_guide": "perception/pen_perception/camera.py:78 timestamps a frame with time.monotonic() after cv2 read() returns, so exposure, sensor readout and USB/driver buffering are not counted; pen_camera.py:29 converts it to an age in control ticks (a float), sampled at the start of the tick. The logged pen_age (README.md:183) is therefore a LOWER bound of the true age. The 150 ms timeout (README.md:156) bounds only the measured part.",
+    "recommendation": "Measure D end to end once (a blinking LED or a moving pen filmed next to a running clock), add it to the logged pen_age when comparing with the golden trace's cam_age_ticks, and prefer a 30 Hz capture if D is above ~13 ms. Keep using the latest valid pose without smoothing, interpolation or extrapolation, as the training model does."
+   },
+   {
+    "id": "M6",
+    "status": "ambiguity",
+    "severity": "medium",
+    "topic": "palm-frame calibration source",
+    "training_expects": "pen pose in the right_palm_link frame; the policy tolerates a constant palm-frame error of up to about +/-8 mm per axis and 0.05 rad (2.9 deg) (training camera bias), plus +/-2 mm / 0.86 deg jitter per capture.",
+    "team_guide": "wrist_tag.yaml is a placeholder (sim site on the back of the palm, measured: false); the guide uses AprilTag 36h11 ID 0 (50.4 mm) rigid with the palm. The lab's own calibration uses AprilTag 36h11 id 320 (20 mm) on the wrist base plus a wrist-hinge model (cameras.json notes), and cameras.json T_cam_from_palm is valid only for the 2026-11-30 setup.",
+    "recommendation": "Use one documented chain to right_palm_link and verify it against a known pen placement (README.md step 5, the 20 mm move along a known palm axis at README.md:115) to well under 8 mm / 3 deg. If the tag is on the wrist base, the wrist angle must equal the calibrated one."
+   },
+   {
+    "id": "M7",
+    "status": "mismatch",
+    "severity": "medium",
+    "topic": "first-frame hold length",
+    "training_expects": "frame 0 observed for k ticks, k ~ U{25..150} (0.5..3.0 s; 40 % of training resets), of which k-1 ticks have time_steps < 0 (the deploy HOLD equivalent, 0.48..2.98 s). Evaluation and the nominal play used k = 50: HOLD on ticks 0..48, then tick 49 = frame 0 with time_steps 0 = the deploy's first POLICY tick.",
+    "team_guide": "HOLD lasts until the operator presses Enter (loop.py:262-263), and README.md:180 suggests watching 'for a few seconds' before quitting.",
+    "recommendation": "Start the clip about 1 s (49 ticks = 0.98 s reproduces the evaluation exactly; at most ~3 s) after entering HOLD; a longer hold is outside the training distribution. The 1 s start hold is also where many stress-test failures cluster."
+   },
+   {
+    "id": "M8",
+    "status": "mismatch",
+    "severity": "medium",
+    "topic": "start pose tolerance",
+    "training_expects": "every reset places the hand exactly at reference frame 0 and the pen exactly at the frame-0 pose except an axial slide U(+/-2 cm) and a roll about the shaft U(+/-20 deg) (both scaled by the curriculum); never a lateral offset or a tilt.",
+    "team_guide": "loop.py:205-221 (placement_problem) starts if the pen is within 5 cm and 60 deg of the frame-0 pose (the training failure thresholds).",
+    "recommendation": "Treat 5 cm / 60 deg as the failure limit, not the start region; aim for the exact frame-0 pose (policy_io.json start_pose)."
+   },
+   {
+    "id": "M9",
+    "status": "difference",
+    "severity": "low",
+    "topic": "joint velocity",
+    "training_expects": "exact MuJoCo joint velocity at the tick (+ U(+/-0.05) rad/s in training), times 0.25.",
+    "team_guide": "control.py:63-89 finite difference of positions through a 100 Hz first-order low-pass (alpha 0.926 at 50 Hz). With ~0.0019 rad encoder ticks one tick of change is 0.096 rad/s, about twice the training noise bound, and a backward difference lags ~10 ms.",
+    "recommendation": "Acceptable; use measured dt (as the code does). Consider the servo present-speed register if it is less noisy."
+   },
+   {
+    "id": "M10",
+    "status": "difference",
+    "severity": "low",
+    "topic": "actuator path and delay budget",
+    "training_expects": "goal ticks sent once per 20 ms; the measured servo model adds 30..70 ms pure delay (nominal 45 ms), 1900 ticks/s, 5000 ticks/s^2 (firmware ACC register 50), 3-tick deadband, 5-tick backlash. Policy compute and bus write are modelled as zero, so they eat into the 30..70 ms band.",
+    "team_guide": "commands go through orca_core set_joint_positions (hand.py:36) with orca_core's control mode/current limit from config.yaml; the old README notes the old policy dropped the pen at 40 ms extra actuation delay.",
+    "recommendation": "Keep observe->command under a few ms, no extra smoothing in orca_core, and the servo speed/acceleration registers as measured on 2026-11-30."
+   },
+   {
+    "id": "M11",
+    "status": "difference",
+    "severity": "low",
+    "topic": "contract camera model",
+    "training_expects": "StereoCaptureCameraModel: the old camera model plus capture_hz = 15.0 (sample-and-hold, random phase).",
+    "team_guide": "contract.json camera_model (export_bundle.py:332-336) has no capture_hz; first_frame_hold_s = 1.0 is the play value only.",
+    "recommendation": "Carry capture_hz and the train hold range (0.5..3.0 s, prob 0.4) in the new contract."
+   },
+   {
+    "id": "M12",
+    "status": "difference",
+    "severity": "low",
+    "topic": "frame index during POLICY",
+    "training_expects": "one reference frame per control tick: frame k exactly at tick 49 + k (time_steps = k). The first POLICY tick shows frame 0 (time_steps 0), as play tick 49 does; frame 0 is observed for HOLD ticks + 1.",
+    "team_guide": "bundle.py:29-35 frame_at(elapsed) = round(elapsed * 50) with clip_t0 set when POLICY is entered (loop.py:190-191, 288-292): the first POLICY tick shows frame 0, which matches play. Because the index is wall-clock anchored, a late tick skips a frame instead of showing the next one.",
+    "recommendation": "Consistent at the HOLD -> POLICY hand-over (an earlier version of this list called the first POLICY tick 'one extra tick'; it is not). Keep the loop on time so no frames are skipped; log frame and tick time."
+   },
+   {
+    "id": "C1",
+    "status": "consistent",
+    "severity": "none",
+    "topic": "observation layout and action processing",
+    "training_expects": "127 = motion 73 | joint_pos 16 | joint_vel 16 (x0.25) | pen axis points 6 | last raw action 16; residual = clip(0.5 raw, +/-0.6), EMA alpha 0.5, target = ref[frame] + EMA; EMA, last action and velocity reset at HOLD; 50 Hz; one frame per tick.",
+    "team_guide": "control.py build_observation / ActionMap, bundle.py, loop.py enter(HOLD) match (apart from the clamp, M2).",
+    "recommendation": "Reuse, with the M2 clamp fix."
+   },
+   {
+    "id": "C2",
+    "status": "consistent",
+    "severity": "none",
+    "topic": "pen pose message and pen frame",
+    "training_expects": "palm-frame pose [x, y, z, qw, qx, qy, qz] (scalar first, Hamilton; either sign), origin at the pen's geometric centre (shaft midpoint), +X toward A_top; bounded axis points 0.15*tanh(c/0.15) of the +/-0.10 m shaft points, +X point first.",
+    "team_guide": "bridge.py message 'pose': [x, y, z, qw, qx, qy, qz]; palm.py:118-121 pen_in_palm with POLICY_IN_TAG (+X toward A_top, pen_pose.py:14-16,33-35); pen_tags.json origin at the shaft midpoint; geometry.py bounded_axis_points identical; pen_tracking.xml identical to the training asset.",
+    "recommendation": "Keep; verify end identity (no A_top/A_bottom swap) since a swap is a 180 deg error for the policy."
+   }
+  ]
+ },
+ "files": {
+  "golden_trace_play.npz": "per-tick play rollout of this policy (obs, raw, ema, target, qpos, qvel, true and observed pen pose, camera age, frame, time_step, eval_* tracking errors; key descriptions in its \"notes\" entry); the input/output reference for a deployment stack",
+  "reference_command_v3n8_clip_002.npz": "per-frame motion command (631 x 73), reference_qpos, object_pose_local (palm-frame pen pose, wxyz, raw sign), link_pos_local, fps; checkpoint independent",
+  "tools/dump_io.py": "regenerates tools/dump_io_runtime.json and golden_trace_play.npz from the running environment; rebuilds and compares reference_command_v3n8_clip_002.npz",
+  "tools/build_policy_io.py": "builds this file",
+  "tools/obs_builder_reference.py": "numpy-only observation and action reference with a self-test",
+  "tools/deploy_guide_comparison.json": "the team deploy-guide comparison (team_deploy_guide_comparison)",
+  "SHA256SUMS": "sha256 of every file in this folder"
+ }
+}

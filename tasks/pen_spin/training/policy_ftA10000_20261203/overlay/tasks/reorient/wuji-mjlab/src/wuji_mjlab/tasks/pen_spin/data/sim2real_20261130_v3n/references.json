@@ -1,0 +1,19 @@
+{
+  "schema": "orcahand.lab-references.v1",
+  "clips": {
+    "clip_002": {
+      "frames": 695,
+      "duration_s": 13.88,
+      "time_scale": 1.2283185840707964,
+      "trim_start_s": 1.84,
+      "sha256": "8e458a1628e6725d970c40d4c4a2d4734a0e0776c1ce9d8a35bebb2254c9abb1"
+    },
+    "clip_004": {
+      "frames": 1132,
+      "duration_s": 22.62,
+      "time_scale": 1.3384615384615386,
+      "trim_start_s": 0.0,
+      "sha256": "479b4b0e0458d6bbc55f1863f2bb08f7cd9abc7e21cb9e1e9f969b1c3159a481"
+    }
+  }
+}

@@ -1,0 +1,864 @@
+{
+  "task": "OrcaHandV1_PenSpin_Lab20261130v3n8_Clip2_DR",
+  "config": "play (prepare_task_cfgs(play=True))",
+  "frame_dt_s": 0.02,
+  "control_dt_s": 0.02,
+  "physics_dt_s": 0.005,
+  "decimation": 4,
+  "equalities": {
+    "joint_pos_ref": {
+      "max_abs_diff": 0.0,
+      "atol": 0.0,
+      "ok": true
+    },
+    "joint_vel_ref": {
+      "max_abs_diff": 7.450580596923828e-08,
+      "atol": 0.001,
+      "ok": true
+    },
+    "pen_pos_palm": {
+      "max_abs_diff": 2.5873190881431363e-08,
+      "atol": 2e-06,
+      "ok": true
+    },
+    "pen_quat_palm": {
+      "max_abs_diff": 2.2530783350127592e-07,
+      "atol": 2e-06,
+      "ok": true
+    },
+    "link_pos_palm": {
+      "max_abs_diff": 3.1195111133142106e-08,
+      "atol": 2e-06,
+      "ok": true
+    },
+    "pen_axis_points_bounded": {
+      "max_abs_diff": 7.268690141448708e-08,
+      "atol": 2e-06,
+      "ok": true
+    },
+    "pen_axis_points_raw": {
+      "max_abs_diff": 9.515690906070073e-08,
+      "atol": 2e-06,
+      "ok": true
+    },
+    "clip_wrist_pose_w_vs_fixed_wrist_pose_w": {
+      "max_abs_diff": 1.656332715427311e-08,
+      "atol": 2e-07,
+      "ok": true
+    },
+    "sim_palm_pos_w_vs_clip_wrist": {
+      "max_abs_diff": 0.0,
+      "atol": 1e-05,
+      "ok": true
+    },
+    "sim_palm_quat_w_vs_clip_wrist": {
+      "max_abs_diff": 1.118910009090257e-08,
+      "atol": 1e-05,
+      "ok": true
+    },
+    "sim_joint_pos_after_reset_vs_frame0": {
+      "max_abs_diff": 0.0,
+      "atol": 1e-05,
+      "ok": true
+    },
+    "sim_pen_pos_palm_after_reset_vs_frame0": {
+      "max_abs_diff": 1.7269661797825187e-08,
+      "atol": 1e-05,
+      "ok": true
+    },
+    "sim_pen_quat_palm_after_reset_vs_frame0": {
+      "max_abs_diff": 1.7897028713187435e-07,
+      "atol": 1e-05,
+      "ok": true
+    }
+  },
+  "fixed_wrist_pose_w": [
+    3.5829459705e-08,
+    3.0385670251e-07,
+    0.4952997823,
+    0.42831563065,
+    0.55687705084,
+    -0.54706568083,
+    -0.45514043069
+  ],
+  "env_origin": [
+    -0.0,
+    0.0,
+    0.0
+  ],
+  "joint_names_command_order": [
+    "right_finger1_joint1",
+    "right_finger1_joint2",
+    "right_finger1_joint3",
+    "right_finger1_joint4",
+    "right_finger2_joint2",
+    "right_finger2_joint1",
+    "right_finger2_joint3",
+    "right_finger3_joint2",
+    "right_finger3_joint1",
+    "right_finger3_joint3",
+    "right_finger4_joint2",
+    "right_finger4_joint1",
+    "right_finger4_joint3",
+    "right_finger5_joint2",
+    "right_finger5_joint1",
+    "right_finger5_joint3"
+  ],
+  "link_names_command_order": [
+    "right_palm_link",
+    "right_finger1_link1",
+    "right_finger1_link2",
+    "right_finger1_link3",
+    "right_finger1_link4",
+    "right_finger2_link1",
+    "right_finger2_link2",
+    "right_finger2_link3",
+    "right_finger3_link1",
+    "right_finger3_link2",
+    "right_finger3_link3",
+    "right_finger4_link1",
+    "right_finger4_link2",
+    "right_finger4_link3",
+    "right_finger5_link1",
+    "right_finger5_link2",
+    "right_finger5_link3"
+  ],
+  "default_joint_pos": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+  ],
+  "mjcf_qpos0_rad": [
+    0.0,
+    -0.73304,
+    -0.58496,
+    -0.50477,
+    -0.4,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.17,
+    0.0,
+    0.0,
+    0.52333,
+    0.0,
+    0.0
+  ],
+  "joint_range_rad_measured_hand_spec": [
+    [
+      -0.5573038139837085,
+      0.8721010457901692
+    ],
+    [
+      -1.071518241683223,
+      -0.0009804108491655583
+    ],
+    [
+      -0.7943790327219049,
+      1.2192581564933933
+    ],
+    [
+      -0.8529263186478513,
+      1.3824368475268738
+    ],
+    [
+      -0.9512297706466022,
+      0.2450410039416031
+    ],
+    [
+      -0.17807256133505023,
+      1.655985266764517
+    ],
+    [
+      -0.34826394996987986,
+      1.8454487421674957
+    ],
+    [
+      -0.4985030752515661,
+      0.6438811471637595
+    ],
+    [
+      -0.3485062521645923,
+      1.5791797491761597
+    ],
+    [
+      -0.3486528778777833,
+      1.7625243102388075
+    ],
+    [
+      -0.3126802702708188,
+      0.5512413797516806
+    ],
+    [
+      -0.3487697181311127,
+      1.5199537251991933
+    ],
+    [
+      -0.31949929012099254,
+      1.8011376762321119
+    ],
+    [
+      -0.12126976322287675,
+      1.0764116286125853
+    ],
+    [
+      -0.3487465778209353,
+      1.7093828483655509
+    ],
+    [
+      -0.3487956794851095,
+      1.8843641808712228
+    ]
+  ],
+  "profile_joint_for_command_joint": {
+    "right_finger1_joint1": "right_thumb_mcp",
+    "right_finger1_joint2": "right_thumb_abd",
+    "right_finger1_joint3": "right_thumb_pip",
+    "right_finger1_joint4": "right_thumb_dip",
+    "right_finger2_joint2": "right_index_abd",
+    "right_finger2_joint1": "right_index_mcp",
+    "right_finger2_joint3": "right_index_pip",
+    "right_finger3_joint2": "right_middle_abd",
+    "right_finger3_joint1": "right_middle_mcp",
+    "right_finger3_joint3": "right_middle_pip",
+    "right_finger4_joint2": "right_ring_abd",
+    "right_finger4_joint1": "right_ring_mcp",
+    "right_finger4_joint3": "right_ring_pip",
+    "right_finger5_joint2": "right_pinky_abd",
+    "right_finger5_joint1": "right_pinky_mcp",
+    "right_finger5_joint3": "right_pinky_pip"
+  },
+  "robot_joint_names_all": [
+    "right_finger1_joint1",
+    "right_finger1_joint2",
+    "right_finger1_joint3",
+    "right_finger1_joint4",
+    "right_finger2_joint2",
+    "right_finger2_joint1",
+    "right_finger2_joint3",
+    "right_finger3_joint2",
+    "right_finger3_joint1",
+    "right_finger3_joint3",
+    "right_finger4_joint2",
+    "right_finger4_joint1",
+    "right_finger4_joint3",
+    "right_finger5_joint2",
+    "right_finger5_joint1",
+    "right_finger5_joint3"
+  ],
+  "policy_obs_terms": [
+    [
+      "motion",
+      [
+        73
+      ]
+    ],
+    [
+      "joint_pos",
+      [
+        16
+      ]
+    ],
+    [
+      "joint_vel",
+      [
+        16
+      ]
+    ],
+    [
+      "object_pose",
+      [
+        6
+      ]
+    ],
+    [
+      "last_action",
+      [
+        16
+      ]
+    ]
+  ],
+  "policy_obs_camera_params_play": {
+    "command_name": "motion",
+    "bias_position_m": [
+      0.0,
+      0.0
+    ],
+    "bias_orientation_rad": [
+      0.0,
+      0.0
+    ],
+    "noise_position_m": [
+      0.0,
+      0.0
+    ],
+    "noise_orientation_rad": [
+      0.0,
+      0.0
+    ],
+    "lag_ticks": [
+      1,
+      1
+    ],
+    "dropout_enter_prob": 0.0,
+    "dropout_continue_prob": 0.78,
+    "dropout_max_ticks": 40,
+    "capture_hz": 15.0
+  },
+  "policy_obs_camera_func": "StereoCaptureCameraModel",
+  "policy_obs_joint_vel_scale": 0.25,
+  "gravity_unit_vector_in_palm_frame": [
+    0.0382809881180215,
+    -0.9750217484953687,
+    0.21878586303502345
+  ],
+  "gravity_palm_frame_angles_deg": {
+    "palm_plus_y_vs_world_up": 12.832959061656078,
+    "palm_plus_z_elevation_above_horizontal": -12.6377309027726,
+    "note": "palm +Y (palm-side normal axis) is this many degrees from vertical-up; palm +Z (toward the fingertips) has this elevation (negative = below horizontal). These are the canonical numbers."
+  },
+  "palm_axes_in_world": {
+    "description": "Unit palm (right_palm_link) +X, +Y, +Z axes expressed in world coordinates, i.e. the COLUMNS of the rotation matrix R_world_palm (which maps palm-frame vectors to world: v_world = R_world_palm @ v_palm). World +Z is up.",
+    "palm_x_axis_in_world": [
+      -0.012867349354218405,
+      -0.9991842065774463,
+      -0.0382809881180215
+    ],
+    "palm_y_axis_in_world": [
+      -0.21940912926400102,
+      -0.03452980020449026,
+      0.9750217484953687
+    ],
+    "palm_z_axis_in_world": [
+      -0.9755481262965482,
+      0.02094510371309255,
+      -0.21878586303502345
+    ]
+  },
+  "palm_frame_axes_from_fk": {
+    "note": "ANATOMICAL directions from forward kinematics (middle finger MCP->distal at q = 0, and the direction its tip moves when the MCP flexes). They are about 0.6 deg off the palm +Z / +Y axes, so their angles (13.4 / 13.3 deg) are a different measure from the canonical palm-axis numbers in gravity_palm_frame_angles_deg (12.8 / 12.6 deg).",
+    "finger_direction_middle_mcp_to_distal_at_q0": [
+      0.0,
+      -0.0109,
+      0.9999
+    ],
+    "palm_side_normal": [
+      0.0,
+      0.9999,
+      0.0109
+    ],
+    "angle_palm_side_normal_vs_world_up_deg": 13.446644697617876,
+    "angle_finger_direction_vs_horizontal_deg": -13.259803894464891
+  },
+  "time_steps_after_reset": -49,
+  "fk_link_pos_vs_clip_link_pos_frame0_mm": {
+    "max": 0.00018698661590107568,
+    "per_link": [
+      0.0,
+      0.0001,
+      0.0001,
+      0.0001,
+      0.0002,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0001,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  "play_timing": {
+    "rule": "frame 0 is observed on ticks 0..49; ticks 0..48 have time_steps < 0 (HOLD); tick 49 is frame 0 with time_steps 0 (= the deploy's first POLICY tick); frame k is observed and acted on at tick 49 + k; 680 ticks in total (0.02 s each)",
+    "hold_steps": 49,
+    "first_steps": [
+      {
+        "step": 0,
+        "time_steps": -49,
+        "frame_in_obs": 0,
+        "frame_acted_on": 0,
+        "obs_command_max_abs_err": 0.0,
+        "terminated": false,
+        "truncated": false
+      },
+      {
+        "step": 1,
+        "time_steps": -48,
+        "frame_in_obs": 0,
+        "frame_acted_on": 0,
+        "obs_command_max_abs_err": 0.0,
+        "terminated": false,
+        "truncated": false
+      },
+      {
+        "step": 2,
+        "time_steps": -47,
+        "frame_in_obs": 0,
+        "frame_acted_on": 0,
+        "obs_command_max_abs_err": 0.0,
+        "terminated": false,
+        "truncated": false
+      }
+    ],
+    "around_release": [
+      {
+        "step": 48,
+        "time_steps": -1,
+        "frame_in_obs": 0,
+        "frame_acted_on": 0,
+        "obs_command_max_abs_err": 0.0,
+        "terminated": false,
+        "truncated": false
+      },
+      {
+        "step": 49,
+        "time_steps": 0,
+        "frame_in_obs": 0,
+        "frame_acted_on": 0,
+        "obs_command_max_abs_err": 0.0,
+        "terminated": false,
+        "truncated": false
+      },
+      {
+        "step": 50,
+        "time_steps": 1,
+        "frame_in_obs": 1,
+        "frame_acted_on": 1,
+        "obs_command_max_abs_err": 0.0,
+        "terminated": false,
+        "truncated": false
+      },
+      {
+        "step": 51,
+        "time_steps": 2,
+        "frame_in_obs": 2,
+        "frame_acted_on": 2,
+        "obs_command_max_abs_err": 0.0,
+        "terminated": false,
+        "truncated": false
+      }
+    ],
+    "last_steps": [
+      {
+        "step": 677,
+        "time_steps": 628,
+        "frame_in_obs": 628,
+        "frame_acted_on": 628,
+        "obs_command_max_abs_err": 0.0,
+        "terminated": false,
+        "truncated": false
+      },
+      {
+        "step": 678,
+        "time_steps": 629,
+        "frame_in_obs": 629,
+        "frame_acted_on": 629,
+        "obs_command_max_abs_err": 0.0,
+        "terminated": false,
+        "truncated": false
+      },
+      {
+        "step": 679,
+        "time_steps": 630,
+        "frame_in_obs": 630,
+        "frame_acted_on": 630,
+        "obs_command_max_abs_err": 0.0,
+        "terminated": false,
+        "truncated": true
+      }
+    ],
+    "rule_verified": true,
+    "obs_command_equals_table_row": 0.0,
+    "episode_steps_until_reference_end": 680
+  },
+  "policy_obs_dim": 127,
+  "outputs": {
+    "csv_columns": [
+      "v3n8_frame",
+      "v3n_frame",
+      "reference_time_s",
+      "play_control_step",
+      "source_frame",
+      "source_time_s",
+      "source_time_after_trim_s",
+      "source_in_motion",
+      "q_thumb_mcp_rad",
+      "q_thumb_abd_rad",
+      "q_thumb_pip_rad",
+      "q_thumb_dip_rad",
+      "q_index_abd_rad",
+      "q_index_mcp_rad",
+      "q_index_pip_rad",
+      "q_middle_abd_rad",
+      "q_middle_mcp_rad",
+      "q_middle_pip_rad",
+      "q_ring_abd_rad",
+      "q_ring_mcp_rad",
+      "q_ring_pip_rad",
+      "q_pinky_abd_rad",
+      "q_pinky_mcp_rad",
+      "q_pinky_pip_rad",
+      "ticks_thumb_mcp",
+      "ticks_thumb_abd",
+      "ticks_thumb_pip",
+      "ticks_thumb_dip",
+      "ticks_index_abd",
+      "ticks_index_mcp",
+      "ticks_index_pip",
+      "ticks_middle_abd",
+      "ticks_middle_mcp",
+      "ticks_middle_pip",
+      "ticks_ring_abd",
+      "ticks_ring_mcp",
+      "ticks_ring_pip",
+      "ticks_pinky_abd",
+      "ticks_pinky_mcp",
+      "ticks_pinky_pip",
+      "palm_w_x_m",
+      "palm_w_y_m",
+      "palm_w_z_m",
+      "palm_w_qw",
+      "palm_w_qx",
+      "palm_w_qy",
+      "palm_w_qz",
+      "pen_w_x_m",
+      "pen_w_y_m",
+      "pen_w_z_m",
+      "pen_w_qw",
+      "pen_w_qx",
+      "pen_w_qy",
+      "pen_w_qz",
+      "pen_palm_x_m",
+      "pen_palm_y_m",
+      "pen_palm_z_m",
+      "pen_palm_qw",
+      "pen_palm_qx",
+      "pen_palm_qy",
+      "pen_palm_qz",
+      "pen_palm_shaft_x",
+      "pen_palm_shaft_y",
+      "pen_palm_shaft_z",
+      "pen_palm_atop_pt_x_m",
+      "pen_palm_atop_pt_y_m",
+      "pen_palm_atop_pt_z_m",
+      "pen_palm_abot_pt_x_m",
+      "pen_palm_abot_pt_y_m",
+      "pen_palm_abot_pt_z_m",
+      "obs_pen_atop_pt_x",
+      "obs_pen_atop_pt_y",
+      "obs_pen_atop_pt_z",
+      "obs_pen_abot_pt_x",
+      "obs_pen_abot_pt_y",
+      "obs_pen_abot_pt_z",
+      "orig_pen_palm_x_m",
+      "orig_pen_palm_y_m",
+      "orig_pen_palm_z_m",
+      "orig_pen_palm_qw",
+      "orig_pen_palm_qx",
+      "orig_pen_palm_qy",
+      "orig_pen_palm_qz",
+      "ref_minus_orig_pen_pos_mm",
+      "ref_minus_orig_pen_shaft_deg"
+    ],
+    "rows": 631,
+    "ref_minus_orig_pen_pos_mm": {
+      "median": 16.852413616005144,
+      "p95": 24.502898012263312,
+      "max": 26.627513310761103
+    },
+    "ref_minus_orig_pen_shaft_deg": {
+      "median": 1.1092074963440808,
+      "p95": 8.405155455077939,
+      "max": 10.81883955984569
+    },
+    "source_frame_range": [
+      132.89003242479248,
+      657.0
+    ],
+    "source_time_after_trim_range_s": [
+      0.8178006484958493,
+      11.3
+    ],
+    "source_frames_per_tick": {
+      "min": 0.30064269438236124,
+      "max": 1.0000000000002274
+    },
+    "clip_length": {
+      "frames": 631,
+      "frames_times_dt_s": 12.620000000000001,
+      "span_first_to_last_s": 12.6
+    },
+    "anchor_rows": [
+      {
+        "note": "start grasp",
+        "v3n8_frame": 0,
+        "reference_time_s": 0.0,
+        "play_control_step": 49,
+        "source_frame": 132.89003242479248,
+        "source_time_s": 2.6578006484958494,
+        "source_time_after_trim_s": 0.8178006484958493
+      },
+      {
+        "note": "first frame at or after 1.0 s after trim",
+        "v3n8_frame": 10,
+        "reference_time_s": 0.2,
+        "play_control_step": 59,
+        "source_frame": 142.89003242479248,
+        "source_time_s": 2.8578006484958496,
+        "source_time_after_trim_s": 1.0178006484958495
+      },
+      {
+        "note": "first frame at or after 1.6 s after trim",
+        "v3n8_frame": 40,
+        "reference_time_s": 0.8,
+        "play_control_step": 89,
+        "source_frame": 172.89003242479245,
+        "source_time_s": 3.4578006484958492,
+        "source_time_after_trim_s": 1.6178006484958491
+      },
+      {
+        "note": "first frame at or after 2.4 s after trim",
+        "v3n8_frame": 106,
+        "reference_time_s": 2.12,
+        "play_control_step": 155,
+        "source_frame": 212.06851933631629,
+        "source_time_s": 4.2413703867263255,
+        "source_time_after_trim_s": 2.4013703867263256
+      },
+      {
+        "note": "first frame at or after 5.75 s after trim",
+        "v3n8_frame": 324,
+        "reference_time_s": 6.48,
+        "play_control_step": 373,
+        "source_frame": 379.93781410255485,
+        "source_time_s": 7.598756282051097,
+        "source_time_after_trim_s": 5.758756282051097
+      },
+      {
+        "note": "first frame at or after 7.0 s after trim",
+        "v3n8_frame": 407,
+        "reference_time_s": 8.14,
+        "play_control_step": 456,
+        "source_frame": 442.24562591860376,
+        "source_time_s": 8.844912518372075,
+        "source_time_after_trim_s": 7.004912518372075
+      },
+      {
+        "note": "last moving frame",
+        "v3n8_frame": 530,
+        "reference_time_s": 10.6,
+        "play_control_step": 579,
+        "source_frame": 557.0167031754185,
+        "source_time_s": 11.14033406350837,
+        "source_time_after_trim_s": 9.30033406350837
+      },
+      {
+        "note": "static tail begins",
+        "v3n8_frame": 531,
+        "reference_time_s": 10.620000000000001,
+        "play_control_step": 580,
+        "source_frame": 558.0167031754185,
+        "source_time_s": 11.160334063508369,
+        "source_time_after_trim_s": 9.32033406350837
+      },
+      {
+        "note": "last frame",
+        "v3n8_frame": 630,
+        "reference_time_s": 12.6,
+        "play_control_step": 679,
+        "source_frame": 657.0,
+        "source_time_s": 13.14,
+        "source_time_after_trim_s": 11.3
+      }
+    ],
+    "shaft_turn_deg_between_anchor_1.6_and_2.4": 45.70092813774939,
+    "shaft_rate_deg_s_5.75_to_7.0_after_trim": {
+      "median": 64.88988787600306,
+      "max": 170.4116169185106,
+      "frame_of_max": 343
+    },
+    "shaft_rate_peak": {
+      "deg_s": 170.4116169185106,
+      "between_frames": [
+        343,
+        344
+      ],
+      "source_time_after_trim_s": 5.98836717074365
+    },
+    "static_tail_max_step": {
+      "joint_mrad": 1.679539680480957,
+      "pen_mm": 0.06598858884477582
+    },
+    "quaternion_sign": {
+      "note": "raw sign kept (no w >= 0 normalization); q and -q are the same rotation. Rollout traces store w >= 0. Compare rotations or shaft axes, never quaternion components.",
+      "rows_with_w_negative": {
+        "pen_pose_palm": 97,
+        "pen_pose_w": 290,
+        "orig_pen_pose_palm": 97,
+        "palm_pose_w": 0
+      },
+      "rows": 631
+    },
+    "reference_vs_action_clamp": {
+      "note": "share of frames on or near the profile command_range_rad bound (the action clamp; NOT the MJCF ctrlrange). Clipping the float32 reference to the float32 bounds changes no value: the reference never lies outside the clamp.",
+      "reference_outside_clamp_frames": 0,
+      "per_joint": {
+        "thumb_dip": {
+          "lower_exact_float32": 0.0,
+          "upper_exact_float32": 0.0,
+          "lower_within_1e-6_rad": 0.0,
+          "upper_within_1e-6_rad": 0.0,
+          "lower_within_1_deg": 0.21711568938193343,
+          "upper_within_1_deg": 0.0
+        },
+        "index_mcp": {
+          "lower_exact_float32": 0.0,
+          "upper_exact_float32": 0.0,
+          "lower_within_1e-6_rad": 0.0,
+          "upper_within_1e-6_rad": 0.0,
+          "lower_within_1_deg": 0.0,
+          "upper_within_1_deg": 0.017432646592709985
+        },
+        "index_pip": {
+          "lower_exact_float32": 0.29635499207606975,
+          "upper_exact_float32": 0.0,
+          "lower_within_1e-6_rad": 0.30269413629160064,
+          "upper_within_1e-6_rad": 0.0,
+          "lower_within_1_deg": 0.7638668779714739,
+          "upper_within_1_deg": 0.0
+        },
+        "middle_pip": {
+          "lower_exact_float32": 0.0,
+          "upper_exact_float32": 0.0,
+          "lower_within_1e-6_rad": 0.0,
+          "upper_within_1e-6_rad": 0.0,
+          "lower_within_1_deg": 0.0,
+          "upper_within_1_deg": 0.05229793977812995
+        },
+        "ring_abd": {
+          "lower_exact_float32": 0.0,
+          "upper_exact_float32": 0.2266244057052298,
+          "lower_within_1e-6_rad": 0.0,
+          "upper_within_1e-6_rad": 0.24088748019017434,
+          "lower_within_1_deg": 0.0,
+          "upper_within_1_deg": 0.43898573692551507
+        },
+        "ring_mcp": {
+          "lower_exact_float32": 0.0,
+          "upper_exact_float32": 0.526148969889065,
+          "lower_within_1e-6_rad": 0.0,
+          "upper_within_1e-6_rad": 0.5673534072900158,
+          "lower_within_1_deg": 0.0,
+          "upper_within_1_deg": 0.9461172741679873
+        },
+        "pinky_pip": {
+          "lower_exact_float32": 0.001584786053882726,
+          "upper_exact_float32": 0.0,
+          "lower_within_1e-6_rad": 0.004754358161648178,
+          "upper_within_1e-6_rad": 0.0,
+          "lower_within_1_deg": 0.02377179080824089,
+          "upper_within_1_deg": 0.0
+        }
+      }
+    },
+    "frames_in_source_motion": 531,
+    "first_static_tail_v3n8_frame": 531,
+    "pen_palm_frame0": [
+      -0.010532048956343756,
+      0.07107992279689561,
+      0.06673611743033464,
+      0.8771839212084734,
+      0.43181486568073163,
+      -0.20074213235134225,
+      0.061537683166454124
+    ],
+    "q_ref_frame0": [
+      0.05781397968530655,
+      -0.08975880593061447,
+      0.5441843867301941,
+      -0.5267611742019653,
+      -0.015247493050992489,
+      1.0115807056427002,
+      -0.32723888754844666,
+      -0.10322440415620804,
+      1.0602296590805054,
+      1.1486339569091797,
+      0.5161304473876953,
+      1.5025004148483276,
+      -0.13411520421504974,
+      0.42019811272621155,
+      0.8006934523582458,
+      -0.3313423991203308
+    ],
+    "ticks_ref_frame0": [
+      1971.189851441695,
+      2610.5521728839844,
+      346.967469158113,
+      3886.07726865491,
+      3184.370956718434,
+      538.1922397928006,
+      2921.926966879425,
+      418.6563098939723,
+      1243.593575507787,
+      1598.6109003929837,
+      -375.71997200304867,
+      3243.826013469481,
+      2524.8880649229986,
+      1611.4196694779541,
+      3195.62569082346,
+      1321.1762906535982
+    ],
+    "pen_palm_ranges_m": {
+      "min": [
+        -0.024625097824672988,
+        0.04790002591499844,
+        0.04505845074424822
+      ],
+      "max": [
+        -0.006100632736960515,
+        0.09024799052359067,
+        0.08680065088575323
+      ]
+    },
+    "pen_palm_speed_m_s": {
+      "median": 0.016420609427611723,
+      "max": 0.09310304875707683
+    },
+    "pen_shaft_rate_deg_s": {
+      "median": 22.377881085130436,
+      "max": 170.4116169185106
+    },
+    "wuji_wrist_frame_pen_pos_range_m": {
+      "min": [
+        0.010398388073771045,
+        0.04946523910506359,
+        -0.12368246827393745
+      ],
+      "max": [
+        0.02867079495815791,
+        0.08410806498526004,
+        -0.06822959637549036
+      ]
+    }
+  }
+}

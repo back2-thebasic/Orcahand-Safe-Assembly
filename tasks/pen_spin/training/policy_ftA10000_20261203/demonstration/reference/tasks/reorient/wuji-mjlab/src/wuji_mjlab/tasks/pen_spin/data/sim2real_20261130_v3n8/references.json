@@ -1,0 +1,17 @@
+{
+  "schema": "orcahand.lab-references.v1",
+  "clips": {
+    "clip_002": {
+      "frames": 631,
+      "duration_s": 12.62,
+      "time_scale": 1.2283185840707964,
+      "trim_start_s": 2.6578,
+      "sha256": "b23673335dd2d37023618ea41760d1c37284c0ab0fcff103390a46997adefd74",
+      "late_start": {
+        "source_variant": "v3n",
+        "start_frame": 64,
+        "start_source_s": 0.8
+      }
+    }
+  }
+}

@@ -1,0 +1,89 @@
+{
+ "compared_against": "team repo back2-thebasic/Orcahand-Safe-Assembly, branch origin/share-penspin-handoff-20261201 at a91c879 ('Share pen-spin demonstration and training handoff'). That head commit only adds tasks/pen_spin/training/handoff_20261201; deploy/, perception/ and policies/ are unchanged since 32f03ce ('Show English pen spin deployment guide by default') and 45318e6 ('Add pen spin deployment guides and pose timeout'), checked with git diff. Files: tasks/pen_spin/deploy/README.md, deploy/export_bundle.py, deploy/penspin_deploy/*.py, perception/*, policies/clip002_004_dr_scratch/deploy/contract.json. Re-checked for ftA 10000 on 2026-12-03; line numbers refer to that branch.",
+ "items": [
+  {
+   "id": "M1", "status": "mismatch", "severity": "high", "topic": "bundle, task and reference clip",
+   "training_expects": "task OrcaHandV1_PenSpin_Lab20261130v3n8_Clip2_DR; reference = the v3n8 reference (Wuji clip_002 retargeted): Wuji official clip 02_continuous_single_axis/clip_002 retargeted to OrcaHand v1, refitted to the 2026-11-30 lab joint ranges, v3n timing (trimmed at source 1.84 s, retimed x1.228), sliced at v3n frame 64 (source 0.818 s after the trim); 631 frames (12.62 s at one frame per tick, 12.60 s first-to-last); clip sha256 b2367333...",
+   "team_guide": "README.md:15 PEN_BUNDLE=policies/clip002_004_dr_scratch/deploy (old policy, task OrcaHandV1_PenSpin_Continuous002004_DR, clip_002 = 658 frames of the old recipe). export_bundle.py:46,56 forces env.commands.motion.recipe_path to the old orcahand_v1_continuous_single_axis__<clip>.json recipe. The training workspace in the branch's handoff_20261201 tarball does not register the v3n8 task and has no v3n8 data.",
+   "recommendation": "Export a new bundle for ftA 10000 (model_10000.pt) with --task OrcaHandV1_PenSpin_Lab20261130v3n8_Clip2_DR and WITHOUT the recipe_path override (the v3n8 task sets recipe_path and clips_root itself), after adding the task to the workspace with this release's overlay/ folder. The exported clip must reproduce docs/reference_command_v3n8_clip_002.npz."
+  },
+  {
+   "id": "M2", "status": "mismatch", "severity": "high", "topic": "joint target clamp",
+   "training_expects": "target = clip(ref + EMA residual, command_range_rad) per joint (profile.json: lab usable range intersected with the MJCF range, shrunk by 1 deg); NOT the MJCF ctrlrange. The clamp binds in nominal play of ftA 10000 (share of the 680 ticks within 1e-5 rad of the bound): ring_mcp upper 99.9 %, thumb_dip lower 96.9 %, index_pip lower 81.2 %, pinky_pip lower 73.4 %, ring_abd upper 72.8 %, middle_pip upper 37.4 %, index_abd upper 24.9 %, middle_mcp upper 23.2 %, ring_pip lower 20.7 %. The reference itself sits ON the bound for index_pip lower (30 % of frames), ring_mcp upper (57 %), ring_abd upper (24 %) and pinky_pip lower (0.5 %), never beyond it.",
+   "team_guide": "control.py:58-60 ActionMap.clamp uses contract ctrl_range_rad = MJCF actuator ctrlrange (export_bundle.py:169-185). Versus the training clamp these are wider by up to 19.1 deg (thumb_mcp lower), 15.6 deg (ring_abd upper), 10.8 deg (index_mcp lower), 10.3 deg (ring_abd lower), 9.4 deg (middle_abd lower), 7.0 deg (middle_pip upper); for the most-clamped joints ring_mcp upper +4.9 deg, thumb_dip lower +1.05 deg, index_pip lower +1.05 deg, pinky_pip lower +1.02 deg. Re-exporting with the same script on the lab task would give hard_range_rad (still 1 deg wider than the training clamp).",
+   "recommendation": "Clamp to policy_io.json joints[*].target_clamp_range_rad (= profile command_range_rad = servo.lo/hi). Also make sure orca_core's own ROM clamp (hand.py:5,36) is not narrower in the lab convention."
+  },
+  {
+   "id": "M3", "status": "mismatch", "severity": "high", "topic": "joint angle convention (readings and commands)",
+   "training_expects": "MuJoCo qpos with the lab mapping qpos_rad = rad_per_tick * ticks + offset_rad (orcahand_sim2real_info_20261130/joint_mapping/joint_mapping.json, 2026-11-30 map; identical to the profile.json that the servo model, the clamp and the calibration DR use; default_joint_pos = 0). The training calibration DR covers only +/-1.5..5.5 deg offset and +/-2..3.3 % scale around that mapping.",
+   "team_guide": "joint_map.py: orca_deg = sign * degrees(qpos - offset) with sign +1 and offset = MJCF ref (qpos0), through orca_core's calibrated degrees; its docstring says the convention 'still has to be confirmed on the hand'. The lab notes (TRAINING_NOTES.zh-CN.md sections 4 and 7) warn not to mix the orca_core default zero with the new mapping.",
+   "recommendation": "Read encoder ticks and write goal ticks through joint_mapping.json (or prove orca_core degrees + qpos0 equal it within ~1 deg on all 16 joints)."
+  },
+  {
+   "id": "M4", "status": "mismatch", "severity": "medium", "topic": "palm orientation / gravity",
+   "training_expects": "palm fixed at ORCAHAND_V1_FIXED_WRIST_POSE_W: gravity in the palm frame (right_palm_link) = (0.0383, -0.9750, 0.2188), i.e. palm +Y is 12.8 deg from vertical-up and the fingers (palm +Z) point 12.6 deg below horizontal; the v3n8 reference was contact-repaired in simulation under this gravity direction. The old contract's palm.pose_w is the same pose.",
+   "team_guide": "README.md:70 --wrist-deg defaults to 0 with no stated relation to gravity; the lab measurements were done 'palm up, flat on the table'; wrist servo 17 has no measured mapping (lab README).",
+   "recommendation": "Mount/set the wrist so the measured gravity direction in the palm frame matches (0.0383, -0.9750, 0.2188) within a few degrees (e.g. an IMU or level on the palm, or the camera->palm calibration plus a level), and keep the same wrist angle for the palm-frame calibration and the run."
+  },
+  {
+   "id": "M5", "status": "mismatch", "severity": "medium", "topic": "pen pose latency accounting",
+   "training_expects": "pen observation age (true pose -> policy input) 20..80 ms without dropouts (1-tick lag + 15 Hz sample-and-hold; play mean 44 ms); training adds dropouts (this policy's training-config sample: 9.5 % of samples older than 80 ms, p95 140 ms, p99 300 ms). Hardware budget (POLICY_IO.md 2.4): with a free-running camera at f Hz and exposure-to-usable latency D, age = D .. D + 1000/f ms, mean D + 500/f. At 15 Hz max age <= 80 ms needs D <= 13.3 ms and the trained mean needs D = 10.7 ms (no room for latency beyond the modelled 20 ms); at 30 Hz D <= 46.7 ms (mean match at D = 27.3 ms).",
+   "team_guide": "perception/pen_perception/camera.py:78 timestamps a frame with time.monotonic() after cv2 read() returns, so exposure, sensor readout and USB/driver buffering are not counted; pen_camera.py:29 converts it to an age in control ticks (a float), sampled at the start of the tick. The logged pen_age (README.md:183) is therefore a LOWER bound of the true age. The 150 ms timeout (README.md:156) bounds only the measured part.",
+   "recommendation": "Measure D end to end once (a blinking LED or a moving pen filmed next to a running clock), add it to the logged pen_age when comparing with the golden trace's cam_age_ticks, and prefer a 30 Hz capture if D is above ~13 ms. Keep using the latest valid pose without smoothing, interpolation or extrapolation, as the training model does."
+  },
+  {
+   "id": "M6", "status": "ambiguity", "severity": "medium", "topic": "palm-frame calibration source",
+   "training_expects": "pen pose in the right_palm_link frame; the policy tolerates a constant palm-frame error of up to about +/-8 mm per axis and 0.05 rad (2.9 deg) (training camera bias), plus +/-2 mm / 0.86 deg jitter per capture.",
+   "team_guide": "wrist_tag.yaml is a placeholder (sim site on the back of the palm, measured: false); the guide uses AprilTag 36h11 ID 0 (50.4 mm) rigid with the palm. The lab's own calibration uses AprilTag 36h11 id 320 (20 mm) on the wrist base plus a wrist-hinge model (cameras.json notes), and cameras.json T_cam_from_palm is valid only for the 2026-11-30 setup.",
+   "recommendation": "Use one documented chain to right_palm_link and verify it against a known pen placement (README.md step 5, the 20 mm move along a known palm axis at README.md:115) to well under 8 mm / 3 deg. If the tag is on the wrist base, the wrist angle must equal the calibrated one."
+  },
+  {
+   "id": "M7", "status": "mismatch", "severity": "medium", "topic": "first-frame hold length",
+   "training_expects": "frame 0 observed for k ticks, k ~ U{25..150} (0.5..3.0 s; 40 % of training resets), of which k-1 ticks have time_steps < 0 (the deploy HOLD equivalent, 0.48..2.98 s). Evaluation and the nominal play used k = 50: HOLD on ticks 0..48, then tick 49 = frame 0 with time_steps 0 = the deploy's first POLICY tick.",
+   "team_guide": "HOLD lasts until the operator presses Enter (loop.py:262-263), and README.md:180 suggests watching 'for a few seconds' before quitting.",
+   "recommendation": "Start the clip about 1 s (49 ticks = 0.98 s reproduces the evaluation exactly; at most ~3 s) after entering HOLD; a longer hold is outside the training distribution. The 1 s start hold is also where many stress-test failures cluster."
+  },
+  {
+   "id": "M8", "status": "mismatch", "severity": "medium", "topic": "start pose tolerance",
+   "training_expects": "every reset places the hand exactly at reference frame 0 and the pen exactly at the frame-0 pose except an axial slide U(+/-2 cm) and a roll about the shaft U(+/-20 deg) (both scaled by the curriculum); never a lateral offset or a tilt.",
+   "team_guide": "loop.py:205-221 (placement_problem) starts if the pen is within 5 cm and 60 deg of the frame-0 pose (the training failure thresholds).",
+   "recommendation": "Treat 5 cm / 60 deg as the failure limit, not the start region; aim for the exact frame-0 pose (policy_io.json start_pose)."
+  },
+  {
+   "id": "M9", "status": "difference", "severity": "low", "topic": "joint velocity",
+   "training_expects": "exact MuJoCo joint velocity at the tick (+ U(+/-0.05) rad/s in training), times 0.25.",
+   "team_guide": "control.py:63-89 finite difference of positions through a 100 Hz first-order low-pass (alpha 0.926 at 50 Hz). With ~0.0019 rad encoder ticks one tick of change is 0.096 rad/s, about twice the training noise bound, and a backward difference lags ~10 ms.",
+   "recommendation": "Acceptable; use measured dt (as the code does). Consider the servo present-speed register if it is less noisy."
+  },
+  {
+   "id": "M10", "status": "difference", "severity": "low", "topic": "actuator path and delay budget",
+   "training_expects": "goal ticks sent once per 20 ms; the measured servo model adds 30..70 ms pure delay (nominal 45 ms), 1900 ticks/s, 5000 ticks/s^2 (firmware ACC register 50), 3-tick deadband, 5-tick backlash. Policy compute and bus write are modelled as zero, so they eat into the 30..70 ms band.",
+   "team_guide": "commands go through orca_core set_joint_positions (hand.py:36) with orca_core's control mode/current limit from config.yaml; the old README notes the old policy dropped the pen at 40 ms extra actuation delay.",
+   "recommendation": "Keep observe->command under a few ms, no extra smoothing in orca_core, and the servo speed/acceleration registers as measured on 2026-11-30."
+  },
+  {
+   "id": "M11", "status": "difference", "severity": "low", "topic": "contract camera model",
+   "training_expects": "StereoCaptureCameraModel: the old camera model plus capture_hz = 15.0 (sample-and-hold, random phase).",
+   "team_guide": "contract.json camera_model (export_bundle.py:332-336) has no capture_hz; first_frame_hold_s = 1.0 is the play value only.",
+   "recommendation": "Carry capture_hz and the train hold range (0.5..3.0 s, prob 0.4) in the new contract."
+  },
+  {
+   "id": "M12", "status": "difference", "severity": "low", "topic": "frame index during POLICY",
+   "training_expects": "one reference frame per control tick: frame k exactly at tick 49 + k (time_steps = k). The first POLICY tick shows frame 0 (time_steps 0), as play tick 49 does; frame 0 is observed for HOLD ticks + 1.",
+   "team_guide": "bundle.py:29-35 frame_at(elapsed) = round(elapsed * 50) with clip_t0 set when POLICY is entered (loop.py:190-191, 288-292): the first POLICY tick shows frame 0, which matches play. Because the index is wall-clock anchored, a late tick skips a frame instead of showing the next one.",
+   "recommendation": "Consistent at the HOLD -> POLICY hand-over (an earlier version of this list called the first POLICY tick 'one extra tick'; it is not). Keep the loop on time so no frames are skipped; log frame and tick time."
+  },
+  {
+   "id": "C1", "status": "consistent", "severity": "none", "topic": "observation layout and action processing",
+   "training_expects": "127 = motion 73 | joint_pos 16 | joint_vel 16 (x0.25) | pen axis points 6 | last raw action 16; residual = clip(0.5 raw, +/-0.6), EMA alpha 0.5, target = ref[frame] + EMA; EMA, last action and velocity reset at HOLD; 50 Hz; one frame per tick.",
+   "team_guide": "control.py build_observation / ActionMap, bundle.py, loop.py enter(HOLD) match (apart from the clamp, M2).",
+   "recommendation": "Reuse, with the M2 clamp fix."
+  },
+  {
+   "id": "C2", "status": "consistent", "severity": "none", "topic": "pen pose message and pen frame",
+   "training_expects": "palm-frame pose [x, y, z, qw, qx, qy, qz] (scalar first, Hamilton; either sign), origin at the pen's geometric centre (shaft midpoint), +X toward A_top; bounded axis points 0.15*tanh(c/0.15) of the +/-0.10 m shaft points, +X point first.",
+   "team_guide": "bridge.py message 'pose': [x, y, z, qw, qx, qy, qz]; palm.py:118-121 pen_in_palm with POLICY_IN_TAG (+X toward A_top, pen_pose.py:14-16,33-35); pen_tags.json origin at the shaft midpoint; geometry.py bounded_axis_points identical; pen_tracking.xml identical to the training asset.",
+   "recommendation": "Keep; verify end identity (no A_top/A_bottom swap) since a swap is a 180 deg error for the policy."
+  }
+ ]
+}

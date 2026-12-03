@@ -1,0 +1,938 @@
+{
+  "clip": "clip_002",
+  "frames": 658,
+  "duration_s": 13.14,
+  "source_geometry": "/Users/su/Code/Orcahand/tasks/pen_spin/training/sim2real_20261130/clip_002_geometry.npz",
+  "output_sha256": "13fbe7c31911f66cb79d9d0de8c0d66e0f2a05abae9e3f8b302f5bcebbea1356",
+  "single_finger_frames_before": 225,
+  "single_finger_frames_after_reoptimisation": 0,
+  "single_finger_frames_final": 35,
+  "reoptimized_frames": 225,
+  "smoothing_sigma_frames": 3.0,
+  "penetration_polished_frames": [
+    105,
+    195,
+    196,
+    204,
+    205,
+    206,
+    207,
+    208,
+    209,
+    210,
+    213,
+    214,
+    215,
+    216,
+    217,
+    218,
+    220,
+    253
+  ],
+  "max_interfinger_penetration_mm": 0.6129506338473926,
+  "max_pen_hand_penetration_mm": 2.631934921127621,
+  "max_velocity_ratio_to_nominal_1900": 0.804380407881242,
+  "max_acceleration_ratio_to_nominal_5000": 3.9865165939890788,
+  "added_targets": {
+    "27": [
+      "right_index_ip",
+      "right_middle_ip"
+    ],
+    "28": [
+      "right_index_ip",
+      "right_middle_ip"
+    ],
+    "29": [
+      "right_index_ip",
+      "right_middle_ip"
+    ],
+    "30": [
+      "right_index_ip",
+      "right_middle_ip"
+    ],
+    "31": [
+      "right_index_ip",
+      "right_middle_ip"
+    ],
+    "32": [
+      "right_index_ip",
+      "right_middle_ip"
+    ],
+    "33": [
+      "right_index_ip",
+      "right_middle_ip"
+    ],
+    "34": [
+      "right_index_ip",
+      "right_middle_ip"
+    ],
+    "35": [
+      "right_index_ip",
+      "right_middle_ip"
+    ],
+    "36": [
+      "right_index_ip",
+      "right_middle_ip"
+    ],
+    "37": [
+      "right_index_ip",
+      "right_middle_ip"
+    ],
+    "38": [
+      "right_index_ip",
+      "right_middle_ip"
+    ],
+    "39": [
+      "right_index_ip",
+      "right_middle_ip"
+    ],
+    "40": [
+      "right_index_ip",
+      "right_middle_ip"
+    ],
+    "41": [
+      "right_index_ip",
+      "right_middle_ip"
+    ],
+    "42": [
+      "right_index_ip",
+      "right_middle_ip"
+    ],
+    "43": [
+      "right_index_ip",
+      "right_middle_ip"
+    ],
+    "44": [
+      "right_index_ip",
+      "right_middle_ip"
+    ],
+    "45": [
+      "right_index_ip",
+      "right_middle_ip"
+    ],
+    "46": [
+      "right_index_ip",
+      "right_middle_ip"
+    ],
+    "47": [
+      "right_index_ip",
+      "right_middle_ip"
+    ],
+    "48": [
+      "right_index_ip",
+      "right_middle_ip"
+    ],
+    "49": [
+      "right_index_ip",
+      "right_middle_ip"
+    ],
+    "50": [
+      "right_index_ip",
+      "right_middle_ip"
+    ],
+    "51": [
+      "right_index_ip",
+      "right_middle_ip"
+    ],
+    "52": [
+      "right_index_ip",
+      "right_middle_ip"
+    ],
+    "53": [
+      "right_index_ip",
+      "right_middle_ip"
+    ],
+    "64": [
+      "right_index_ip",
+      "right_middle_ip"
+    ],
+    "87": [
+      "right_index_ip",
+      "right_middle_ip"
+    ],
+    "88": [
+      "right_index_ip",
+      "right_middle_ip"
+    ],
+    "89": [
+      "right_index_ip",
+      "right_middle_ip"
+    ],
+    "90": [
+      "right_index_ip",
+      "right_middle_ip"
+    ],
+    "91": [
+      "right_index_ip",
+      "right_middle_ip"
+    ],
+    "92": [
+      "right_index_ip",
+      "right_middle_ip"
+    ],
+    "93": [
+      "right_index_ip",
+      "right_middle_ip"
+    ],
+    "94": [
+      "right_middle_ip",
+      "right_thumb_dp"
+    ],
+    "95": [
+      "right_middle_ip",
+      "right_thumb_dp"
+    ],
+    "96": [
+      "right_middle_ip",
+      "right_thumb_dp"
+    ],
+    "97": [
+      "right_middle_ip",
+      "right_thumb_dp"
+    ],
+    "98": [
+      "right_index_ip",
+      "right_middle_ip"
+    ],
+    "99": [
+      "right_index_ip",
+      "right_middle_ip"
+    ],
+    "100": [
+      "right_index_ip",
+      "right_middle_ip"
+    ],
+    "101": [
+      "right_index_ip",
+      "right_middle_ip"
+    ],
+    "102": [
+      "right_index_ip",
+      "right_middle_ip"
+    ],
+    "103": [
+      "right_middle_ip",
+      "right_thumb_dp"
+    ],
+    "104": [
+      "right_middle_ip",
+      "right_thumb_dp"
+    ],
+    "105": [
+      "right_middle_ip",
+      "right_thumb_dp"
+    ],
+    "110": [
+      "right_middle_ip",
+      "right_thumb_dp"
+    ],
+    "111": [
+      "right_middle_ip",
+      "right_thumb_dp"
+    ],
+    "114": [
+      "right_middle_ip",
+      "right_thumb_dp"
+    ],
+    "115": [
+      "right_middle_ip",
+      "right_thumb_dp"
+    ],
+    "116": [
+      "right_middle_ip",
+      "right_thumb_dp"
+    ],
+    "191": [
+      "right_index_ip",
+      "right_thumb_dp"
+    ],
+    "192": [
+      "right_index_ip",
+      "right_thumb_dp"
+    ],
+    "193": [
+      "right_index_ip",
+      "right_thumb_dp"
+    ],
+    "194": [
+      "right_index_ip",
+      "right_thumb_dp"
+    ],
+    "195": [
+      "right_index_ip",
+      "right_thumb_dp"
+    ],
+    "196": [
+      "right_index_ip",
+      "right_thumb_dp"
+    ],
+    "197": [
+      "right_index_ip",
+      "right_thumb_dp"
+    ],
+    "198": [
+      "right_index_ip",
+      "right_thumb_dp"
+    ],
+    "199": [
+      "right_index_ip",
+      "right_thumb_dp"
+    ],
+    "200": [
+      "right_index_ip",
+      "right_thumb_dp"
+    ],
+    "201": [
+      "right_index_ip",
+      "right_thumb_dp"
+    ],
+    "202": [
+      "right_index_ip",
+      "right_thumb_dp"
+    ],
+    "203": [
+      "right_index_ip",
+      "right_thumb_dp"
+    ],
+    "204": [
+      "right_index_ip",
+      "right_thumb_dp"
+    ],
+    "208": [
+      "right_index_ip",
+      "right_thumb_dp"
+    ],
+    "211": [
+      "right_index_ip",
+      "right_middle_ip"
+    ],
+    "212": [
+      "right_index_ip",
+      "right_middle_ip"
+    ],
+    "213": [
+      "right_index_ip",
+      "right_thumb_dp"
+    ],
+    "214": [
+      "right_index_ip",
+      "right_thumb_dp"
+    ],
+    "215": [
+      "right_index_ip",
+      "right_thumb_dp"
+    ],
+    "216": [
+      "right_index_ip",
+      "right_thumb_dp"
+    ],
+    "217": [
+      "right_index_ip",
+      "right_thumb_dp"
+    ],
+    "218": [
+      "right_index_ip",
+      "right_middle_ip"
+    ],
+    "219": [
+      "right_index_ip",
+      "right_middle_ip"
+    ],
+    "220": [
+      "right_index_ip",
+      "right_thumb_dp"
+    ],
+    "221": [
+      "right_index_ip",
+      "right_thumb_dp"
+    ],
+    "222": [
+      "right_index_ip",
+      "right_pinky_ip"
+    ],
+    "223": [
+      "right_index_ip",
+      "right_pinky_ip"
+    ],
+    "224": [
+      "right_index_ip",
+      "right_pinky_ip"
+    ],
+    "225": [
+      "right_index_ip",
+      "right_pinky_ip"
+    ],
+    "226": [
+      "right_index_ip",
+      "right_pinky_ip"
+    ],
+    "227": [
+      "right_index_ip",
+      "right_pinky_ip"
+    ],
+    "228": [
+      "right_index_ip",
+      "right_pinky_ip"
+    ],
+    "229": [
+      "right_index_ip",
+      "right_pinky_ip"
+    ],
+    "230": [
+      "right_index_ip",
+      "right_pinky_ip"
+    ],
+    "231": [
+      "right_index_ip",
+      "right_pinky_ip"
+    ],
+    "232": [
+      "right_index_ip",
+      "right_middle_ip"
+    ],
+    "233": [
+      "right_index_ip",
+      "right_middle_ip"
+    ],
+    "234": [
+      "right_index_ip",
+      "right_middle_ip"
+    ],
+    "235": [
+      "right_index_ip",
+      "right_pinky_ip"
+    ],
+    "236": [
+      "right_index_ip",
+      "right_pinky_ip"
+    ],
+    "237": [
+      "right_index_ip",
+      "right_pinky_ip"
+    ],
+    "238": [
+      "right_index_ip",
+      "right_pinky_ip"
+    ],
+    "239": [
+      "right_index_ip",
+      "right_pinky_ip"
+    ],
+    "240": [
+      "right_index_ip",
+      "right_pinky_ip"
+    ],
+    "241": [
+      "right_index_ip",
+      "right_pinky_ip"
+    ],
+    "242": [
+      "right_index_ip",
+      "right_pinky_ip"
+    ],
+    "243": [
+      "right_index_ip",
+      "right_pinky_ip"
+    ],
+    "244": [
+      "right_index_ip",
+      "right_pinky_ip"
+    ],
+    "245": [
+      "right_index_ip",
+      "right_ring_ip"
+    ],
+    "246": [
+      "right_index_ip",
+      "right_ring_ip"
+    ],
+    "247": [
+      "right_index_ip",
+      "right_ring_ip"
+    ],
+    "248": [
+      "right_index_ip",
+      "right_ring_ip"
+    ],
+    "249": [
+      "right_index_ip",
+      "right_ring_ip"
+    ],
+    "250": [
+      "right_index_ip",
+      "right_pinky_ip"
+    ],
+    "251": [
+      "right_index_ip",
+      "right_pinky_ip"
+    ],
+    "252": [
+      "right_index_ip",
+      "right_pinky_ip"
+    ],
+    "304": [
+      "right_index_ip",
+      "right_middle_ip"
+    ],
+    "305": [
+      "right_index_ip",
+      "right_middle_ip"
+    ],
+    "306": [
+      "right_index_ip",
+      "right_middle_ip"
+    ],
+    "307": [
+      "right_index_ip",
+      "right_middle_ip"
+    ],
+    "308": [
+      "right_index_ip",
+      "right_middle_ip"
+    ],
+    "309": [
+      "right_index_ip",
+      "right_middle_ip"
+    ],
+    "310": [
+      "right_index_ip",
+      "right_middle_ip"
+    ],
+    "311": [
+      "right_index_ip",
+      "right_middle_ip"
+    ],
+    "312": [
+      "right_index_ip",
+      "right_middle_ip"
+    ],
+    "313": [
+      "right_middle_ip",
+      "right_ring_ip"
+    ],
+    "314": [
+      "right_middle_ip",
+      "right_ring_ip"
+    ],
+    "315": [
+      "right_middle_ip",
+      "right_ring_ip"
+    ],
+    "316": [
+      "right_middle_ip",
+      "right_ring_ip"
+    ],
+    "317": [
+      "right_middle_ip",
+      "right_ring_ip"
+    ],
+    "318": [
+      "right_middle_ip",
+      "right_ring_ip"
+    ],
+    "330": [
+      "right_index_ip",
+      "right_middle_ip"
+    ],
+    "331": [
+      "right_index_ip",
+      "right_middle_ip"
+    ],
+    "332": [
+      "right_index_ip",
+      "right_middle_ip"
+    ],
+    "335": [
+      "right_middle_ip",
+      "right_ring_ip"
+    ],
+    "336": [
+      "right_middle_ip",
+      "right_ring_ip"
+    ],
+    "366": [
+      "right_index_ip",
+      "right_middle_ip"
+    ],
+    "367": [
+      "right_index_ip",
+      "right_middle_ip"
+    ],
+    "368": [
+      "right_middle_ip",
+      "right_ring_ip"
+    ],
+    "369": [
+      "right_middle_ip",
+      "right_ring_ip"
+    ],
+    "370": [
+      "right_middle_ip",
+      "right_ring_ip"
+    ],
+    "371": [
+      "right_middle_ip",
+      "right_ring_ip"
+    ],
+    "372": [
+      "right_middle_ip",
+      "right_ring_ip"
+    ],
+    "373": [
+      "right_index_ip",
+      "right_middle_ip"
+    ],
+    "374": [
+      "right_middle_ip",
+      "right_ring_ip"
+    ],
+    "375": [
+      "right_middle_ip",
+      "right_ring_ip"
+    ],
+    "376": [
+      "right_index_ip",
+      "right_middle_ip"
+    ],
+    "377": [
+      "right_index_ip",
+      "right_middle_ip"
+    ],
+    "378": [
+      "right_index_ip",
+      "right_middle_ip"
+    ],
+    "380": [
+      "right_index_ip",
+      "right_middle_ip"
+    ],
+    "381": [
+      "right_index_ip",
+      "right_middle_ip"
+    ],
+    "382": [
+      "right_index_ip",
+      "right_middle_ip"
+    ],
+    "383": [
+      "right_index_ip",
+      "right_middle_ip"
+    ],
+    "384": [
+      "right_index_ip",
+      "right_middle_ip"
+    ],
+    "385": [
+      "right_index_ip",
+      "right_middle_ip"
+    ],
+    "386": [
+      "right_index_ip",
+      "right_middle_ip"
+    ],
+    "387": [
+      "right_middle_ip",
+      "right_thumb_dp"
+    ],
+    "388": [
+      "right_middle_ip",
+      "right_thumb_dp"
+    ],
+    "389": [
+      "right_middle_ip",
+      "right_thumb_dp"
+    ],
+    "390": [
+      "right_middle_ip",
+      "right_thumb_dp"
+    ],
+    "391": [
+      "right_middle_ip",
+      "right_thumb_dp"
+    ],
+    "392": [
+      "right_middle_ip",
+      "right_thumb_dp"
+    ],
+    "396": [
+      "right_middle_ip",
+      "right_thumb_dp"
+    ],
+    "397": [
+      "right_middle_ip",
+      "right_thumb_dp"
+    ],
+    "398": [
+      "right_middle_ip",
+      "right_thumb_dp"
+    ],
+    "399": [
+      "right_middle_ip",
+      "right_thumb_dp"
+    ],
+    "400": [
+      "right_middle_ip",
+      "right_thumb_dp"
+    ],
+    "401": [
+      "right_middle_ip",
+      "right_thumb_dp"
+    ],
+    "402": [
+      "right_index_ip",
+      "right_middle_ip"
+    ],
+    "403": [
+      "right_index_ip",
+      "right_middle_ip"
+    ],
+    "404": [
+      "right_index_ip",
+      "right_middle_ip"
+    ],
+    "405": [
+      "right_index_ip",
+      "right_middle_ip"
+    ],
+    "406": [
+      "right_index_ip",
+      "right_middle_ip"
+    ],
+    "407": [
+      "right_index_ip",
+      "right_middle_ip"
+    ],
+    "408": [
+      "right_index_ip",
+      "right_middle_ip"
+    ],
+    "409": [
+      "right_index_ip",
+      "right_middle_ip"
+    ],
+    "410": [
+      "right_index_ip",
+      "right_middle_ip"
+    ],
+    "411": [
+      "right_index_ip",
+      "right_middle_ip"
+    ],
+    "412": [
+      "right_index_ip",
+      "right_middle_ip"
+    ],
+    "413": [
+      "right_index_ip",
+      "right_middle_ip"
+    ],
+    "414": [
+      "right_index_ip",
+      "right_middle_ip"
+    ],
+    "415": [
+      "right_index_ip",
+      "right_middle_ip"
+    ],
+    "416": [
+      "right_index_ip",
+      "right_middle_ip"
+    ],
+    "417": [
+      "right_index_ip",
+      "right_middle_ip"
+    ],
+    "418": [
+      "right_index_ip",
+      "right_middle_ip"
+    ],
+    "419": [
+      "right_index_ip",
+      "right_middle_ip"
+    ],
+    "420": [
+      "right_index_ip",
+      "right_middle_ip"
+    ],
+    "421": [
+      "right_index_ip",
+      "right_middle_ip"
+    ],
+    "422": [
+      "right_index_ip",
+      "right_middle_ip"
+    ],
+    "423": [
+      "right_index_ip",
+      "right_middle_ip"
+    ],
+    "424": [
+      "right_index_ip",
+      "right_middle_ip"
+    ],
+    "425": [
+      "right_index_ip",
+      "right_middle_ip"
+    ],
+    "426": [
+      "right_index_ip",
+      "right_middle_ip"
+    ],
+    "427": [
+      "right_index_ip",
+      "right_middle_ip"
+    ],
+    "428": [
+      "right_index_ip",
+      "right_middle_ip"
+    ],
+    "429": [
+      "right_index_ip",
+      "right_middle_ip"
+    ],
+    "430": [
+      "right_index_ip",
+      "right_middle_ip"
+    ],
+    "431": [
+      "right_index_ip",
+      "right_middle_ip"
+    ],
+    "432": [
+      "right_index_ip",
+      "right_middle_ip"
+    ],
+    "433": [
+      "right_index_ip",
+      "right_middle_ip"
+    ],
+    "434": [
+      "right_index_ip",
+      "right_middle_ip"
+    ],
+    "435": [
+      "right_index_ip",
+      "right_middle_ip"
+    ],
+    "436": [
+      "right_index_ip",
+      "right_middle_ip"
+    ],
+    "437": [
+      "right_index_ip",
+      "right_middle_ip"
+    ],
+    "438": [
+      "right_index_ip",
+      "right_middle_ip"
+    ],
+    "439": [
+      "right_index_ip",
+      "right_middle_ip"
+    ],
+    "440": [
+      "right_index_ip",
+      "right_middle_ip"
+    ],
+    "441": [
+      "right_index_ip",
+      "right_middle_ip"
+    ],
+    "442": [
+      "right_index_ip",
+      "right_middle_ip"
+    ],
+    "443": [
+      "right_index_ip",
+      "right_middle_ip"
+    ],
+    "444": [
+      "right_index_ip",
+      "right_middle_ip"
+    ],
+    "445": [
+      "right_index_ip",
+      "right_middle_ip"
+    ],
+    "446": [
+      "right_index_ip",
+      "right_middle_ip"
+    ],
+    "447": [
+      "right_index_ip",
+      "right_middle_ip"
+    ],
+    "448": [
+      "right_index_ip",
+      "right_middle_ip"
+    ],
+    "449": [
+      "right_index_ip",
+      "right_middle_ip"
+    ],
+    "450": [
+      "right_index_ip",
+      "right_middle_ip"
+    ],
+    "451": [
+      "right_index_ip",
+      "right_middle_ip"
+    ],
+    "452": [
+      "right_index_ip",
+      "right_middle_ip"
+    ],
+    "453": [
+      "right_index_ip",
+      "right_middle_ip"
+    ],
+    "454": [
+      "right_index_ip",
+      "right_middle_ip"
+    ],
+    "455": [
+      "right_index_ip",
+      "right_middle_ip"
+    ],
+    "456": [
+      "right_index_ip",
+      "right_middle_ip"
+    ],
+    "457": [
+      "right_index_ip",
+      "right_middle_ip"
+    ],
+    "458": [
+      "right_index_ip",
+      "right_middle_ip"
+    ],
+    "459": [
+      "right_index_ip",
+      "right_middle_ip"
+    ],
+    "460": [
+      "right_index_ip",
+      "right_middle_ip"
+    ],
+    "461": [
+      "right_index_ip",
+      "right_middle_ip"
+    ],
+    "470": [
+      "right_middle_ip",
+      "right_thumb_dp"
+    ],
+    "471": [
+      "right_middle_ip",
+      "right_thumb_dp"
+    ],
+    "541": [
+      "right_middle_ip",
+      "right_ring_ip"
+    ],
+    "542": [
+      "right_middle_ip",
+      "right_ring_ip"
+    ]
+  }
+}

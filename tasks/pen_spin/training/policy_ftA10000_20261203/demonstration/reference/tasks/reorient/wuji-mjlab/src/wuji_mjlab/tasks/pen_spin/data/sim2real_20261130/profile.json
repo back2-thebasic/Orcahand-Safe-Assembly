@@ -1,0 +1,434 @@
+{
+  "schema": "orcahand.lab-training-profile.v1",
+  "date": "2026-11-30",
+  "mapping_sha256": "cec38f52e6dd7dbe57a552ed17605b0b629cb831f55c1a821f1c2fbe7d081dd4",
+  "source_model_commit": "b9b349a21ee0238c62b6cf92ae7597027867adf8",
+  "joints": [
+    {
+      "joint": "right_thumb_mcp",
+      "training_joint": "right_finger1_joint1",
+      "servo_id": 13,
+      "rad_per_tick": -0.0018208979105399715,
+      "offset_rad": 3.6471494614530857,
+      "usable_ticks": [
+        1524,
+        2309
+      ],
+      "hard_range_rad": [
+        -0.5573038139837085,
+        0.8721010457901692
+      ],
+      "command_range_rad": [
+        -0.5398505214637652,
+        0.8546477532702259
+      ],
+      "anchor_rad": -0.021959828284956906,
+      "offset_randomization_rad": 0.054105206811824215,
+      "scale_randomization": 0.02,
+      "status": "measured",
+      "notes": "levels beyond the MuJoCo range; image-measured angle there (run, ticks, deg): [('run1', 1517, 55.0), ('run1', 1429, 63.2), ('run2', 1517, 53.3), ('run2', 1429, 62.3)]"
+    },
+    {
+      "joint": "right_thumb_abd",
+      "training_joint": "right_finger1_joint2",
+      "servo_id": 14,
+      "rad_per_tick": -0.0021892389178610576,
+      "offset_rad": 5.625363608053752,
+      "usable_ticks": [
+        2570,
+        3059
+      ],
+      "hard_range_rad": [
+        -1.071518241683223,
+        -0.0009804108491655583
+      ],
+      "command_range_rad": [
+        -1.0540649491632796,
+        -0.018433703369108854
+      ],
+      "anchor_rad": -0.9073253228436435,
+      "offset_randomization_rad": 0.027925268031909273,
+      "scale_randomization": 0.02,
+      "status": "measured",
+      "notes": ""
+    },
+    {
+      "joint": "right_thumb_pip",
+      "training_joint": "right_finger1_joint3",
+      "servo_id": 16,
+      "rad_per_tick": -0.001962609346213741,
+      "offset_rad": 1.2251459845320345,
+      "usable_ticks": [
+        3,
+        1029
+      ],
+      "hard_range_rad": [
+        -0.7943790327219049,
+        1.2192581564933933
+      ],
+      "command_range_rad": [
+        -0.7769257402019616,
+        1.20180486397345
+      ],
+      "anchor_rad": -0.34101627374653076,
+      "offset_randomization_rad": 0.038397243543875255,
+      "scale_randomization": 0.02,
+      "status": "measured",
+      "notes": ""
+    },
+    {
+      "joint": "right_thumb_dip",
+      "training_joint": "right_finger1_joint4",
+      "servo_id": 15,
+      "rad_per_tick": -0.0019539887816212628,
+      "offset_rad": 7.066590213263127,
+      "usable_ticks": [
+        2909,
+        4053
+      ],
+      "hard_range_rad": [
+        -0.8529263186478513,
+        1.3824368475268738
+      ],
+      "command_range_rad": [
+        -0.835473026127908,
+        1.3649835550069305
+      ],
+      "anchor_rad": -0.09673266016042259,
+      "offset_randomization_rad": 0.09599310885968812,
+      "scale_randomization": 0.02,
+      "status": "measured_low_confidence",
+      "notes": "run1 views (fingertip end + cam6) constrain the thumb DIP poorly; run2 side view dominates; run1-only vs run2-only fits differ up to ~6 deg"
+    },
+    {
+      "joint": "right_index_abd",
+      "training_joint": "right_finger2_joint2",
+      "servo_id": 3,
+      "rad_per_tick": 0.0021400192747552866,
+      "offset_rad": -6.829862718399374,
+      "usable_ticks": [
+        2747,
+        3306
+      ],
+      "hard_range_rad": [
+        -0.9512297706466022,
+        0.2450410039416031
+      ],
+      "command_range_rad": [
+        -0.9337764781266589,
+        0.22758771142165982
+      ],
+      "anchor_rad": -0.1487225426133696,
+      "offset_randomization_rad": 0.026179938779914945,
+      "scale_randomization": 0.02,
+      "status": "measured",
+      "notes": "levels beyond the MuJoCo range; image-measured angle there (run, ticks, deg): [('run1', 3310, 8.7), ('run2', 3310, 9.6)]; extreme levels where the model fingers would interpenetrate: real finger is blocked by its neighbour (image angle lags the map)"
+    },
+    {
+      "joint": "right_index_mcp",
+      "training_joint": "right_finger2_joint1",
+      "servo_id": 2,
+      "rad_per_tick": -0.0019224924822846617,
+      "offset_rad": 2.0462512406683033,
+      "usable_ticks": [
+        203,
+        1157
+      ],
+      "hard_range_rad": [
+        -0.17807256133505023,
+        1.655985266764517
+      ],
+      "command_range_rad": [
+        -0.16061926881510694,
+        1.6385319742445736
+      ],
+      "anchor_rad": 0.029556626751693127,
+      "offset_randomization_rad": 0.026179938779914945,
+      "scale_randomization": 0.02,
+      "status": "measured",
+      "notes": ""
+    },
+    {
+      "joint": "right_index_pip",
+      "training_joint": "right_finger2_joint3",
+      "servo_id": 1,
+      "rad_per_tick": -0.0020872623141173887,
+      "offset_rad": 5.771589155022304,
+      "usable_ticks": [
+        1881,
+        2932
+      ],
+      "hard_range_rad": [
+        -0.34826394996987986,
+        1.8454487421674957
+      ],
+      "command_range_rad": [
+        -0.33081065744993654,
+        1.8279954496475523
+      ],
+      "anchor_rad": 0.3948014338559105,
+      "offset_randomization_rad": 0.026179938779914945,
+      "scale_randomization": 0.02,
+      "status": "measured",
+      "notes": "levels beyond the MuJoCo range; image-measured angle there (run, ticks, deg): [('run1', 2944, -3.9), ('run2', 2944, -15.7)]"
+    },
+    {
+      "joint": "right_middle_abd",
+      "training_joint": "right_finger3_joint2",
+      "servo_id": 4,
+      "rad_per_tick": 0.002175969947457763,
+      "offset_rad": -1.014207952799056,
+      "usable_ticks": [
+        237,
+        762
+      ],
+      "hard_range_rad": [
+        -0.4985030752515661,
+        0.6438811471637595
+      ],
+      "command_range_rad": [
+        -0.4810497827316228,
+        0.6264278546438162
+      ],
+      "anchor_rad": 0.02372971213829711,
+      "offset_randomization_rad": 0.026179938779914945,
+      "scale_randomization": 0.02,
+      "status": "measured",
+      "notes": "extreme levels where the model fingers would interpenetrate: real finger is blocked by its neighbour (image angle lags the map)"
+    },
+    {
+      "joint": "right_middle_mcp",
+      "training_joint": "right_finger3_joint1",
+      "servo_id": 9,
+      "rad_per_tick": -0.001939321932938382,
+      "offset_rad": 3.4719579557240206,
+      "usable_ticks": [
+        976,
+        1970
+      ],
+      "hard_range_rad": [
+        -0.3485062521645923,
+        1.5791797491761597
+      ],
+      "command_range_rad": [
+        -0.331052959644649,
+        1.5617264566562163
+      ],
+      "anchor_rad": 0.0684479634171602,
+      "offset_randomization_rad": 0.026179938779914945,
+      "scale_randomization": 0.02,
+      "status": "measured",
+      "notes": ""
+    },
+    {
+      "joint": "right_middle_pip",
+      "training_joint": "right_finger3_joint3",
+      "servo_id": 8,
+      "rad_per_tick": -0.002008731863098564,
+      "offset_rad": 4.359814609225251,
+      "usable_ticks": [
+        1293,
+        2344
+      ],
+      "hard_range_rad": [
+        -0.3486528778777833,
+        1.7625243102388075
+      ],
+      "command_range_rad": [
+        -0.33119958535784,
+        1.7450710177188642
+      ],
+      "anchor_rad": 0.6758003723024841,
+      "offset_randomization_rad": 0.026179938779914945,
+      "scale_randomization": 0.02,
+      "status": "measured",
+      "notes": "in the extended half the middle fingertip leaves the cam6 image and the side view sees it at ~1 px/deg: slope is the least observable of the PIPs"
+    },
+    {
+      "joint": "right_ring_abd",
+      "training_joint": "right_finger4_joint2",
+      "servo_id": 12,
+      "rad_per_tick": -0.0017313059118687364,
+      "offset_rad": -0.13435576134833896,
+      "usable_ticks": [
+        -396,
+        103
+      ],
+      "hard_range_rad": [
+        -0.3126802702708188,
+        0.5512413797516806
+      ],
+      "command_range_rad": [
+        -0.2952269777508755,
+        0.5337880872317373
+      ],
+      "anchor_rad": 0.11841490178449657,
+      "offset_randomization_rad": 0.026179938779914945,
+      "scale_randomization": 0.033,
+      "status": "measured",
+      "notes": "extreme levels where the model fingers would interpenetrate: real finger is blocked by its neighbour (image angle lags the map)"
+    },
+    {
+      "joint": "right_ring_mcp",
+      "training_joint": "right_finger4_joint1",
+      "servo_id": 10,
+      "rad_per_tick": -0.0019774851252172547,
+      "offset_rad": 7.917118105277012,
+      "usable_ticks": [
+        3235,
+        4180
+      ],
+      "hard_range_rad": [
+        -0.3487697181311127,
+        1.5199537251991933
+      ],
+      "command_range_rad": [
+        -0.33131642561116936,
+        1.50250043267925
+      ],
+      "anchor_rad": 0.44617930220622437,
+      "offset_randomization_rad": 0.03490658503988659,
+      "scale_randomization": 0.02,
+      "status": "measured",
+      "notes": "levels beyond the MuJoCo range; image-measured angle there (run, ticks, deg): [('run1', 4188, -18.0), ('run2', 4188, -19.6)]"
+    },
+    {
+      "joint": "right_ring_pip",
+      "training_joint": "right_finger4_joint3",
+      "servo_id": 11,
+      "rad_per_tick": -0.0019491148587804268,
+      "offset_rad": 4.787181639883726,
+      "usable_ticks": [
+        1532,
+        2620
+      ],
+      "hard_range_rad": [
+        -0.31949929012099254,
+        1.8011376762321119
+      ],
+      "command_range_rad": [
+        -0.3020459976010492,
+        1.7836843837121685
+      ],
+      "anchor_rad": 0.43870638994459377,
+      "offset_randomization_rad": 0.029670597283903602,
+      "scale_randomization": 0.026000000000000002,
+      "status": "measured",
+      "notes": ""
+    },
+    {
+      "joint": "right_pinky_abd",
+      "training_joint": "right_finger5_joint2",
+      "servo_id": 5,
+      "rad_per_tick": 0.002242849048381015,
+      "offset_rad": -3.193972959504867,
+      "usable_ticks": [
+        1370,
+        1904
+      ],
+      "hard_range_rad": [
+        -0.12126976322287675,
+        1.0764116286125853
+      ],
+      "command_range_rad": [
+        -0.10381647070293346,
+        1.058958336092642
+      ],
+      "anchor_rad": 0.5605563474849515,
+      "offset_randomization_rad": 0.026179938779914945,
+      "scale_randomization": 0.02,
+      "status": "measured",
+      "notes": "extreme levels where the model fingers would interpenetrate: real finger is blocked by its neighbour (image angle lags the map)"
+    },
+    {
+      "joint": "right_pinky_mcp",
+      "training_joint": "right_finger5_joint1",
+      "servo_id": 7,
+      "rad_per_tick": -0.0019145390011037083,
+      "offset_rad": 6.918843470368741,
+      "usable_ticks": [
+        2721,
+        3796
+      ],
+      "hard_range_rad": [
+        -0.3487465778209353,
+        1.7093828483655509
+      ],
+      "command_range_rad": [
+        -0.331293285300992,
+        1.6919295558456076
+      ],
+      "anchor_rad": 0.6812754047728591,
+      "offset_randomization_rad": 0.03316125578789226,
+      "scale_randomization": 0.02,
+      "status": "measured",
+      "notes": ""
+    },
+    {
+      "joint": "right_pinky_pip",
+      "training_joint": "right_finger5_joint3",
+      "servo_id": 6,
+      "rad_per_tick": -0.0019779981048328897,
+      "offset_rad": 2.2819417999426337,
+      "usable_ticks": [
+        201,
+        1330
+      ],
+      "hard_range_rad": [
+        -0.3487956794851095,
+        1.8843641808712228
+      ],
+      "command_range_rad": [
+        -0.33134238696516616,
+        1.8669108883512795
+      ],
+      "anchor_rad": 0.23866975765025877,
+      "offset_randomization_rad": 0.026179938779914945,
+      "scale_randomization": 0.02,
+      "status": "measured",
+      "notes": ""
+    }
+  ],
+  "physics_dt_s": 0.005,
+  "control_dt_s": 0.02,
+  "command_margin_deg": 1.0,
+  "servo": {
+    "pure_delay_s": [
+      0.03,
+      0.07
+    ],
+    "nominal_pure_delay_s": 0.045,
+    "speed_ticks_s": 1900.0,
+    "speed_scale_range": [
+      0.85,
+      1.15
+    ],
+    "acceleration_ticks_s2": 5000.0,
+    "acceleration_scale_range": [
+      0.8,
+      1.2
+    ],
+    "deadband_ticks": 3.0,
+    "backlash_ticks": 5.0,
+    "quantize_encoder_ticks": true
+  },
+  "reference": {
+    "speed_fraction_of_slowest": 0.8,
+    "acceleration_fraction_of_slowest": 0.8,
+    "interpolation": "PCHIP joints and translation; quaternion SLERP; local velocity/acceleration time parameterization",
+    "contact_repair": "v2: bounded contact repair, +/-10deg about projected reference, gravity support, bridge no-contact frames, finger collision penalty"
+  },
+  "camera": {
+    "capture_hz": 15.0,
+    "source": "slow stereo camera: 1280x720 at 15 fps; sample/hold added to previous camera model",
+    "processing_latency": "previous camera lag_ticks=(1,1), retained; end-to-end latency has not been measured"
+  },
+  "limitations": [
+    "All actuator measurements are unloaded.",
+    "usable_ticks is not a verified collision-free workspace.",
+    "One degree command margin is an engineering choice, not measured uncertainty.",
+    "Camera capture cadence uses the slow stereo camera; compute/network timing is not fully identified.",
+    "Torque constants, loaded tendon compliance, actual pen friction/mass/COM remain unmeasured; previous DR retained.",
+    "Wrist remains fixed and is not a learned/control output."
+  ]
+}

@@ -1,0 +1,2514 @@
+{
+ "generated": "2026-12-03T15:03:06",
+ "generated_by": "docs/tools/dump_io.py",
+ "task": "OrcaHandV1_PenSpin_Lab20261130v3n8_Clip2_DR",
+ "checkpoint": {
+  "file": "model_10000.pt",
+  "run": "2026-12-03_10-32-53_ftA",
+  "sha256": "3c7d7c4bbecdd21e93290f3510800684c30964e917c884420fe4d1709ac216dd",
+  "iteration": 10000
+ },
+ "reference_command_npz": {
+  "status": "unchanged (identical arrays; file kept byte for byte)",
+  "sha256": "4d8a4f3543ed976fbe19a4e13f4224b94c8baef6d6e73bb22c5a491693e933e8"
+ },
+ "versions": {
+  "python": "3.11.16",
+  "torch": "2.7.1",
+  "mujoco": "3.11.0",
+  "mujoco-warp": "3.11.0",
+  "warp-lang": "1.19.0",
+  "mjlab": "1.6.0",
+  "rsl-rl-lib": "5.4.2"
+ },
+ "clip_npz": {
+  "path": "orcahand_training_workspace/tasks/reorient/wuji-mjlab/src/wuji_mjlab/tasks/pen_spin/data/sim2real_20261130_v3n8/clips/orcahand_v1_lab20261130_v3n8/clip_002.npz",
+  "sha256": "b23673335dd2d37023618ea41760d1c37284c0ab0fcff103390a46997adefd74",
+  "frames": 631
+ },
+ "observation_manager_train": {
+  "policy": {
+   "dim": 127,
+   "concatenate_terms": true,
+   "enable_corruption": true,
+   "terms": [
+    {
+     "index": 0,
+     "name": "motion",
+     "dim": 73,
+     "slice": [
+      0,
+      73
+     ],
+     "function": "mjlab.envs.mdp.observations.generated_commands",
+     "defined_at": "site-packages/mjlab/envs/mdp/observations.py:91",
+     "params": {
+      "command_name": "motion"
+     },
+     "noise": null,
+     "clip": null,
+     "scale": null,
+     "delay_min_lag": 0,
+     "delay_max_lag": 0,
+     "delay_hold_prob": 0.0,
+     "delay_update_period": 0,
+     "history_length": 0
+    },
+    {
+     "index": 1,
+     "name": "joint_pos",
+     "dim": 16,
+     "slice": [
+      73,
+      89
+     ],
+     "function": "wuji_mjlab.tasks.pen_spin.mdp.lab20261130.measured_joint_pos",
+     "defined_at": "orcahand_training_workspace/tasks/reorient/wuji-mjlab/src/wuji_mjlab/tasks/pen_spin/mdp/lab20261130.py:192",
+     "params": {
+      "asset_cfg": {
+       "entity": "robot",
+       "joint_names": [
+        "right_finger1_joint1",
+        "right_finger1_joint2",
+        "right_finger1_joint3",
+        "right_finger1_joint4",
+        "right_finger2_joint2",
+        "right_finger2_joint1",
+        "right_finger2_joint3",
+        "right_finger3_joint2",
+        "right_finger3_joint1",
+        "right_finger3_joint3",
+        "right_finger4_joint2",
+        "right_finger4_joint1",
+        "right_finger4_joint3",
+        "right_finger5_joint2",
+        "right_finger5_joint1",
+        "right_finger5_joint3"
+       ]
+      },
+      "biased": true
+     },
+     "noise": {
+      "class": "UniformNoiseCfg",
+      "operation": "add",
+      "n_min": -0.015,
+      "n_max": 0.015
+     },
+     "clip": null,
+     "scale": null,
+     "delay_min_lag": 0,
+     "delay_max_lag": 0,
+     "delay_hold_prob": 0.0,
+     "delay_update_period": 0,
+     "history_length": 0
+    },
+    {
+     "index": 2,
+     "name": "joint_vel",
+     "dim": 16,
+     "slice": [
+      89,
+      105
+     ],
+     "function": "wuji_mjlab.tasks.pen_spin.mdp.lab20261130.measured_joint_vel",
+     "defined_at": "orcahand_training_workspace/tasks/reorient/wuji-mjlab/src/wuji_mjlab/tasks/pen_spin/mdp/lab20261130.py:200",
+     "params": {
+      "asset_cfg": {
+       "entity": "robot",
+       "joint_names": [
+        "right_finger1_joint1",
+        "right_finger1_joint2",
+        "right_finger1_joint3",
+        "right_finger1_joint4",
+        "right_finger2_joint2",
+        "right_finger2_joint1",
+        "right_finger2_joint3",
+        "right_finger3_joint2",
+        "right_finger3_joint1",
+        "right_finger3_joint3",
+        "right_finger4_joint2",
+        "right_finger4_joint1",
+        "right_finger4_joint3",
+        "right_finger5_joint2",
+        "right_finger5_joint1",
+        "right_finger5_joint3"
+       ]
+      }
+     },
+     "noise": {
+      "class": "UniformNoiseCfg",
+      "operation": "add",
+      "n_min": -0.05,
+      "n_max": 0.05
+     },
+     "clip": null,
+     "scale": 0.25,
+     "delay_min_lag": 0,
+     "delay_max_lag": 0,
+     "delay_hold_prob": 0.0,
+     "delay_update_period": 0,
+     "history_length": 0
+    },
+    {
+     "index": 3,
+     "name": "object_pose",
+     "dim": 6,
+     "slice": [
+      105,
+      111
+     ],
+     "function": "wuji_mjlab.tasks.pen_spin.mdp.lab20261130.StereoCaptureCameraModel",
+     "defined_at": "orcahand_training_workspace/tasks/reorient/wuji-mjlab/src/wuji_mjlab/tasks/pen_spin/mdp/lab20261130.py:206",
+     "params": {
+      "command_name": "motion",
+      "robot_cfg": {
+       "entity": "robot",
+       "body_names": [
+        "right_palm_link"
+       ]
+      },
+      "object_cfg": {
+       "entity": "object"
+      },
+      "bias_position_m": [
+       -0.008,
+       0.008
+      ],
+      "bias_orientation_rad": [
+       -0.05,
+       0.05
+      ],
+      "noise_position_m": [
+       -0.002,
+       0.002
+      ],
+      "noise_orientation_rad": [
+       -0.015,
+       0.015
+      ],
+      "lag_ticks": [
+       1,
+       1
+      ],
+      "dropout_enter_prob": 0.03,
+      "dropout_continue_prob": 0.78,
+      "dropout_max_ticks": 40,
+      "capture_hz": 15.0
+     },
+     "noise": null,
+     "clip": null,
+     "scale": null,
+     "delay_min_lag": 0,
+     "delay_max_lag": 0,
+     "delay_hold_prob": 0.0,
+     "delay_update_period": 0,
+     "history_length": 0,
+     "instance_state": {
+      "period": 0.06666666666666667,
+      "lag_min": 1,
+      "lag_max": 1,
+      "dropout_enter_prob": 0.03,
+      "dropout_continue_prob": 0.78,
+      "dropout_max_ticks": 40,
+      "bias_position": [
+       -0.008,
+       0.008
+      ],
+      "bias_orientation": [
+       -0.05,
+       0.05
+      ],
+      "noise_position": [
+       -0.002,
+       0.002
+      ],
+      "noise_orientation": [
+       -0.015,
+       0.015
+      ]
+     }
+    },
+    {
+     "index": 4,
+     "name": "last_action",
+     "dim": 16,
+     "slice": [
+      111,
+      127
+     ],
+     "function": "mjlab.envs.mdp.observations.last_action",
+     "defined_at": "site-packages/mjlab/envs/mdp/observations.py:80",
+     "params": {
+      "action_name": "joint_pos"
+     },
+     "noise": null,
+     "clip": null,
+     "scale": null,
+     "delay_min_lag": 0,
+     "delay_max_lag": 0,
+     "delay_hold_prob": 0.0,
+     "delay_update_period": 0,
+     "history_length": 0
+    }
+   ]
+  },
+  "critic": {
+   "dim": 245,
+   "concatenate_terms": true,
+   "enable_corruption": false,
+   "terms": [
+    {
+     "index": 0,
+     "name": "motion",
+     "dim": 73,
+     "slice": [
+      0,
+      73
+     ],
+     "function": "mjlab.envs.mdp.observations.generated_commands",
+     "defined_at": "site-packages/mjlab/envs/mdp/observations.py:91",
+     "params": {
+      "command_name": "motion"
+     },
+     "noise": null,
+     "clip": null,
+     "scale": null,
+     "delay_min_lag": 0,
+     "delay_max_lag": 0,
+     "delay_hold_prob": 0.0,
+     "delay_update_period": 0,
+     "history_length": 0
+    },
+    {
+     "index": 1,
+     "name": "joint_pos",
+     "dim": 16,
+     "slice": [
+      73,
+      89
+     ],
+     "function": "mjlab.envs.mdp.observations.joint_pos_rel",
+     "defined_at": "site-packages/mjlab/envs/mdp/observations.py:51",
+     "params": {
+      "asset_cfg": {
+       "entity": "robot",
+       "joint_names": [
+        "right_finger1_joint1",
+        "right_finger1_joint2",
+        "right_finger1_joint3",
+        "right_finger1_joint4",
+        "right_finger2_joint2",
+        "right_finger2_joint1",
+        "right_finger2_joint3",
+        "right_finger3_joint2",
+        "right_finger3_joint1",
+        "right_finger3_joint3",
+        "right_finger4_joint2",
+        "right_finger4_joint1",
+        "right_finger4_joint3",
+        "right_finger5_joint2",
+        "right_finger5_joint1",
+        "right_finger5_joint3"
+       ]
+      }
+     },
+     "noise": null,
+     "clip": null,
+     "scale": null,
+     "delay_min_lag": 0,
+     "delay_max_lag": 0,
+     "delay_hold_prob": 0.0,
+     "delay_update_period": 0,
+     "history_length": 0
+    },
+    {
+     "index": 2,
+     "name": "joint_vel",
+     "dim": 16,
+     "slice": [
+      89,
+      105
+     ],
+     "function": "mjlab.envs.mdp.observations.joint_vel_rel",
+     "defined_at": "site-packages/mjlab/envs/mdp/observations.py:64",
+     "params": {
+      "asset_cfg": {
+       "entity": "robot",
+       "joint_names": [
+        "right_finger1_joint1",
+        "right_finger1_joint2",
+        "right_finger1_joint3",
+        "right_finger1_joint4",
+        "right_finger2_joint2",
+        "right_finger2_joint1",
+        "right_finger2_joint3",
+        "right_finger3_joint2",
+        "right_finger3_joint1",
+        "right_finger3_joint3",
+        "right_finger4_joint2",
+        "right_finger4_joint1",
+        "right_finger4_joint3",
+        "right_finger5_joint2",
+        "right_finger5_joint1",
+        "right_finger5_joint3"
+       ]
+      }
+     },
+     "noise": null,
+     "clip": null,
+     "scale": 0.25,
+     "delay_min_lag": 0,
+     "delay_max_lag": 0,
+     "delay_hold_prob": 0.0,
+     "delay_update_period": 0,
+     "history_length": 0
+    },
+    {
+     "index": 3,
+     "name": "object_pose",
+     "dim": 6,
+     "slice": [
+      105,
+      111
+     ],
+     "function": "wuji_mjlab.tasks.pen_spin.mdp.observations.object_axis_points_wrist_local_bounded",
+     "defined_at": "orcahand_training_workspace/tasks/reorient/wuji-mjlab/src/wuji_mjlab/tasks/pen_spin/mdp/observations.py:67",
+     "params": {
+      "command_name": "motion",
+      "robot_cfg": {
+       "entity": "robot",
+       "body_names": [
+        "right_palm_link"
+       ]
+      }
+     },
+     "noise": null,
+     "clip": null,
+     "scale": null,
+     "delay_min_lag": 0,
+     "delay_max_lag": 0,
+     "delay_hold_prob": 0.0,
+     "delay_update_period": 0,
+     "history_length": 0
+    },
+    {
+     "index": 4,
+     "name": "last_action",
+     "dim": 16,
+     "slice": [
+      111,
+      127
+     ],
+     "function": "mjlab.envs.mdp.observations.last_action",
+     "defined_at": "site-packages/mjlab/envs/mdp/observations.py:80",
+     "params": {
+      "action_name": "joint_pos"
+     },
+     "noise": null,
+     "clip": null,
+     "scale": null,
+     "delay_min_lag": 0,
+     "delay_max_lag": 0,
+     "delay_hold_prob": 0.0,
+     "delay_update_period": 0,
+     "history_length": 0
+    },
+    {
+     "index": 5,
+     "name": "link_pos",
+     "dim": 51,
+     "slice": [
+      127,
+      178
+     ],
+     "function": "wuji_mjlab.tasks.pen_spin.mdp.observations.link_pos_wrist_local",
+     "defined_at": "orcahand_training_workspace/tasks/reorient/wuji-mjlab/src/wuji_mjlab/tasks/pen_spin/mdp/observations.py:75",
+     "params": {
+      "link_cfg": {
+       "entity": "robot",
+       "body_names": [
+        "right_palm_link",
+        "right_finger1_link1",
+        "right_finger1_link2",
+        "right_finger1_link3",
+        "right_finger1_link4",
+        "right_finger2_link1",
+        "right_finger2_link2",
+        "right_finger2_link3",
+        "right_finger3_link1",
+        "right_finger3_link2",
+        "right_finger3_link3",
+        "right_finger4_link1",
+        "right_finger4_link2",
+        "right_finger4_link3",
+        "right_finger5_link1",
+        "right_finger5_link2",
+        "right_finger5_link3"
+       ]
+      },
+      "robot_cfg": {
+       "entity": "robot",
+       "body_names": [
+        "right_palm_link"
+       ]
+      }
+     },
+     "noise": null,
+     "clip": null,
+     "scale": null,
+     "delay_min_lag": 0,
+     "delay_max_lag": 0,
+     "delay_hold_prob": 0.0,
+     "delay_update_period": 0,
+     "history_length": 0
+    },
+    {
+     "index": 6,
+     "name": "joint_position_error",
+     "dim": 16,
+     "slice": [
+      178,
+      194
+     ],
+     "function": "wuji_mjlab.tasks.pen_spin.mdp.observations.joint_position_error",
+     "defined_at": "orcahand_training_workspace/tasks/reorient/wuji-mjlab/src/wuji_mjlab/tasks/pen_spin/mdp/observations.py:92",
+     "params": {
+      "joint_cfg": {
+       "entity": "robot",
+       "joint_names": [
+        "right_finger1_joint1",
+        "right_finger1_joint2",
+        "right_finger1_joint3",
+        "right_finger1_joint4",
+        "right_finger2_joint2",
+        "right_finger2_joint1",
+        "right_finger2_joint3",
+        "right_finger3_joint2",
+        "right_finger3_joint1",
+        "right_finger3_joint3",
+        "right_finger4_joint2",
+        "right_finger4_joint1",
+        "right_finger4_joint3",
+        "right_finger5_joint2",
+        "right_finger5_joint1",
+        "right_finger5_joint3"
+       ]
+      }
+     },
+     "noise": null,
+     "clip": null,
+     "scale": null,
+     "delay_min_lag": 0,
+     "delay_max_lag": 0,
+     "delay_hold_prob": 0.0,
+     "delay_update_period": 0,
+     "history_length": 0
+    },
+    {
+     "index": 7,
+     "name": "link_position_error",
+     "dim": 51,
+     "slice": [
+      194,
+      245
+     ],
+     "function": "wuji_mjlab.tasks.pen_spin.mdp.observations.link_position_error",
+     "defined_at": "orcahand_training_workspace/tasks/reorient/wuji-mjlab/src/wuji_mjlab/tasks/pen_spin/mdp/observations.py:135",
+     "params": {
+      "link_cfg": {
+       "entity": "robot",
+       "body_names": [
+        "right_palm_link",
+        "right_finger1_link1",
+        "right_finger1_link2",
+        "right_finger1_link3",
+        "right_finger1_link4",
+        "right_finger2_link1",
+        "right_finger2_link2",
+        "right_finger2_link3",
+        "right_finger3_link1",
+        "right_finger3_link2",
+        "right_finger3_link3",
+        "right_finger4_link1",
+        "right_finger4_link2",
+        "right_finger4_link3",
+        "right_finger5_link1",
+        "right_finger5_link2",
+        "right_finger5_link3"
+       ]
+      },
+      "robot_cfg": {
+       "entity": "robot",
+       "body_names": [
+        "right_palm_link"
+       ]
+      }
+     },
+     "noise": null,
+     "clip": null,
+     "scale": null,
+     "delay_min_lag": 0,
+     "delay_max_lag": 0,
+     "delay_hold_prob": 0.0,
+     "delay_update_period": 0,
+     "history_length": 0
+    }
+   ]
+  }
+ },
+ "observation_manager_play": {
+  "policy": {
+   "dim": 127,
+   "concatenate_terms": true,
+   "enable_corruption": false,
+   "terms": [
+    {
+     "index": 0,
+     "name": "motion",
+     "dim": 73,
+     "slice": [
+      0,
+      73
+     ],
+     "function": "mjlab.envs.mdp.observations.generated_commands",
+     "defined_at": "site-packages/mjlab/envs/mdp/observations.py:91",
+     "params": {
+      "command_name": "motion"
+     },
+     "noise": null,
+     "clip": null,
+     "scale": null,
+     "delay_min_lag": 0,
+     "delay_max_lag": 0,
+     "delay_hold_prob": 0.0,
+     "delay_update_period": 0,
+     "history_length": 0
+    },
+    {
+     "index": 1,
+     "name": "joint_pos",
+     "dim": 16,
+     "slice": [
+      73,
+      89
+     ],
+     "function": "wuji_mjlab.tasks.pen_spin.mdp.lab20261130.measured_joint_pos",
+     "defined_at": "orcahand_training_workspace/tasks/reorient/wuji-mjlab/src/wuji_mjlab/tasks/pen_spin/mdp/lab20261130.py:192",
+     "params": {
+      "asset_cfg": {
+       "entity": "robot",
+       "joint_names": [
+        "right_finger1_joint1",
+        "right_finger1_joint2",
+        "right_finger1_joint3",
+        "right_finger1_joint4",
+        "right_finger2_joint2",
+        "right_finger2_joint1",
+        "right_finger2_joint3",
+        "right_finger3_joint2",
+        "right_finger3_joint1",
+        "right_finger3_joint3",
+        "right_finger4_joint2",
+        "right_finger4_joint1",
+        "right_finger4_joint3",
+        "right_finger5_joint2",
+        "right_finger5_joint1",
+        "right_finger5_joint3"
+       ]
+      },
+      "biased": true
+     },
+     "noise": null,
+     "clip": null,
+     "scale": null,
+     "delay_min_lag": 0,
+     "delay_max_lag": 0,
+     "delay_hold_prob": 0.0,
+     "delay_update_period": 0,
+     "history_length": 0
+    },
+    {
+     "index": 2,
+     "name": "joint_vel",
+     "dim": 16,
+     "slice": [
+      89,
+      105
+     ],
+     "function": "wuji_mjlab.tasks.pen_spin.mdp.lab20261130.measured_joint_vel",
+     "defined_at": "orcahand_training_workspace/tasks/reorient/wuji-mjlab/src/wuji_mjlab/tasks/pen_spin/mdp/lab20261130.py:200",
+     "params": {
+      "asset_cfg": {
+       "entity": "robot",
+       "joint_names": [
+        "right_finger1_joint1",
+        "right_finger1_joint2",
+        "right_finger1_joint3",
+        "right_finger1_joint4",
+        "right_finger2_joint2",
+        "right_finger2_joint1",
+        "right_finger2_joint3",
+        "right_finger3_joint2",
+        "right_finger3_joint1",
+        "right_finger3_joint3",
+        "right_finger4_joint2",
+        "right_finger4_joint1",
+        "right_finger4_joint3",
+        "right_finger5_joint2",
+        "right_finger5_joint1",
+        "right_finger5_joint3"
+       ]
+      }
+     },
+     "noise": null,
+     "clip": null,
+     "scale": 0.25,
+     "delay_min_lag": 0,
+     "delay_max_lag": 0,
+     "delay_hold_prob": 0.0,
+     "delay_update_period": 0,
+     "history_length": 0
+    },
+    {
+     "index": 3,
+     "name": "object_pose",
+     "dim": 6,
+     "slice": [
+      105,
+      111
+     ],
+     "function": "wuji_mjlab.tasks.pen_spin.mdp.lab20261130.StereoCaptureCameraModel",
+     "defined_at": "orcahand_training_workspace/tasks/reorient/wuji-mjlab/src/wuji_mjlab/tasks/pen_spin/mdp/lab20261130.py:206",
+     "params": {
+      "command_name": "motion",
+      "robot_cfg": {
+       "entity": "robot",
+       "body_names": [
+        "right_palm_link"
+       ]
+      },
+      "object_cfg": {
+       "entity": "object"
+      },
+      "bias_position_m": [
+       0.0,
+       0.0
+      ],
+      "bias_orientation_rad": [
+       0.0,
+       0.0
+      ],
+      "noise_position_m": [
+       0.0,
+       0.0
+      ],
+      "noise_orientation_rad": [
+       0.0,
+       0.0
+      ],
+      "lag_ticks": [
+       1,
+       1
+      ],
+      "dropout_enter_prob": 0.0,
+      "dropout_continue_prob": 0.78,
+      "dropout_max_ticks": 40,
+      "capture_hz": 15.0
+     },
+     "noise": null,
+     "clip": null,
+     "scale": null,
+     "delay_min_lag": 0,
+     "delay_max_lag": 0,
+     "delay_hold_prob": 0.0,
+     "delay_update_period": 0,
+     "history_length": 0,
+     "instance_state": {
+      "period": 0.06666666666666667,
+      "lag_min": 1,
+      "lag_max": 1,
+      "dropout_enter_prob": 0.0,
+      "dropout_continue_prob": 0.78,
+      "dropout_max_ticks": 40,
+      "bias_position": [
+       0.0,
+       0.0
+      ],
+      "bias_orientation": [
+       0.0,
+       0.0
+      ],
+      "noise_position": [
+       0.0,
+       0.0
+      ],
+      "noise_orientation": [
+       0.0,
+       0.0
+      ]
+     }
+    },
+    {
+     "index": 4,
+     "name": "last_action",
+     "dim": 16,
+     "slice": [
+      111,
+      127
+     ],
+     "function": "mjlab.envs.mdp.observations.last_action",
+     "defined_at": "site-packages/mjlab/envs/mdp/observations.py:80",
+     "params": {
+      "action_name": "joint_pos"
+     },
+     "noise": null,
+     "clip": null,
+     "scale": null,
+     "delay_min_lag": 0,
+     "delay_max_lag": 0,
+     "delay_hold_prob": 0.0,
+     "delay_update_period": 0,
+     "history_length": 0
+    }
+   ]
+  },
+  "critic": {
+   "dim": 245,
+   "concatenate_terms": true,
+   "enable_corruption": false,
+   "terms": [
+    {
+     "index": 0,
+     "name": "motion",
+     "dim": 73,
+     "slice": [
+      0,
+      73
+     ],
+     "function": "mjlab.envs.mdp.observations.generated_commands",
+     "defined_at": "site-packages/mjlab/envs/mdp/observations.py:91",
+     "params": {
+      "command_name": "motion"
+     },
+     "noise": null,
+     "clip": null,
+     "scale": null,
+     "delay_min_lag": 0,
+     "delay_max_lag": 0,
+     "delay_hold_prob": 0.0,
+     "delay_update_period": 0,
+     "history_length": 0
+    },
+    {
+     "index": 1,
+     "name": "joint_pos",
+     "dim": 16,
+     "slice": [
+      73,
+      89
+     ],
+     "function": "mjlab.envs.mdp.observations.joint_pos_rel",
+     "defined_at": "site-packages/mjlab/envs/mdp/observations.py:51",
+     "params": {
+      "asset_cfg": {
+       "entity": "robot",
+       "joint_names": [
+        "right_finger1_joint1",
+        "right_finger1_joint2",
+        "right_finger1_joint3",
+        "right_finger1_joint4",
+        "right_finger2_joint2",
+        "right_finger2_joint1",
+        "right_finger2_joint3",
+        "right_finger3_joint2",
+        "right_finger3_joint1",
+        "right_finger3_joint3",
+        "right_finger4_joint2",
+        "right_finger4_joint1",
+        "right_finger4_joint3",
+        "right_finger5_joint2",
+        "right_finger5_joint1",
+        "right_finger5_joint3"
+       ]
+      }
+     },
+     "noise": null,
+     "clip": null,
+     "scale": null,
+     "delay_min_lag": 0,
+     "delay_max_lag": 0,
+     "delay_hold_prob": 0.0,
+     "delay_update_period": 0,
+     "history_length": 0
+    },
+    {
+     "index": 2,
+     "name": "joint_vel",
+     "dim": 16,
+     "slice": [
+      89,
+      105
+     ],
+     "function": "mjlab.envs.mdp.observations.joint_vel_rel",
+     "defined_at": "site-packages/mjlab/envs/mdp/observations.py:64",
+     "params": {
+      "asset_cfg": {
+       "entity": "robot",
+       "joint_names": [
+        "right_finger1_joint1",
+        "right_finger1_joint2",
+        "right_finger1_joint3",
+        "right_finger1_joint4",
+        "right_finger2_joint2",
+        "right_finger2_joint1",
+        "right_finger2_joint3",
+        "right_finger3_joint2",
+        "right_finger3_joint1",
+        "right_finger3_joint3",
+        "right_finger4_joint2",
+        "right_finger4_joint1",
+        "right_finger4_joint3",
+        "right_finger5_joint2",
+        "right_finger5_joint1",
+        "right_finger5_joint3"
+       ]
+      }
+     },
+     "noise": null,
+     "clip": null,
+     "scale": 0.25,
+     "delay_min_lag": 0,
+     "delay_max_lag": 0,
+     "delay_hold_prob": 0.0,
+     "delay_update_period": 0,
+     "history_length": 0
+    },
+    {
+     "index": 3,
+     "name": "object_pose",
+     "dim": 6,
+     "slice": [
+      105,
+      111
+     ],
+     "function": "wuji_mjlab.tasks.pen_spin.mdp.observations.object_axis_points_wrist_local_bounded",
+     "defined_at": "orcahand_training_workspace/tasks/reorient/wuji-mjlab/src/wuji_mjlab/tasks/pen_spin/mdp/observations.py:67",
+     "params": {
+      "command_name": "motion",
+      "robot_cfg": {
+       "entity": "robot",
+       "body_names": [
+        "right_palm_link"
+       ]
+      }
+     },
+     "noise": null,
+     "clip": null,
+     "scale": null,
+     "delay_min_lag": 0,
+     "delay_max_lag": 0,
+     "delay_hold_prob": 0.0,
+     "delay_update_period": 0,
+     "history_length": 0
+    },
+    {
+     "index": 4,
+     "name": "last_action",
+     "dim": 16,
+     "slice": [
+      111,
+      127
+     ],
+     "function": "mjlab.envs.mdp.observations.last_action",
+     "defined_at": "site-packages/mjlab/envs/mdp/observations.py:80",
+     "params": {
+      "action_name": "joint_pos"
+     },
+     "noise": null,
+     "clip": null,
+     "scale": null,
+     "delay_min_lag": 0,
+     "delay_max_lag": 0,
+     "delay_hold_prob": 0.0,
+     "delay_update_period": 0,
+     "history_length": 0
+    },
+    {
+     "index": 5,
+     "name": "link_pos",
+     "dim": 51,
+     "slice": [
+      127,
+      178
+     ],
+     "function": "wuji_mjlab.tasks.pen_spin.mdp.observations.link_pos_wrist_local",
+     "defined_at": "orcahand_training_workspace/tasks/reorient/wuji-mjlab/src/wuji_mjlab/tasks/pen_spin/mdp/observations.py:75",
+     "params": {
+      "link_cfg": {
+       "entity": "robot",
+       "body_names": [
+        "right_palm_link",
+        "right_finger1_link1",
+        "right_finger1_link2",
+        "right_finger1_link3",
+        "right_finger1_link4",
+        "right_finger2_link1",
+        "right_finger2_link2",
+        "right_finger2_link3",
+        "right_finger3_link1",
+        "right_finger3_link2",
+        "right_finger3_link3",
+        "right_finger4_link1",
+        "right_finger4_link2",
+        "right_finger4_link3",
+        "right_finger5_link1",
+        "right_finger5_link2",
+        "right_finger5_link3"
+       ]
+      },
+      "robot_cfg": {
+       "entity": "robot",
+       "body_names": [
+        "right_palm_link"
+       ]
+      }
+     },
+     "noise": null,
+     "clip": null,
+     "scale": null,
+     "delay_min_lag": 0,
+     "delay_max_lag": 0,
+     "delay_hold_prob": 0.0,
+     "delay_update_period": 0,
+     "history_length": 0
+    },
+    {
+     "index": 6,
+     "name": "joint_position_error",
+     "dim": 16,
+     "slice": [
+      178,
+      194
+     ],
+     "function": "wuji_mjlab.tasks.pen_spin.mdp.observations.joint_position_error",
+     "defined_at": "orcahand_training_workspace/tasks/reorient/wuji-mjlab/src/wuji_mjlab/tasks/pen_spin/mdp/observations.py:92",
+     "params": {
+      "joint_cfg": {
+       "entity": "robot",
+       "joint_names": [
+        "right_finger1_joint1",
+        "right_finger1_joint2",
+        "right_finger1_joint3",
+        "right_finger1_joint4",
+        "right_finger2_joint2",
+        "right_finger2_joint1",
+        "right_finger2_joint3",
+        "right_finger3_joint2",
+        "right_finger3_joint1",
+        "right_finger3_joint3",
+        "right_finger4_joint2",
+        "right_finger4_joint1",
+        "right_finger4_joint3",
+        "right_finger5_joint2",
+        "right_finger5_joint1",
+        "right_finger5_joint3"
+       ]
+      }
+     },
+     "noise": null,
+     "clip": null,
+     "scale": null,
+     "delay_min_lag": 0,
+     "delay_max_lag": 0,
+     "delay_hold_prob": 0.0,
+     "delay_update_period": 0,
+     "history_length": 0
+    },
+    {
+     "index": 7,
+     "name": "link_position_error",
+     "dim": 51,
+     "slice": [
+      194,
+      245
+     ],
+     "function": "wuji_mjlab.tasks.pen_spin.mdp.observations.link_position_error",
+     "defined_at": "orcahand_training_workspace/tasks/reorient/wuji-mjlab/src/wuji_mjlab/tasks/pen_spin/mdp/observations.py:135",
+     "params": {
+      "link_cfg": {
+       "entity": "robot",
+       "body_names": [
+        "right_palm_link",
+        "right_finger1_link1",
+        "right_finger1_link2",
+        "right_finger1_link3",
+        "right_finger1_link4",
+        "right_finger2_link1",
+        "right_finger2_link2",
+        "right_finger2_link3",
+        "right_finger3_link1",
+        "right_finger3_link2",
+        "right_finger3_link3",
+        "right_finger4_link1",
+        "right_finger4_link2",
+        "right_finger4_link3",
+        "right_finger5_link1",
+        "right_finger5_link2",
+        "right_finger5_link3"
+       ]
+      },
+      "robot_cfg": {
+       "entity": "robot",
+       "body_names": [
+        "right_palm_link"
+       ]
+      }
+     },
+     "noise": null,
+     "clip": null,
+     "scale": null,
+     "delay_min_lag": 0,
+     "delay_max_lag": 0,
+     "delay_hold_prob": 0.0,
+     "delay_update_period": 0,
+     "history_length": 0
+    }
+   ]
+  }
+ },
+ "action_cfg_train": {
+  "entity_name": "robot",
+  "clip": null,
+  "transmission_type": "joint",
+  "actuator_names": [
+   "right_finger.*_joint.*"
+  ],
+  "scale": 0.5,
+  "offset": 0.0,
+  "preserve_order": false,
+  "command_name": "motion",
+  "residual_clip": [
+   -0.6,
+   0.6
+  ],
+  "alpha": 0.5,
+  "mask_prob": 0.06,
+  "mask_num_dofs": 3,
+  "mask_duration_min": 1,
+  "mask_duration_max": 5,
+  "mask_curriculum_term": "disturbance_success_rate"
+ },
+ "action_cfg_play": {
+  "entity_name": "robot",
+  "clip": null,
+  "transmission_type": "joint",
+  "actuator_names": [
+   "right_finger.*_joint.*"
+  ],
+  "scale": 0.5,
+  "offset": 0.0,
+  "preserve_order": false,
+  "command_name": "motion",
+  "residual_clip": [
+   -0.6,
+   0.6
+  ],
+  "alpha": 0.5,
+  "mask_prob": 0.0,
+  "mask_num_dofs": 3,
+  "mask_duration_min": 1,
+  "mask_duration_max": 10,
+  "mask_curriculum_term": null
+ },
+ "action_class": "wuji_mjlab.tasks.pen_spin.mdp.lab20261130.MeasuredResidualAction",
+ "action_class_defined_at": "orcahand_training_workspace/tasks/reorient/wuji-mjlab/src/wuji_mjlab/tasks/pen_spin/mdp/lab20261130.py:171",
+ "servo_class": "wuji_mjlab.tasks.pen_spin.mdp.lab20261130.MeasuredServo",
+ "servo_class_defined_at": "orcahand_training_workspace/tasks/reorient/wuji-mjlab/src/wuji_mjlab/tasks/pen_spin/mdp/lab20261130.py:33",
+ "servo_profile": {
+  "pure_delay_s": [
+   0.03,
+   0.07
+  ],
+  "nominal_pure_delay_s": 0.045,
+  "speed_ticks_s": 1900.0,
+  "speed_scale_range": [
+   0.85,
+   1.15
+  ],
+  "acceleration_ticks_s2": 5000.0,
+  "acceleration_scale_range": [
+   0.8,
+   1.2
+  ],
+  "deadband_ticks": 3.0,
+  "backlash_ticks": 5.0,
+  "quantize_encoder_ticks": true
+ },
+ "camera_profile": {
+  "capture_hz": 15.0,
+  "source": "slow stereo camera: 1280x720 at 15 fps; sample/hold added to previous camera model",
+  "processing_latency": "previous camera lag_ticks=(1,1), retained; end-to-end latency has not been measured"
+ },
+ "servo_runtime_play": {
+  "delay_substeps_nominal": 9,
+  "delay_substeps_min": 6,
+  "delay_substeps_max": 14,
+  "randomize": false
+ },
+ "command_cfg_train": {
+  "axis_point_radius_m": 0.1,
+  "object_position_tanh_scale_m": 0.15,
+  "trajectory_sampling_mode": "adaptive",
+  "first_frame_hold_prob": 0.4,
+  "first_frame_hold_s": [
+   0.5,
+   3.0
+  ],
+  "adaptive_sampling_bin_seconds": 0.5,
+  "fixed_wrist_pose_w": [
+   3.5829459705e-08,
+   3.0385670251e-07,
+   0.4952997823,
+   0.42831563065,
+   0.55687705084,
+   -0.54706568083,
+   -0.45514043069
+  ]
+ },
+ "command_cfg_play": {
+  "trajectory_sampling_mode": "uniform",
+  "first_frame_hold_prob": 1.0,
+  "first_frame_hold_s": [
+   1.0,
+   1.0
+  ]
+ },
+ "events_train": [
+  "contact_params",
+  "fingertip_random_force",
+  "object_com_axial",
+  "object_com_radial",
+  "object_disturbance",
+  "object_mass",
+  "pd_gains",
+  "pen_dimensions",
+  "reset_to_reference_state",
+  "robot_dof_armature",
+  "robot_dof_damping",
+  "robot_effort_limits",
+  "robot_friction",
+  "robot_joint_friction",
+  "robot_link_inertial",
+  "robot_torsional_friction"
+ ],
+ "reset_to_reference_state_params_train": {
+  "command_name": "motion",
+  "object_reset_axial_slide_range": [
+   -0.02,
+   0.02
+  ],
+  "object_reset_roll_range": [
+   -0.3490658503988659,
+   0.3490658503988659
+  ],
+  "curriculum_term": "disturbance_success_rate"
+ },
+ "pen_dimensions_train": {
+  "diameter_range_m": [
+   0.014,
+   0.016
+  ],
+  "total_length_range_m": [
+   0.205,
+   0.265
+  ],
+  "asset_cfg": {
+   "entity": "object",
+   "body_names": [
+    "cube"
+   ],
+   "geom_names": [
+    "cube",
+    "A_bottom",
+    "A_top"
+   ]
+  }
+ },
+ "pen_dimensions_play": {
+  "diameter_range_m": [
+   0.0149,
+   0.0149
+  ],
+  "total_length_range_m": [
+   0.25,
+   0.25
+  ],
+  "asset_cfg": {
+   "entity": "object",
+   "body_names": [
+    "cube"
+   ],
+   "geom_names": [
+    "cube",
+    "A_bottom",
+    "A_top"
+   ]
+  }
+ },
+ "sim": {
+  "physics_dt_s": 0.005,
+  "decimation": 4,
+  "control_dt_s": 0.02,
+  "integrator": "implicitfast",
+  "episode_length_s": 60.0
+ },
+ "joint_table": [
+  {
+   "index": 0,
+   "training_joint": "right_finger1_joint1",
+   "lab_joint": "thumb_mcp",
+   "joint_mapping_json_name": "right_thumb_mcp",
+   "orca_core_id": "thumb_mcp",
+   "servo_id": 13,
+   "lab_rad_per_tick": -0.0018208979105399715,
+   "lab_offset_rad": 3.6471494614530857,
+   "lab_usable_ticks": [
+    1524,
+    2309
+   ],
+   "model_joint_range_rad_mjcf_original": [
+    -0.87266,
+    0.87266
+   ],
+   "model_joint_range_rad_used": [
+    -0.5573038139837085,
+    0.8721010457901692
+   ],
+   "target_clamp_range_rad": [
+    -0.5398505214637652,
+    0.8546477532702259
+   ],
+   "calibration_dr_scale_pct": 2.0,
+   "calibration_dr_offset_rad": 0.054105206811824215,
+   "calibration_dr_anchor_rad": -0.021959828284956906,
+   "reference_qpos_frame0_rad": 0.05781397968530655,
+   "reference_qpos_min_max_rad": [
+    -0.0438125915825367,
+    0.145022451877594
+   ],
+   "policy_target_min_max_rad_play_rollout": [
+    -0.09522964805364609,
+    0.68901526927948
+   ]
+  },
+  {
+   "index": 1,
+   "training_joint": "right_finger1_joint2",
+   "lab_joint": "thumb_abd",
+   "joint_mapping_json_name": "right_thumb_abd",
+   "orca_core_id": "thumb_abd",
+   "servo_id": 14,
+   "lab_rad_per_tick": -0.0021892389178610576,
+   "lab_offset_rad": 5.625363608053752,
+   "lab_usable_ticks": [
+    2570,
+    3059
+   ],
+   "model_joint_range_rad_mjcf_original": [
+    -1.08211,
+    0.0
+   ],
+   "model_joint_range_rad_used": [
+    -1.071518241683223,
+    -0.0009804108491655583
+   ],
+   "target_clamp_range_rad": [
+    -1.0540649491632796,
+    -0.018433703369108854
+   ],
+   "calibration_dr_scale_pct": 2.0,
+   "calibration_dr_offset_rad": 0.027925268031909273,
+   "calibration_dr_anchor_rad": -0.9073253228436435,
+   "reference_qpos_frame0_rad": -0.08975880593061447,
+   "reference_qpos_min_max_rad": [
+    -0.4049752354621887,
+    -0.051506467163562775
+   ],
+   "policy_target_min_max_rad_play_rollout": [
+    -0.6398584246635437,
+    -0.018433703109622
+   ]
+  },
+  {
+   "index": 2,
+   "training_joint": "right_finger1_joint3",
+   "lab_joint": "thumb_pip",
+   "joint_mapping_json_name": "right_thumb_pip",
+   "orca_core_id": "thumb_pip",
+   "servo_id": 16,
+   "lab_rad_per_tick": -0.001962609346213741,
+   "lab_offset_rad": 1.2251459845320345,
+   "lab_usable_ticks": [
+    3,
+    1029
+   ],
+   "model_joint_range_rad_mjcf_original": [
+    -0.7944,
+    1.23
+   ],
+   "model_joint_range_rad_used": [
+    -0.7943790327219049,
+    1.2192581564933933
+   ],
+   "target_clamp_range_rad": [
+    -0.7769257402019616,
+    1.20180486397345
+   ],
+   "calibration_dr_scale_pct": 2.0,
+   "calibration_dr_offset_rad": 0.038397243543875255,
+   "calibration_dr_anchor_rad": -0.34101627374653076,
+   "reference_qpos_frame0_rad": 0.5441843867301941,
+   "reference_qpos_min_max_rad": [
+    0.2657603919506073,
+    0.5697405934333801
+   ],
+   "policy_target_min_max_rad_play_rollout": [
+    -0.33376607298851013,
+    0.6025789976119995
+   ]
+  },
+  {
+   "index": 3,
+   "training_joint": "right_finger1_joint4",
+   "lab_joint": "thumb_dip",
+   "joint_mapping_json_name": "right_thumb_dip",
+   "orca_core_id": "thumb_dip",
+   "servo_id": 15,
+   "lab_rad_per_tick": -0.0019539887816212628,
+   "lab_offset_rad": 7.066590213263127,
+   "lab_usable_ticks": [
+    2909,
+    4053
+   ],
+   "model_joint_range_rad_mjcf_original": [
+    -0.85384,
+    1.45
+   ],
+   "model_joint_range_rad_used": [
+    -0.8529263186478513,
+    1.3824368475268738
+   ],
+   "target_clamp_range_rad": [
+    -0.835473026127908,
+    1.3649835550069305
+   ],
+   "calibration_dr_scale_pct": 2.0,
+   "calibration_dr_offset_rad": 0.09599310885968812,
+   "calibration_dr_anchor_rad": -0.09673266016042259,
+   "reference_qpos_frame0_rad": -0.5267611742019653,
+   "reference_qpos_min_max_rad": [
+    -0.823938250541687,
+    -0.4902489185333252
+   ],
+   "policy_target_min_max_rad_play_rollout": [
+    -0.8354730010032654,
+    -0.352577269077301
+   ]
+  },
+  {
+   "index": 4,
+   "training_joint": "right_finger2_joint2",
+   "lab_joint": "index_abd",
+   "joint_mapping_json_name": "right_index_abd",
+   "orca_core_id": "index_abd",
+   "servo_id": 3,
+   "lab_rad_per_tick": 0.0021400192747552866,
+   "lab_offset_rad": -6.829862718399374,
+   "lab_usable_ticks": [
+    2747,
+    3306
+   ],
+   "model_joint_range_rad_mjcf_original": [
+    -1.04577,
+    0.24577
+   ],
+   "model_joint_range_rad_used": [
+    -0.9512297706466022,
+    0.2450410039416031
+   ],
+   "target_clamp_range_rad": [
+    -0.9337764781266589,
+    0.22758771142165982
+   ],
+   "calibration_dr_scale_pct": 2.0,
+   "calibration_dr_offset_rad": 0.026179938779914945,
+   "calibration_dr_anchor_rad": -0.1487225426133696,
+   "reference_qpos_frame0_rad": -0.015247493050992489,
+   "reference_qpos_min_max_rad": [
+    -0.26631003618240356,
+    0.08203612267971039
+   ],
+   "policy_target_min_max_rad_play_rollout": [
+    -0.7192103266716003,
+    0.2275877147912979
+   ]
+  },
+  {
+   "index": 5,
+   "training_joint": "right_finger2_joint1",
+   "lab_joint": "index_mcp",
+   "joint_mapping_json_name": "right_index_mcp",
+   "orca_core_id": "index_mcp",
+   "servo_id": 2,
+   "lab_rad_per_tick": -0.0019224924822846617,
+   "lab_offset_rad": 2.0462512406683033,
+   "lab_usable_ticks": [
+    203,
+    1157
+   ],
+   "model_joint_range_rad_mjcf_original": [
+    -0.34907,
+    1.65806
+   ],
+   "model_joint_range_rad_used": [
+    -0.17807256133505023,
+    1.655985266764517
+   ],
+   "target_clamp_range_rad": [
+    -0.16061926881510694,
+    1.6385319742445736
+   ],
+   "calibration_dr_scale_pct": 2.0,
+   "calibration_dr_offset_rad": 0.026179938779914945,
+   "calibration_dr_anchor_rad": 0.029556626751693127,
+   "reference_qpos_frame0_rad": 1.0115807056427002,
+   "reference_qpos_min_max_rad": [
+    0.7839847803115845,
+    1.638482928276062
+   ],
+   "policy_target_min_max_rad_play_rollout": [
+    0.3375486731529236,
+    1.6385319232940674
+   ]
+  },
+  {
+   "index": 6,
+   "training_joint": "right_finger2_joint3",
+   "lab_joint": "index_pip",
+   "joint_mapping_json_name": "right_index_pip",
+   "orca_core_id": "index_pip",
+   "servo_id": 1,
+   "lab_rad_per_tick": -0.0020872623141173887,
+   "lab_offset_rad": 5.771589155022304,
+   "lab_usable_ticks": [
+    1881,
+    2932
+   ],
+   "model_joint_range_rad_mjcf_original": [
+    -0.34907,
+    1.88496
+   ],
+   "model_joint_range_rad_used": [
+    -0.34826394996987986,
+    1.8454487421674957
+   ],
+   "target_clamp_range_rad": [
+    -0.33081065744993654,
+    1.8279954496475523
+   ],
+   "calibration_dr_scale_pct": 2.0,
+   "calibration_dr_offset_rad": 0.026179938779914945,
+   "calibration_dr_anchor_rad": 0.3948014338559105,
+   "reference_qpos_frame0_rad": -0.32723888754844666,
+   "reference_qpos_min_max_rad": [
+    -0.33081066608428955,
+    -0.14137931168079376
+   ],
+   "policy_target_min_max_rad_play_rollout": [
+    -0.33081066608428955,
+    0.28506872057914734
+   ]
+  },
+  {
+   "index": 7,
+   "training_joint": "right_finger3_joint2",
+   "lab_joint": "middle_abd",
+   "joint_mapping_json_name": "right_middle_abd",
+   "orca_core_id": "middle_abd",
+   "servo_id": 4,
+   "lab_rad_per_tick": 0.002175969947457763,
+   "lab_offset_rad": -1.014207952799056,
+   "lab_usable_ticks": [
+    237,
+    762
+   ],
+   "model_joint_range_rad_mjcf_original": [
+    -0.64577,
+    0.64577
+   ],
+   "model_joint_range_rad_used": [
+    -0.4985030752515661,
+    0.6438811471637595
+   ],
+   "target_clamp_range_rad": [
+    -0.4810497827316228,
+    0.6264278546438162
+   ],
+   "calibration_dr_scale_pct": 2.0,
+   "calibration_dr_offset_rad": 0.026179938779914945,
+   "calibration_dr_anchor_rad": 0.02372971213829711,
+   "reference_qpos_frame0_rad": -0.10322440415620804,
+   "reference_qpos_min_max_rad": [
+    -0.3414803743362427,
+    0.3311491012573242
+   ],
+   "policy_target_min_max_rad_play_rollout": [
+    -0.37024858593940735,
+    0.6264278292655945
+   ]
+  },
+  {
+   "index": 8,
+   "training_joint": "right_finger3_joint1",
+   "lab_joint": "middle_mcp",
+   "joint_mapping_json_name": "right_middle_mcp",
+   "orca_core_id": "middle_mcp",
+   "servo_id": 9,
+   "lab_rad_per_tick": -0.001939321932938382,
+   "lab_offset_rad": 3.4719579557240206,
+   "lab_usable_ticks": [
+    976,
+    1970
+   ],
+   "model_joint_range_rad_mjcf_original": [
+    -0.34907,
+    1.58825
+   ],
+   "model_joint_range_rad_used": [
+    -0.3485062521645923,
+    1.5791797491761597
+   ],
+   "target_clamp_range_rad": [
+    -0.331052959644649,
+    1.5617264566562163
+   ],
+   "calibration_dr_scale_pct": 2.0,
+   "calibration_dr_offset_rad": 0.026179938779914945,
+   "calibration_dr_anchor_rad": 0.0684479634171602,
+   "reference_qpos_frame0_rad": 1.0602296590805054,
+   "reference_qpos_min_max_rad": [
+    0.7575783729553223,
+    1.4796366691589355
+   ],
+   "policy_target_min_max_rad_play_rollout": [
+    0.7114999294281006,
+    1.561726450920105
+   ]
+  },
+  {
+   "index": 9,
+   "training_joint": "right_finger3_joint3",
+   "lab_joint": "middle_pip",
+   "joint_mapping_json_name": "right_middle_pip",
+   "orca_core_id": "middle_pip",
+   "servo_id": 8,
+   "lab_rad_per_tick": -0.002008731863098564,
+   "lab_offset_rad": 4.359814609225251,
+   "lab_usable_ticks": [
+    1293,
+    2344
+   ],
+   "model_joint_range_rad_mjcf_original": [
+    -0.34907,
+    1.8675
+   ],
+   "model_joint_range_rad_used": [
+    -0.3486528778777833,
+    1.7625243102388075
+   ],
+   "target_clamp_range_rad": [
+    -0.33119958535784,
+    1.7450710177188642
+   ],
+   "calibration_dr_scale_pct": 2.0,
+   "calibration_dr_offset_rad": 0.026179938779914945,
+   "calibration_dr_anchor_rad": 0.6758003723024841,
+   "reference_qpos_frame0_rad": 1.1486339569091797,
+   "reference_qpos_min_max_rad": [
+    0.6857335567474365,
+    1.7450525760650635
+   ],
+   "policy_target_min_max_rad_play_rollout": [
+    0.08573514223098755,
+    1.7450710535049438
+   ]
+  },
+  {
+   "index": 10,
+   "training_joint": "right_finger4_joint2",
+   "lab_joint": "ring_abd",
+   "joint_mapping_json_name": "right_ring_abd",
+   "orca_core_id": "ring_abd",
+   "servo_id": 12,
+   "lab_rad_per_tick": -0.0017313059118687364,
+   "lab_offset_rad": -0.13435576134833896,
+   "lab_usable_ticks": [
+    -396,
+    103
+   ],
+   "model_joint_range_rad_mjcf_original": [
+    -0.47577,
+    0.80577
+   ],
+   "model_joint_range_rad_used": [
+    -0.3126802702708188,
+    0.5512413797516806
+   ],
+   "target_clamp_range_rad": [
+    -0.2952269777508755,
+    0.5337880872317373
+   ],
+   "calibration_dr_scale_pct": 3.3000000000000003,
+   "calibration_dr_offset_rad": 0.026179938779914945,
+   "calibration_dr_anchor_rad": 0.11841490178449657,
+   "reference_qpos_frame0_rad": 0.5161304473876953,
+   "reference_qpos_min_max_rad": [
+    0.36823347210884094,
+    0.5337880849838257
+   ],
+   "policy_target_min_max_rad_play_rollout": [
+    0.21118545532226562,
+    0.5337880849838257
+   ]
+  },
+  {
+   "index": 11,
+   "training_joint": "right_finger4_joint1",
+   "lab_joint": "ring_mcp",
+   "joint_mapping_json_name": "right_ring_mcp",
+   "orca_core_id": "ring_mcp",
+   "servo_id": 10,
+   "lab_rad_per_tick": -0.0019774851252172547,
+   "lab_offset_rad": 7.917118105277012,
+   "lab_usable_ticks": [
+    3235,
+    4180
+   ],
+   "model_joint_range_rad_mjcf_original": [
+    -0.34907,
+    1.58825
+   ],
+   "model_joint_range_rad_used": [
+    -0.3487697181311127,
+    1.5199537251991933
+   ],
+   "target_clamp_range_rad": [
+    -0.33131642561116936,
+    1.50250043267925
+   ],
+   "calibration_dr_scale_pct": 2.0,
+   "calibration_dr_offset_rad": 0.03490658503988659,
+   "calibration_dr_anchor_rad": 0.44617930220622437,
+   "reference_qpos_frame0_rad": 1.5025004148483276,
+   "reference_qpos_min_max_rad": [
+    1.4126538038253784,
+    1.5025004148483276
+   ],
+   "policy_target_min_max_rad_play_rollout": [
+    1.496585726737976,
+    1.5025004148483276
+   ]
+  },
+  {
+   "index": 12,
+   "training_joint": "right_finger4_joint3",
+   "lab_joint": "ring_pip",
+   "joint_mapping_json_name": "right_ring_pip",
+   "orca_core_id": "ring_pip",
+   "servo_id": 11,
+   "lab_rad_per_tick": -0.0019491148587804268,
+   "lab_offset_rad": 4.787181639883726,
+   "lab_usable_ticks": [
+    1532,
+    2620
+   ],
+   "model_joint_range_rad_mjcf_original": [
+    -0.34907,
+    1.8675
+   ],
+   "model_joint_range_rad_used": [
+    -0.31949929012099254,
+    1.8011376762321119
+   ],
+   "target_clamp_range_rad": [
+    -0.3020459976010492,
+    1.7836843837121685
+   ],
+   "calibration_dr_scale_pct": 2.6,
+   "calibration_dr_offset_rad": 0.029670597283903602,
+   "calibration_dr_anchor_rad": 0.43870638994459377,
+   "reference_qpos_frame0_rad": -0.13411520421504974,
+   "reference_qpos_min_max_rad": [
+    -0.13411520421504974,
+    1.258353352546692
+   ],
+   "policy_target_min_max_rad_play_rollout": [
+    -0.302046000957489,
+    1.4211742877960205
+   ]
+  },
+  {
+   "index": 13,
+   "training_joint": "right_finger5_joint2",
+   "lab_joint": "pinky_abd",
+   "joint_mapping_json_name": "right_pinky_abd",
+   "orca_core_id": "pinky_abd",
+   "servo_id": 5,
+   "lab_rad_per_tick": 0.002242849048381015,
+   "lab_offset_rad": -3.193972959504867,
+   "lab_usable_ticks": [
+    1370,
+    1904
+   ],
+   "model_joint_range_rad_mjcf_original": [
+    -0.12244,
+    1.1691
+   ],
+   "model_joint_range_rad_used": [
+    -0.12126976322287675,
+    1.0764116286125853
+   ],
+   "target_clamp_range_rad": [
+    -0.10381647070293346,
+    1.058958336092642
+   ],
+   "calibration_dr_scale_pct": 2.0,
+   "calibration_dr_offset_rad": 0.026179938779914945,
+   "calibration_dr_anchor_rad": 0.5605563474849515,
+   "reference_qpos_frame0_rad": 0.42019811272621155,
+   "reference_qpos_min_max_rad": [
+    0.20499014854431152,
+    0.4521781802177429
+   ],
+   "policy_target_min_max_rad_play_rollout": [
+    0.22246523201465607,
+    1.008952021598816
+   ]
+  },
+  {
+   "index": 14,
+   "training_joint": "right_finger5_joint1",
+   "lab_joint": "pinky_mcp",
+   "joint_mapping_json_name": "right_pinky_mcp",
+   "orca_core_id": "pinky_mcp",
+   "servo_id": 7,
+   "lab_rad_per_tick": -0.0019145390011037083,
+   "lab_offset_rad": 6.918843470368741,
+   "lab_usable_ticks": [
+    2721,
+    3796
+   ],
+   "model_joint_range_rad_mjcf_original": [
+    -0.34907,
+    1.71042
+   ],
+   "model_joint_range_rad_used": [
+    -0.3487465778209353,
+    1.7093828483655509
+   ],
+   "target_clamp_range_rad": [
+    -0.331293285300992,
+    1.6919295558456076
+   ],
+   "calibration_dr_scale_pct": 2.0,
+   "calibration_dr_offset_rad": 0.03316125578789226,
+   "calibration_dr_anchor_rad": 0.6812754047728591,
+   "reference_qpos_frame0_rad": 0.8006934523582458,
+   "reference_qpos_min_max_rad": [
+    0.48934510350227356,
+    1.129895806312561
+   ],
+   "policy_target_min_max_rad_play_rollout": [
+    -0.11065492033958435,
+    1.660503625869751
+   ]
+  },
+  {
+   "index": 15,
+   "training_joint": "right_finger5_joint3",
+   "lab_joint": "pinky_pip",
+   "joint_mapping_json_name": "right_pinky_pip",
+   "orca_core_id": "pinky_pip",
+   "servo_id": 6,
+   "lab_rad_per_tick": -0.0019779981048328897,
+   "lab_offset_rad": 2.2819417999426337,
+   "lab_usable_ticks": [
+    201,
+    1330
+   ],
+   "model_joint_range_rad_mjcf_original": [
+    -0.34907,
+    1.88496
+   ],
+   "model_joint_range_rad_used": [
+    -0.3487956794851095,
+    1.8843641808712228
+   ],
+   "target_clamp_range_rad": [
+    -0.33134238696516616,
+    1.8669108883512795
+   ],
+   "calibration_dr_scale_pct": 2.0,
+   "calibration_dr_offset_rad": 0.026179938779914945,
+   "calibration_dr_anchor_rad": 0.23866975765025877,
+   "reference_qpos_frame0_rad": -0.3313423991203308,
+   "reference_qpos_min_max_rad": [
+    -0.3313423991203308,
+    0.3009967505931854
+   ],
+   "policy_target_min_max_rad_play_rollout": [
+    -0.3313423991203308,
+    0.29487502574920654
+   ]
+  }
+ ],
+ "link_names_in_motion_command": [
+  "right_palm_link",
+  "right_finger1_link1",
+  "right_finger1_link2",
+  "right_finger1_link3",
+  "right_finger1_link4",
+  "right_finger2_link1",
+  "right_finger2_link2",
+  "right_finger2_link3",
+  "right_finger3_link1",
+  "right_finger3_link2",
+  "right_finger3_link3",
+  "right_finger4_link1",
+  "right_finger4_link2",
+  "right_finger4_link3",
+  "right_finger5_link1",
+  "right_finger5_link2",
+  "right_finger5_link3"
+ ],
+ "normalizer": {
+  "formula": "(obs - mean) / (std + 0.01)  [rsl_rl EmpiricalNormalization, eps=1e-2], inside the actor",
+  "per_term_std_median": {
+   "motion": 0.0027338736690580845,
+   "joint_pos": 0.23818358778953552,
+   "joint_vel": 0.13728836178779602,
+   "object_pose": 0.05257730185985565,
+   "last_action": 0.8313501477241516
+  },
+  "object_pose_mean": [
+   -0.005309999920427799,
+   0.056279998272657394,
+   0.046939998865127563,
+   -0.01931999996304512,
+   0.05590000003576279,
+   0.036400001496076584
+  ],
+  "object_pose_std": [
+   0.06458999961614609,
+   0.023679999634623528,
+   0.05121999979019165,
+   0.06789000332355499,
+   0.027799999341368675,
+   0.053929999470710754
+  ],
+  "joint_pos_std": [
+   0.35089999437332153,
+   0.2062000036239624,
+   0.2515999972820282,
+   0.11779999732971191,
+   0.2345999926328659,
+   0.24709999561309814,
+   0.17440000176429749,
+   0.25760000944137573,
+   0.19020000100135803,
+   0.49140000343322754,
+   0.06729999929666519,
+   0.022700000554323196,
+   0.5981000065803528,
+   0.12770000100135803,
+   0.45980000495910645,
+   0.241799995303154
+  ],
+  "joint_vel_std": [
+   0.1387999951839447,
+   0.12430000305175781,
+   0.13570000231266022,
+   0.09359999746084213,
+   0.14030000567436218,
+   0.14030000567436218,
+   0.10790000110864639,
+   0.14730000495910645,
+   0.1420000046491623,
+   0.19059999287128448,
+   0.06989999860525131,
+   0.027000000700354576,
+   0.17190000414848328,
+   0.13009999692440033,
+   0.20569999516010284,
+   0.13169999420642853
+  ],
+  "joint_pos_norm_units_per_deg": {
+   "right_finger1_joint1": 0.0484,
+   "right_finger1_joint2": 0.0807,
+   "right_finger1_joint3": 0.0667,
+   "right_finger1_joint4": 0.1365,
+   "right_finger2_joint2": 0.0713,
+   "right_finger2_joint1": 0.0679,
+   "right_finger2_joint3": 0.0947,
+   "right_finger3_joint2": 0.0652,
+   "right_finger3_joint1": 0.0872,
+   "right_finger3_joint3": 0.0348,
+   "right_finger4_joint2": 0.2257,
+   "right_finger4_joint1": 0.5343,
+   "right_finger4_joint3": 0.0287,
+   "right_finger5_joint2": 0.1268,
+   "right_finger5_joint1": 0.0372,
+   "right_finger5_joint3": 0.0693
+  },
+  "joint_pos_std_deg": {
+   "right_finger1_joint1": 20.10700035095215,
+   "right_finger1_joint2": 11.812000274658203,
+   "right_finger1_joint3": 14.414999961853027,
+   "right_finger1_joint4": 6.751999855041504,
+   "right_finger2_joint2": 13.442999839782715,
+   "right_finger2_joint1": 14.157999992370605,
+   "right_finger2_joint3": 9.991000175476074,
+   "right_finger3_joint2": 14.758999824523926,
+   "right_finger3_joint1": 10.895999908447266,
+   "right_finger3_joint3": 28.156999588012695,
+   "right_finger4_joint2": 3.8580000400543213,
+   "right_finger4_joint1": 1.2990000247955322,
+   "right_finger4_joint3": 34.268001556396484,
+   "right_finger5_joint2": 7.315999984741211,
+   "right_finger5_joint1": 26.3439998626709,
+   "right_finger5_joint3": 13.85099983215332
+  },
+  "object_pose_norm_units_per_mm": [
+   0.013399999588727951,
+   0.02969999983906746,
+   0.016300000250339508,
+   0.012799999676644802,
+   0.026499999687075615,
+   0.015599999576807022
+  ]
+ },
+ "verification_play_rollout": {
+  "ticks": 680,
+  "max_abs_diff": {
+   "slice_vs_term": 0.0,
+   "motion": 7.268690141448708e-08,
+   "joint_pos": 1.1920928955078125e-07,
+   "joint_vel": 0.0,
+   "object_pose": 7.66148036401848e-08,
+   "last_action": 0.0,
+   "target": 1.2129039883568282e-07,
+   "ema": 6.347073555623695e-08,
+   "frame_index": 0.0
+  },
+  "cpu_mujoco_crosscheck": {
+   "tick": 120,
+   "max_abs_diff_xpos_palm_pen": 0.0,
+   "max_abs_diff_axis_points": 4.078534426854574e-09
+  },
+  "frame_rule_checked": "obs at tick n (n=0 after reset) shows frame clamp(n-49, 0, 630); time_steps = n-49",
+  "policy_deterministic": true,
+  "reset_state": {
+   "qpos_at_reset_equals_reference_frame0": true,
+   "pen_pose_palm_at_reset": [
+    -0.010532049768465501,
+    0.07107992677891822,
+    0.06673612524409013,
+    0.8771840634155961,
+    0.4318148477900514,
+    -0.20074215375737192,
+    0.06153756313022296
+   ],
+   "pen_reset_error_vs_reference_frame0_m": 8.807429856977084e-09,
+   "qvel_at_reset_max_abs": 0.0,
+   "last_action_at_reset": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "tracking_summary": {
+   "definition": "ticks with time_steps >= 0 (ticks 49..679, 631 ticks). eval_*: pen error right after the tick's 20 ms of physics against the frame shown in that tick (the rollouts/ eval_* columns and eval_ckpts3.py metric; headline). obs_time_*: state at the observation of tick n against the frame it shows.",
+   "tracked_ticks": 631,
+   "median_eval_pos_err_cm": 1.8800728023052216,
+   "median_eval_axis_err_deg": 5.588756561279297,
+   "max_eval_pos_err_cm": 3.505813702940941,
+   "max_eval_axis_err_deg": 44.55339431762695,
+   "median_obs_time_pos_err_cm": 1.8676939067650962,
+   "median_obs_time_axis_err_deg": 5.601318584742295,
+   "max_obs_time_pos_err_cm": 3.49001860901145,
+   "max_obs_time_axis_err_deg": 43.70600250141066,
+   "ticks_with_any_target_at_clamp": 680
+  }
+ },
+ "clamp_activity_play": {
+  "tolerance_rad": 1e-05,
+  "ticks": 680,
+  "share_of_joint_ticks_at_clamp": 0.3402573529411765,
+  "share_of_ticks_with_any_joint_at_clamp": 1.0,
+  "share_of_ticks_with_any_residual_clip_hit": 0.9985294117647059,
+  "per_joint": {
+   "right_finger1_joint1": {
+    "at_lower": 0.0,
+    "at_upper": 0.0,
+    "residual_clip_hit": 0.5073529411764706,
+    "median_abs_ema_rad": 0.5896027088165283
+   },
+   "right_finger1_joint2": {
+    "at_lower": 0.0,
+    "at_upper": 0.08970588235294118,
+    "residual_clip_hit": 0.0014705882352941176,
+    "median_abs_ema_rad": 0.152080200612545
+   },
+   "right_finger1_joint3": {
+    "at_lower": 0.0,
+    "at_upper": 0.0,
+    "residual_clip_hit": 0.4117647058823529,
+    "median_abs_ema_rad": 0.4469074308872223
+   },
+   "right_finger1_joint4": {
+    "at_lower": 0.9691176470588235,
+    "at_upper": 0.0,
+    "residual_clip_hit": 0.6588235294117647,
+    "median_abs_ema_rad": 0.5999994874000549
+   },
+   "right_finger2_joint2": {
+    "at_lower": 0.0,
+    "at_upper": 0.2485294117647059,
+    "residual_clip_hit": 0.2676470588235294,
+    "median_abs_ema_rad": 0.31212015450000763
+   },
+   "right_finger2_joint1": {
+    "at_lower": 0.0,
+    "at_upper": 0.04264705882352941,
+    "residual_clip_hit": 0.020588235294117647,
+    "median_abs_ema_rad": 0.20331628620624542
+   },
+   "right_finger2_joint3": {
+    "at_lower": 0.8117647058823529,
+    "at_upper": 0.0,
+    "residual_clip_hit": 0.09264705882352942,
+    "median_abs_ema_rad": 0.1847241297364235
+   },
+   "right_finger3_joint2": {
+    "at_lower": 0.0,
+    "at_upper": 0.008823529411764706,
+    "residual_clip_hit": 0.14411764705882352,
+    "median_abs_ema_rad": 0.1830311268568039
+   },
+   "right_finger3_joint1": {
+    "at_lower": 0.0,
+    "at_upper": 0.2323529411764706,
+    "residual_clip_hit": 0.18235294117647058,
+    "median_abs_ema_rad": 0.23393184691667557
+   },
+   "right_finger3_joint3": {
+    "at_lower": 0.0,
+    "at_upper": 0.3735294117647059,
+    "residual_clip_hit": 0.4764705882352941,
+    "median_abs_ema_rad": 0.562812328338623
+   },
+   "right_finger4_joint2": {
+    "at_lower": 0.0,
+    "at_upper": 0.7279411764705882,
+    "residual_clip_hit": 0.013235294117647059,
+    "median_abs_ema_rad": 0.17430245131254196
+   },
+   "right_finger4_joint1": {
+    "at_lower": 0.0,
+    "at_upper": 0.9985294117647059,
+    "residual_clip_hit": 0.047058823529411764,
+    "median_abs_ema_rad": 0.2826189249753952
+   },
+   "right_finger4_joint3": {
+    "at_lower": 0.2073529411764706,
+    "at_upper": 0.0,
+    "residual_clip_hit": 0.5779411764705882,
+    "median_abs_ema_rad": 0.5999564528465271
+   },
+   "right_finger5_joint2": {
+    "at_lower": 0.0,
+    "at_upper": 0.0,
+    "residual_clip_hit": 0.0058823529411764705,
+    "median_abs_ema_rad": 0.2071877270936966
+   },
+   "right_finger5_joint1": {
+    "at_lower": 0.0,
+    "at_upper": 0.0,
+    "residual_clip_hit": 0.6205882352941177,
+    "median_abs_ema_rad": 0.5999669432640076
+   },
+   "right_finger5_joint3": {
+    "at_lower": 0.7338235294117647,
+    "at_upper": 0.0,
+    "residual_clip_hit": 0.6808823529411765,
+    "median_abs_ema_rad": 0.6000000238418579
+   }
+  },
+  "median_abs_ema_rad_all": 0.32267966866493225
+ },
+ "reference_vs_clamp": {
+  "tolerance_rad": 1e-06,
+  "frames": 631,
+  "clip_dtype": "float32",
+  "frames_beyond_clamp_by_more_than_tolerance": 0,
+  "frames_beyond_clamp_float32_vs_float32": 0,
+  "max_excess_beyond_clamp_rad_float32_ref_vs_float64_clamp": 1.215516465258304e-08,
+  "per_joint_share_on_boundary": {
+   "right_finger2_joint3": {
+    "lower": 0.30269413629160064,
+    "upper": 0.0
+   },
+   "right_finger4_joint2": {
+    "lower": 0.0,
+    "upper": 0.24088748019017434
+   },
+   "right_finger4_joint1": {
+    "lower": 0.0,
+    "upper": 0.5673534072900158
+   },
+   "right_finger5_joint3": {
+    "lower": 0.004754358161648178,
+    "upper": 0.0
+   }
+  }
+ },
+ "quaternion_sign": {
+  "convention": "wxyz, scalar first, Hamilton product; q maps body vectors into the parent frame",
+  "reference_frames_with_w_negative": 97,
+  "reference_frames": 631,
+  "reference_min_w": -0.6293232027574869,
+  "golden_trace_ticks_with_w_negative_pen_pose_palm": 290,
+  "note": "raw sign as computed (MuJoCo xquat / clip quaternions); rollouts/ stores w >= 0. Compare rotations or shaft axes, never quaternion components."
+ },
+ "camera_age_play": {
+  "ticks": 680,
+  "unambiguous_ticks": 680,
+  "ambiguous_ticks": 0,
+  "age_ticks_histogram": {
+   "0": 1,
+   "1": 204,
+   "2": 204,
+   "3": 203,
+   "4": 68
+  },
+  "age_ms_mean": 43.911764705882355,
+  "age_ms_min": 0.0,
+  "age_ms_max": 80.0,
+  "ticks_between_new_pen_values_histogram": {
+   "3": 134,
+   "4": 68
+  },
+  "new_pen_values_per_second": 14.926470588235295
+ },
+ "camera_age_train": {
+  "note": "training config with camera bias and per-tick jitter set to zero so the frame age can be read exactly; latency, 15 Hz sample-and-hold and dropout as trained",
+  "envs": 16,
+  "ticks": 300,
+  "unambiguous_samples": 3649,
+  "ambiguous_samples": 1071,
+  "age_ticks_histogram": {
+   "0": 4,
+   "1": 940,
+   "2": 969,
+   "3": 996,
+   "4": 393,
+   "5": 73,
+   "6": 58,
+   "7": 45,
+   "8": 29,
+   "9": 26,
+   "10": 23,
+   "11": 17,
+   "12": 16,
+   "13": 9,
+   "14": 9,
+   "15": 7,
+   "16": 5,
+   "17": 3,
+   "18": 3,
+   "19": 3,
+   "20": 3,
+   "21": 3,
+   "22": 3,
+   "23": 2,
+   "24": 2,
+   "25": 2,
+   "26": 2,
+   "27": 1,
+   "28": 1,
+   "29": 1,
+   "30": 1
+  },
+  "age_ms_mean": 58.262537681556594,
+  "age_ms_p50": 40.0,
+  "age_ms_p95": 140.0,
+  "age_ms_p99": 300.0,
+  "age_ms_max": 600.0,
+  "share_of_samples_older_than_4_ticks": 0.09509454645108249
+ },
+ "joint_obs_noise_train": {
+  "joint_pos_obs_minus_nominal_calibrated_rad": {
+   "min": -0.014999541910920566,
+   "max": 0.015000034848882793,
+   "std": 0.00866463023923164
+  },
+  "joint_vel_obs_div_0.25_minus_true_rad_s": {
+   "min": -0.04999991018206466,
+   "max": 0.049998743621313735,
+   "std": 0.028875383182234912
+  },
+  "calibration_scale_range_seen": [
+   0.9767003059387207,
+   1.0323566198349
+  ],
+  "calibration_offset_range_seen_rad": [
+   -0.09349261969327927,
+   0.05444635823369026
+  ]
+ },
+ "servo_step_response_play": {
+  "joint": "right_finger2_joint1",
+  "servo_calls_per_control_tick": 4.0,
+  "first_substep_with_new_goal": 20,
+  "first_substep_output_moves": 29,
+  "pure_delay_substeps": 9,
+  "pure_delay_ms": 45.0,
+  "peak_planned_speed_rad_s": 2.1680593490600586,
+  "expected_vmax_rad_s": 3.652735787909478,
+  "expected_amax_rad_s2": 9.612462599761784,
+  "goal_quantum_rad": 0.0019224925199523568
+ },
+ "geometry": {
+  "palm_world_pose_wxyz": [
+   3.582945851121622e-08,
+   3.0385669447241526e-07,
+   0.4952997863292694,
+   0.4283156394958496,
+   0.556877076625824,
+   -0.5470656752586365,
+   -0.45514044165611267
+  ],
+  "R_world_from_palm_row_major": [
+   [
+    -0.01287,
+    -0.21941,
+    -0.97555
+   ],
+   [
+    -0.99918,
+    -0.03453,
+    0.02095
+   ],
+   [
+    -0.03828,
+    0.97502,
+    -0.21879
+   ]
+  ],
+  "R_world_from_palm_note": "R_world_from_palm = R(palm quat), written row-major (a list of the 3 ROWS). v_world = R v_palm, so the palm axes in world are the COLUMNS of this matrix; they are spelled out in palm_axes_in_world.",
+  "palm_axes_in_world": {
+   "description": "unit palm (right_palm_link) +X, +Y, +Z axes in world coordinates (world +Z up) = the COLUMNS of R_world_from_palm",
+   "palm_x_axis_in_world": [
+    -0.01287,
+    -0.99918,
+    -0.03828
+   ],
+   "palm_y_axis_in_world": [
+    -0.21941,
+    -0.03453,
+    0.97502
+   ],
+   "palm_z_axis_in_world": [
+    -0.97555,
+    0.02095,
+    -0.21879
+   ]
+  },
+  "gravity_unit_vector_in_palm_frame": [
+   0.03828,
+   -0.97502,
+   0.21879
+  ],
+  "palm_plus_y_angle_from_vertical_up_deg": 12.83296916896683,
+  "palm_plus_z_angle_below_horizontal_deg": 12.63772802691686,
+  "palm_landmarks_in_palm_frame_m": {
+   "right_finger1_link1 origin (MCP/knuckle body)": [
+    -0.02821,
+    0.01777,
+    -0.01321
+   ],
+   "right_finger2_link1 origin (MCP/knuckle body)": [
+    -0.02512,
+    0.00169,
+    0.04514
+   ],
+   "right_finger3_link1 origin (MCP/knuckle body)": [
+    -0.00206,
+    0.0,
+    0.04989
+   ],
+   "right_finger4_link1 origin (MCP/knuckle body)": [
+    0.03293,
+    0.0023,
+    0.03724
+   ],
+   "right_finger5_link1 origin (MCP/knuckle body)": [
+    0.05357,
+    0.00804,
+    0.02368
+   ],
+   "right_finger1_tip site at reference frame 0": [
+    -0.02225,
+    0.05911,
+    0.05168
+   ],
+   "right_finger2_tip site at reference frame 0": [
+    -0.02274,
+    0.0617,
+    0.0915
+   ],
+   "right_finger3_tip site at reference frame 0": [
+    -0.00208,
+    0.06614,
+    0.04522
+   ],
+   "right_finger4_tip site at reference frame 0": [
+    0.03077,
+    0.08624,
+    0.04071
+   ],
+   "right_finger5_tip site at reference frame 0": [
+    0.0735,
+    0.06131,
+    0.06598
+   ]
+  },
+  "wrist_tag_site_in_palm": {
+   "pos_m": [
+    0.0,
+    -0.016,
+    -0.01
+   ],
+   "quat_wxyz": [
+    0.70710678,
+    0.70710678,
+    0.0,
+    0.0
+   ]
+  },
+  "upstream_wrist_joint_in_palm_frame": {
+   "name": "right_wrist",
+   "pos_m": [
+    0.002,
+    -0.00144,
+    -0.03872
+   ],
+   "axis": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "range_rad": [
+    -0.6736,
+    0.8972
+   ],
+   "ref_rad": -0.15,
+   "mjcf": "orcahand_training_workspace/tasks/reorient/wuji-mjlab/src/wuji_mjlab/assets/robots/orcahand_v1/description/orcahand_right.mjcf"
+  },
+  "pen_geometry_play": {
+   "shaft_radius_m": 0.007449999917298555,
+   "shaft_half_length_m": 0.08900000154972076,
+   "A_top_box_center_in_pen_frame_m": [
+    0.107,
+    0.0,
+    0.0
+   ],
+   "A_bottom_box_center_in_pen_frame_m": [
+    -0.107,
+    0.0,
+    0.0
+   ],
+   "head_box_half_sizes_m_in_geom_frame": [
+    0.009,
+    0.009,
+    0.018
+   ],
+   "total_length_m": 0.25,
+   "body_mass_kg": 0.029999999329447746,
+   "body_ipos_m": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "reference_pen_pose_palm_frame0_wxyz": [
+   -0.010532,
+   0.07108,
+   0.066736,
+   0.877184,
+   0.431815,
+   -0.200742,
+   0.061538
+  ],
+  "reference_pen_shaft_dir_palm_frame0": [
+   0.91183,
+   -0.06541,
+   0.40532
+  ],
+  "reference_pen_center_palm_range_m": [
+   [
+    -0.0246,
+    0.0479,
+    0.0451
+   ],
+   [
+    -0.0061,
+    0.0902,
+    0.0868
+   ]
+  ],
+  "reference_axis_point_abs_max_m": 0.14976871435542635,
+  "reference_axis_point_tanh_compression_at_max": 0.7621209524722404,
+  "reference_qpos_frame0_rad": [
+   0.057814,
+   -0.089759,
+   0.544184,
+   -0.526761,
+   -0.015247,
+   1.011581,
+   -0.327239,
+   -0.103224,
+   1.06023,
+   1.148634,
+   0.51613,
+   1.5025,
+   -0.134115,
+   0.420198,
+   0.800693,
+   -0.331342
+  ]
+ }
+}
