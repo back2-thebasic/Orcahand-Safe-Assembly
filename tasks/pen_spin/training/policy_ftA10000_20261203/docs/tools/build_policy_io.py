@@ -4,7 +4,7 @@ annotations below (source on hardware, frame, units, representation). Numbers co
 only descriptions, file:line citations and the checkpoint-selection figures quoted from the release's GPU
 evaluation are written here by hand.
 
-  python3 tools/build_policy_io.py          # from the docs/ directory (plain python3, no dependencies)
+  python3 -B tools/build_policy_io.py       # from the docs/ directory (plain python3, no dependencies)
 """
 from __future__ import annotations
 
@@ -203,7 +203,11 @@ policy_io = {
   'generated': rt['generated'],
   'generated_by': ['docs/tools/dump_io.py (runtime measurement)', 'docs/tools/build_policy_io.py (this file)'],
   'policy': {
-    'checkpoint': {**ck, 'path': f"carc_checkpoints/runpod/{ck['run']}/{ck['file']}"},
+    'checkpoint': {**ck, 'path': f"../policy/{ck['file']}",
+                   'path_note': 'relative to this docs folder: the released checkpoint in the policy/ folder of this '
+                                'release',
+                   'training_run_path': f"carc_checkpoints/runpod/{ck['run']}/{ck['file']} (internal, not shipped; "
+                                        'provenance only; byte-identical to the released file, same sha256)'},
     'task': rt['task'],
     'reference': f'{REFERENCE_NAME}: Wuji official pen-spin dataset clip 02_continuous_single_axis/clip_002 (MediaPipe '
                  'hand landmarks + pen pose, 658 frames at 50 Hz) retargeted to OrcaHand v1, refitted to the joint '
@@ -213,10 +217,12 @@ policy_io = {
                  'is the date of the lab hardware measurements.',
     'history': 'v3n trained from scratch for 7500 iterations on OrcaHandV1_PenSpin_Lab20261130v3n_Clip2_DR (CARC V100); '
                'fine-tuned 2500 iterations (7500 -> 10000) on OrcaHandV1_PenSpin_Lab20261130v3n8_Clip2_DR with '
-               'env.commands.motion.first_frame_hold_prob=0.4 (RunPod A40, run 2026-12-03_10-32-53_ftA, same '
-               'params/agent.yaml and params/env.yaml as the earlier ftA 9500 release)',
+               'env.commands.motion.first_frame_hold_prob=0.4 (RunPod A40, run 2026-12-03_10-32-53_ftA; '
+               '../policy/params/agent.yaml and ../policy/params/env.yaml record its configuration). An internal '
+               'ftA 9500 build (never published) came from the same run with the same params.',
     'selection': {
-      'note': 'quoted from the release\'s large-sample GPU evaluation from source 0.8 s (not re-measured here)',
+      'note': 'quoted from the release\'s large-sample GPU evaluation from source 0.8 s (summaries in ../eval/; not '
+              're-measured here)',
       'stress_full_dr_plus_disturbances_2048_episodes': 'success 47.0 % [44.9, 49.2], tied best with ftA 9000 and '
                                                          'ft0 8500; v3n 7500 (before fine-tuning) 38.7 %',
       'dr_only_no_disturbances_1024_episodes': 'success 89.6 % +/- 1.9 (best group, start-hold failures 0.1 %); '
@@ -225,8 +231,10 @@ policy_io = {
       'failure_modes': 'failures cluster in the 1 s start hold under pushes (~35 % of stress episodes, mostly '
                        'disturbance-driven) and at source 5.75-7.0 s (fast shaft rotation, mostly shaft-axis errors)',
       'training_stability': 'occasional numerically exploding episodes caused value-loss blow-ups and policy collapses '
-                            '(ft0 >= 11800, ftB2k 13300+); ftA 10000 precedes ftA\'s minor event at 10147. When the pen '
-                            'is lost, the physics often also trips the "unstable" termination in the same step.',
+                            '(ftA collapsed at 11666 and recovered; ft0 at 11760 and ftB2k at 13219 did not recover; '
+                            'ftB2k also collapsed at 9962 and recovered); ftA 10000 precedes ftA\'s minor event at '
+                            '10147. When the pen is lost, the physics often also trips the "unstable" termination in '
+                            'the same step.',
     },
     'network': 'rsl_rl MLPModel actor: 127 -> 1024 -> 512 -> 256 -> 32 (ELU), reshaped [2, 16]; the deterministic '
                'action is the first row (Gaussian mean); clip_actions = None (raw output is unbounded)',

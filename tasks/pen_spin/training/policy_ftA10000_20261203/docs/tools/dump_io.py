@@ -7,12 +7,21 @@ OrcaHand v1, refitted to the joint ranges measured on the lab hand on 2026-11-30
 those hardware measurements, not of a recording), V3 "v3n" timing, sliced at v3n frame 64 (source 0.818 s
 after the trim), 631 frames. Everything below is read from, or measured on, the running mjlab environment.
 
-Run from the training repo root (orcahand_training_workspace/tasks/reorient/wuji-mjlab), CPU only:
+CPU only. It needs a python with mjlab 1.6.0 and a training workspace that registers the v3n8 task (the
+handoff workspace, or the team workspace after <release>/overlay/apply_overlay.sh):
 
-  MPLCONFIGDIR=/tmp/mpl WARP_CACHE_PATH=/tmp/warp <handoff venv>/bin/python <this file>
+  MPLCONFIGDIR=<TMP>/mpl WARP_CACHE_PATH=<TMP>/warp <venv>/bin/python -B <this file>
 
-  --ckpt defaults to <handoff>/carc_checkpoints/runpod/2026-12-03_10-32-53_ftA/model_10000.pt (resolved from
-  the working directory; its sha256 is checked against --expect-sha256), --out defaults to this docs folder.
+  --ckpt        defaults to ../../policy/model_10000.pt relative to this file, i.e. <release>/policy/model_10000.pt
+                (the released checkpoint); its sha256 is checked against --expect-sha256.
+  --wuji-mjlab  the training repo <workspace>/tasks/reorient/wuji-mjlab (it contains src/wuji_mjlab). Defaults to
+                the current directory if it is such a checkout, else to the handoff layout
+                <handoff>/orcahand_training_workspace/tasks/reorient/wuji-mjlab (this release in <handoff>/release/).
+  --out         defaults to this docs folder.
+
+Outside the handoff layout (for example this release inside the team repo), pass the workspace argument
+explicitly (--wuji-mjlab, or run from that folder), and pass --ckpt if this docs folder is no longer next to
+the release's policy/ folder.
 
 Steps
   1. Build the task in its TRAINING config (with the ftA override first_frame_hold_prob=0.4, exactly what
@@ -31,7 +40,8 @@ Steps
   5. Write <out>/tools/dump_io_runtime.json and <out>/golden_trace_play.npz. The checkpoint-independent
      <out>/reference_command_v3n8_clip_002.npz is rebuilt and compared array by array with the existing file;
      the file is only rewritten if its content changed (so its sha256 stays stable).
-     Then run tools/build_policy_io.py to rebuild <out>/policy_io.json.
+     Then run tools/build_policy_io.py, which rebuilds policy_io.json in its own docs folder from the
+     tools/dump_io_runtime.json there.
 """
 from __future__ import annotations
 
@@ -53,25 +63,38 @@ TRAIN_OVERRIDES = ['env.commands.motion.first_frame_hold_prob=0.4']  # ftA fine-
 RUN = '2026-12-03_10-32-53_ftA'
 CKPT_NAME = 'model_10000.pt'
 CKPT_SHA256 = '3c7d7c4bbecdd21e93290f3510800684c30964e917c884420fe4d1709ac216dd'
-# <handoff>/orcahand_training_workspace/tasks/reorient/wuji-mjlab is the required working directory
-_HANDOFF_GUESS = Path.cwd().resolve().parents[3] if len(Path.cwd().resolve().parents) > 3 else Path.cwd()
+HERE = Path(__file__).resolve().parent              # <release>/docs/tools
+DEFAULT_CKPT = HERE.parents[1] / 'policy' / CKPT_NAME  # <release>/policy/model_10000.pt
+_WUJI_REL = Path('orcahand_training_workspace/tasks/reorient/wuji-mjlab')
+_CWD = Path.cwd().resolve()
+DEFAULT_WUJI = (_CWD if (_CWD / 'src' / 'wuji_mjlab').is_dir() or len(HERE.parents) < 4
+                else HERE.parents[3] / _WUJI_REL)  # handoff layout: <handoff>/release/<this release>/docs/tools
 
 ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-ap.add_argument('--ckpt', default=str(_HANDOFF_GUESS / 'carc_checkpoints' / 'runpod' / RUN / CKPT_NAME))
+ap.add_argument('--ckpt', default=str(DEFAULT_CKPT),
+                help='rsl_rl checkpoint (default: the released ../../policy/model_10000.pt relative to this file)')
 ap.add_argument('--expect-sha256', default=CKPT_SHA256,
                 help='abort if the checkpoint sha256 differs; pass an empty string to skip the check')
-ap.add_argument('--out', default=str(Path(__file__).resolve().parents[1]))
+ap.add_argument('--wuji-mjlab', default=str(DEFAULT_WUJI),
+                help='training repo <workspace>/tasks/reorient/wuji-mjlab (contains src/wuji_mjlab); default: the '
+                     'current directory if it is one, else the handoff layout')
+ap.add_argument('--out', default=str(HERE.parent))
 ap.add_argument('--seed', type=int, default=7)
 ap.add_argument('--train-envs', type=int, default=16)
 ap.add_argument('--train-ticks', type=int, default=300)
 ap.add_argument('--threads', type=int, default=8)
 args = ap.parse_args()
 torch.set_num_threads(args.threads)
-OUT = Path(args.out).resolve()
+OUT = Path(args.out).expanduser().resolve()
 OUT.mkdir(parents=True, exist_ok=True)
 (OUT / 'tools').mkdir(exist_ok=True)
-
-sys.path.insert(0, 'src')
+CKPT = Path(args.ckpt).expanduser().resolve()
+REPO = Path(args.wuji_mjlab).expanduser().resolve()  # .../wuji-mjlab
+if not (REPO / 'src' / 'wuji_mjlab').is_dir():
+  raise SystemExit(f'not a wuji-mjlab checkout (missing src/wuji_mjlab): {REPO}; pass --wuji-mjlab '
+                   '<workspace>/tasks/reorient/wuji-mjlab or run from that folder')
+os.chdir(REPO)
+sys.path.insert(0, str(REPO / 'src'))
 import mujoco  # noqa: E402
 import wuji_mjlab.tasks  # noqa: E402,F401
 from mjlab.envs import ManagerBasedRlEnv  # noqa: E402
@@ -85,9 +108,7 @@ from wuji_mjlab.tasks.pen_spin.mdp.observations import (  # noqa: E402
   object_position_error, object_shaft_direction_error)
 from wuji_mjlab.utils.task_cfg_utils import prepare_task_cfgs  # noqa: E402
 
-REPO = Path.cwd().resolve()                      # .../wuji-mjlab
 WORKSPACE = REPO.parents[2]                      # .../orcahand_training_workspace
-CKPT = Path(args.ckpt).resolve()
 CKPT_SHA = hashlib.sha256(CKPT.read_bytes()).hexdigest()
 if args.expect_sha256 and CKPT_SHA != args.expect_sha256:
   raise SystemExit(f'{CKPT}: sha256 {CKPT_SHA} != expected {args.expect_sha256} (pass --expect-sha256 "" to skip)')
@@ -889,7 +910,9 @@ runtime = {
   'generated': datetime.datetime.now().isoformat(timespec='seconds'),
   'generated_by': 'docs/tools/dump_io.py',
   'task': TASK,
-  'checkpoint': {'file': CKPT.name, 'run': CKPT.parent.name, 'sha256': CKPT_SHA, 'iteration': int(ck['iter'])},
+  # 'run' names the training run the checkpoint came from (the released copy sits in policy/, not in a run folder)
+  'checkpoint': {'file': CKPT.name, 'run': RUN if CKPT_SHA == CKPT_SHA256 else CKPT.parent.name, 'sha256': CKPT_SHA,
+                 'iteration': int(ck['iter'])},
   'reference_command_npz': {'status': ref_status, 'sha256': sha256(REF_FILE)},
   'versions': {'python': sys.version.split()[0], **{n: _pkg_version(n) for n in (
     'torch', 'mujoco', 'mujoco-warp', 'warp-lang', 'mjlab', 'rsl-rl-lib')}},

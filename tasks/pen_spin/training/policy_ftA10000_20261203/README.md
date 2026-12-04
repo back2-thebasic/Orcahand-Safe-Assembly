@@ -13,7 +13,7 @@ Status: the policy has been evaluated in **simulation only**. It has not run on 
 | Checkpoint | [`policy/model_10000.pt`](policy/model_10000.pt), run `2026-12-03_10-32-53_ftA`, iteration 10000, sha256 `3c7d7c4bbecdd21e93290f3510800684c30964e917c884420fe4d1709ac216dd` |
 | Exports | TorchScript, ONNX (opset 13, `obs[1,127] → actions[1,16]`, same convention as the team's `export_bundle.py`) and plain numpy. Each was checked against the original policy; see [`policy/`](policy/README.md). |
 | Task | `OrcaHandV1_PenSpin_Lab20261130v3n8_Clip2_DR` (mjlab 1.6, rsl_rl 5.4.2 PPO, residual on top of the reference joint targets) |
-| Training | v3n, iterations 0–7500, trained from scratch on clip2 starting at its first frame. Then "ftA", iterations 7500–10000: fine-tuned on the same clip starting at source 0.8 s, with start-hold probability 0.4 and 4096 envs. The task code, rewards, domain randomization, measured servo model and 15 Hz camera model are unchanged from the team handoff. |
+| Training | v3n, iterations 0–7500, trained from scratch on clip2 starting at its first frame. Then "ftA", iterations 7500–10000: fine-tuned on the same clip starting at source 0.8 s, with start-hold probability 0.4 and 4096 envs. (0.8 s is the requested start; the nearest v3n frame, 64, is at 0.818 s.) The task code, rewards, domain randomization, measured servo model and 15 Hz camera model are unchanged from the team handoff. |
 | Reference it tracks | **the v3n8 reference (Wuji clip_002 retargeted)**. Source: the Wuji official pen-spin dataset, clip `02_continuous_single_axis/clip_002` (MediaPipe hand landmarks plus pen pose, 658 frames at 50 Hz). It was retargeted to OrcaHand v1 and refitted to the joint ranges measured on the lab hand on 2026-11-30. V3 "v3n" variant: trimmed at 1.84 s and retimed ×1.228 to the measured servo speed and acceleration budget. It was then sliced at source 0.818 s, giving 631 frames. "20261130" is the date of the hardware measurements; **the lab did not record this motion**. Full provenance: [`demonstration/`](demonstration/README.md). |
 
 ### Why this checkpoint (simulation, clip started at source 0.8 s)
@@ -25,14 +25,14 @@ Status: the policy has been evaluated in **simulation only**. It has not run on 
 | Stress (the above plus full-strength pen pushes, fingertip pushes, action masking and reset noise), 2048 episodes | **47.0 %** [44.9, 49.2] success | 38.7 % |
 
 - Success means reaching the end of the reference without the pen centre leaving 5 cm or the shaft axis leaving 60° in the palm frame, after a 1 s start hold.
-- ftA 10000 is tied for best on the stress test with ftA 9000 and ft0 8500, within noise, and in the best group without pushes. It had the fewest start-hold failures. It also comes before a small training instability at iteration 10147.
+- ftA 10000 is tied for best on the stress test with ftA 9000 and ft0 8500, within noise, and in the best group without pushes. It had the fewest start-hold failures under stress (34.4 %), and 0.1 % without pushes. It also comes before a small training instability at iteration 10147.
 - Per-checkpoint tables for all fine-tuning runs are in [`eval/`](eval/README.md).
 
 Where it fails:
 - Under stress, about 35 % of episodes lose the pen during the 1 s start hold. These failures are driven by the pushes; without pushes the rate is 0.1 %.
 - Most other failures fall at source 5.75–7.0 s, during a fast shaft rotation, and are mostly shaft-axis errors.
 
-Videos: [`videos/ftA10000_nominal_start0.8s.mp4`](videos/ftA10000_nominal_start0.8s.mp4), and [`videos/ftA10000_stress_seeds1-4_start0.8s.mp4`](videos/ftA10000_stress_seeds1-4_start0.8s.mp4). The stress video shows four consecutive, unselected stress episodes: start-hold failure, start-hold failure, failure at 6.10 s, success.
+Videos: [`videos/ftA10000_nominal_start0.8s.mp4`](videos/ftA10000_nominal_start0.8s.mp4) (its very last frame shows the automatic reset to the start pose, not the end of the clip), and [`videos/ftA10000_stress_seeds1-4_start0.8s.mp4`](videos/ftA10000_stress_seeds1-4_start0.8s.mp4). The stress video shows four consecutive, unselected stress episodes: start-hold failure, start-hold failure, failure at 6.10 s, success.
 
 ## Contents
 
@@ -49,8 +49,15 @@ Videos: [`videos/ftA10000_nominal_start0.8s.mp4`](videos/ftA10000_nominal_start0
 ## Checking the lab perception: where to start
 
 1. **Read the spec.** Read [`docs/POLICY_IO.md`](docs/POLICY_IO.md) sections 0–2 for what perception must deliver, then section 8 for the step-by-step check.
-2. **Compare the start pose.** Hold the hand at reference frame 0 and put the pen in the start grasp. Compare the perceived pen pose in the palm frame with frame 0 of [`demonstration/demonstration_v3n8.csv`](demonstration/demonstration_v3n8.csv) or with `docs/policy_io.json → start_pose`. Compare the shaft axis or the rotation, never the quaternion components (their sign differs between files).
-3. **Compare a logged run.** Log a run with `penspin_deploy --log`, then align it with [`rollouts/tools/align_lab_log.py`](rollouts/tools/align_lab_log.py) against `rollouts/nominal_seed7.npz`. The tool compares, frame by frame, the pen observation, pen age, joint positions, raw actions and targets against what the policy saw in simulation. It has been tested only on synthetic logs in the deploy's exact format.
+2. **Compare the start pose.**
+   - Put the hand at v3n8 reference frame 0: command row 0 of the `ticks_*` columns of [`demonstration/demonstration_v3n8.csv`](demonstration/demonstration_v3n8.csv), or `docs/policy_io.json → start_pose.reference_qpos_frame0_rad` mapped through `joint_mapping.json`. **Do not use the start (EASE) pose of the existing `clip002_004_dr_scratch` bundle**: its frame 0 differs from v3n8 frame 0 by up to 38° (middle_pip; thumb_abd 35.5°).
+   - Put the pen in the start grasp and compare the perceived pen pose in the palm frame with the `pen_palm_*` columns of that CSV row (or `start_pose` in `policy_io.json`). Compare the shaft axis or the rotation, never the quaternion components (their sign differs between files).
+   - Pass criterion: centre within 1–2 cm; A_top direction ≈ (0.912, −0.065, 0.405) in the palm frame, and never reversed. The result depends on the palm-frame calibration (M6).
+3. **Compare a logged run.** Only logs from a bundle exported from `OrcaHandV1_PenSpin_Lab20261130v3n8_Clip2_DR` (after M1) are meaningful; a log from the existing bundle tracks a different clip. If M2 is not fixed, the tool's training-rule check will report the clamp difference. Align the log against `rollouts/nominal_seed7.npz`:
+   ```bash
+   python -B rollouts/tools/align_lab_log.py <spin_log>.npz --plot --out-prefix <dir>/run1
+   ```
+   The tool compares, frame by frame, the pen observation, pen age, joint positions, raw actions and targets against what the policy saw in simulation, and refuses logs whose frames or start pose do not match the v3n8 reference (`--force` overrides). It has been tested only on synthetic logs in the deploy's exact format.
 4. **Check the parts the simulation cannot tell you.** These are the end-to-end camera latency, the palm-frame calibration chain, the hand's tilt relative to gravity, and the joint-angle convention. They are listed below.
 
 ## Conventions at a glance
@@ -83,7 +90,9 @@ All of these were verified against the running code; details are in `docs/POLICY
   - Servo IDs in that order: 13, 14, 16, 15, 3, 2, 1, 4, 9, 8, 12, 10, 11, 5, 7, 6.
 - **Frames and quaternions.**
   - Quaternions are (w, x, y, z), scalar first, Hamilton. The sign is not canonical across files.
-  - The palm frame is the MuJoCo body `right_palm_link`. In training, gravity in the palm frame is (0.0383, −0.9750, 0.2188): palm +Y is 12.8° from vertical-up, and the fingers (palm +Z) point 12.6° below horizontal.
+  - The palm frame is the MuJoCo body `right_palm_link`: +X from the thumb/index side toward the pinky, +Y out of the palm (the side the fingers curl toward), +Z toward the fingertips (`docs/POLICY_IO.md` section 1.2). In training, gravity in the palm frame is (0.0383, −0.9750, 0.2188): palm +Y is 12.8° from vertical-up, and the fingers (palm +Z) point 12.6° below horizontal.
+  - The team's pen tag frame (`pen_tags.json`) has +Z toward A_top; the policy's pen frame has +X toward A_top. The deploy's `POLICY_IN_TAG` converts between them.
+- **Joint map.** `joint_mapping.json` is in the team training workspace at `orcahand_training_workspace/tasks/pen_spin/orcahand_sim2real_info_20261130/joint_mapping/joint_mapping.json`. The same coefficients are in `docs/policy_io.json → joints[].lab_rad_per_tick / lab_offset_rad`.
 
 ## Before a hardware run
 
@@ -96,16 +105,19 @@ The comparison with the team deploy guide (`docs/POLICY_IO.md` section 7) found 
 | M3 | high | **Joint angle convention.** The deploy converts through orca_core degrees plus the MJCF qpos0 offset; its own docs say this is unconfirmed on the hand. The policy was trained on `joint_mapping.json`. The two need to be checked to agree within about 1°. |
 | M4 | medium | **Hand orientation.** Training has the fingers 12.6° below horizontal. The deploy guide's `--wrist-deg 0` and the lab's "palm up, flat" measurement say nothing about gravity. |
 | M5 | medium | **Pen latency.** It has never been measured end to end. The logged `pen_age` excludes exposure, USB and driver time. |
-| M6 | medium | **Palm-frame calibration chain.** `wrist_tag.yaml` is still a placeholder. The guide uses AprilTag 0, while the lab uses tag 320 plus a wrist-hinge model. The error must be well inside ±8 mm / 3°. |
+| M6 | medium | **Palm-frame calibration chain.** `wrist_tag.yaml` is still a placeholder. The guide uses AprilTag 0, while the lab uses tag 320 plus a wrist-hinge model. The error must be well inside ±8 mm / 0.05 rad (2.9°). |
 | M7–M12 | medium/low | Hold length (training held frame 0 for 0.5–3 s), start tolerance, joint-velocity estimate, actuator delay, contract camera fields, and frame index under wall-clock skips. See section 7. |
 
 ## Rebuilding the task from the team repo
 
+Run this in a scratch directory outside the git checkout. `<repo>` is your clone of this same repository (back2-thebasic/Orcahand-Safe-Assembly); `<release>` is this folder.
+
 ```bash
-git -C <Orcahand-pen-spin> show origin/share-penspin-handoff-20261201:tasks/pen_spin/training/handoff_20261201/training_workspace.tar.gz > training_workspace.tar.gz
+git -C <repo> fetch origin
+git -C <repo> show origin/share-penspin-handoff-20261201:tasks/pen_spin/training/handoff_20261201/training_workspace.tar.gz > training_workspace.tar.gz
 tar -xzf training_workspace.tar.gz
-bash overlay/apply_overlay.sh orcahand_training_workspace
-python overlay/smoke_test.py --workspace orcahand_training_workspace
+bash <release>/overlay/apply_overlay.sh orcahand_training_workspace
+python -B <release>/overlay/smoke_test.py --workspace orcahand_training_workspace
 ```
 
 Use the Python environment the team handoff describes (Python 3.11, torch 2.7.1, mjlab 1.6.0, mujoco 3.11.0, warp-lang 1.19.0, rsl-rl-lib 5.4.2). Details and the test log are in [`overlay/README.md`](overlay/README.md).
@@ -113,15 +125,17 @@ Use the Python environment the team handoff describes (Python 3.11, torch 2.7.1,
 ## Verification and integrity
 
 - [`VERIFICATION.md`](VERIFICATION.md) is the independent check of the whole package.
-- Each folder also has its own verification (`policy/EXPORT_VERIFICATION.md`, `docs/POLICY_IO.md` section 6, `rollouts/tools/verify_traces.py`, `demonstration/verification.json`, `overlay/TEST_LOG.md`) and a `SHA256SUMS`.
-- [`MANIFEST.json`](MANIFEST.json) and [`SHA256SUMS`](SHA256SUMS) cover every file.
+- Each folder also has its own verification: `policy/EXPORT_VERIFICATION.md`, `docs/POLICY_IO.md` section 6, `rollouts/tools/verify_traces.py`, `demonstration/verification.json`, `overlay/TEST_LOG.md`.
+- `policy/`, `docs/`, `rollouts/`, `demonstration/` and `overlay/` each have a `SHA256SUMS`. `eval/` and `videos/` are covered by the top-level files.
+- [`SHA256SUMS`](SHA256SUMS) covers every file except itself; [`MANIFEST.json`](MANIFEST.json) covers every file except itself and `SHA256SUMS`.
+- Run Python tools with `python -B` so that no `__pycache__` is written into the package.
 - Verify with: `shasum -a 256 -c SHA256SUMS`.
 
 Everything was generated and checked on macOS arm64 (CPU). Linux and CUDA were not tested for the release scripts.
 
 ## Known issues
 
-- **Training instability.** Occasional numerically exploding episodes caused value-loss blow-ups and policy collapses in the fine-tuning runs. ftA collapsed at iteration 11666 and recovered. ft0 collapsed at 11760 and ftB2k at 13219, and neither recovered (ftB2k also collapsed at 9962 and recovered). ftA 10000 comes before ftA's collapse. Worth fixing before further training: clip rewards, drop unstable episodes from value targets, or keep the best checkpoint.
+- **Training instability.** Occasional numerically exploding episodes caused value-loss blow-ups and policy collapses in the fine-tuning runs. ftA collapsed at iteration 11666 and recovered. ft0 collapsed at 11760 and ftB2k at 13219, and neither recovered (ftB2k also collapsed at 9962 and recovered). ftA 10000 comes before ftA's collapse. The likely mechanism: the `action_rate` penalty is computed on the raw policy output, and the training config does not bound it (`clip_actions: null` in `policy/params/agent.yaml`). At ftA's collapse (iteration 11666) the logged `Episode_Reward/action_rate` was −7526 (normally about −1) and the mean episode reward was −2.86e6. The value loss reached 3.7e12. Worth fixing before further training: bound the raw actions (`agent.clip_actions`), clip rewards, drop unstable episodes from value targets, or keep the best checkpoint.
 - **'unstable' termination.** When the pen is lost, the physics often also trips the `unstable` termination (speed limits) in the same step. The evaluation counts these episodes as failures.
 - **Pen centre-of-mass randomization.** The pen COM randomization in the task configuration is overwritten by a later mass/inertia event, so the policy never saw COM offsets. This is a training-side issue, found while generating the traces.
-- **Licence.** The Wuji dataset clip is Apache-2.0; its LICENSE and NOTICE are under `demonstration/reference/`.
+- **Licence.** The Wuji clip and the data derived from it (`demonstration/`, `overlay/`, `docs/`, `rollouts/`) are Apache-2.0; the dataset's LICENSE and NOTICE are under `demonstration/reference/tasks/pen_spin/data/official/`. The wuji-mjlab files in `overlay/` are Apache-2.0, two of them modified (see `overlay/README.md`, `overlay/LICENSE.wuji-mjlab`, `overlay/NOTICE.wuji-mjlab`).

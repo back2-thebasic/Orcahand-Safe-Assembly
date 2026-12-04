@@ -7,10 +7,12 @@ variant (trimmed at source frame 92 = 1.84 s, retimed x1.228), sliced at v3n fra
 trim (631 frames). It is NOT a lab recording.
 
   nominal_seed7   play config: nominal measured servo, no DR, noiseless 15 Hz camera model, no disturbances,
-                  1 s hold of the first frame, run until reference_end (as eval_20261203/record_policy2.py).
+                  1 s hold of the first frame, run until reference_end; the same setup as the internal script
+                  eval_20261203/record_policy2.py (internal, not shipped; provenance only).
   stress scan     seeds 1..10 (--stress-scan) under the training config with startup DR, observation noise and
-                  the disturbance curriculum at full strength (as eval_20261203/eval_ckpts3.py --mode stress and
-                  record_stress.py): curriculum total_env_steps=0 / warmup_env_steps=-1, uniform sampling,
+                  the disturbance curriculum at full strength; the same setup as the internal scripts
+                  eval_20261203/eval_ckpts3.py --mode stress and eval_20261203/record_stress.py (internal, not
+                  shipped; provenance only): curriculum total_env_steps=0 / warmup_env_steps=-1, uniform sampling,
                   first_frame_hold_prob=1.0, first_frame_hold_s=(1.0, 1.0), the 5 cm / 60 deg failure terminations
                   removed. A stress run stops 1 s after its first 5 cm / 60 deg failure (or at reference_end, or
                   when the env itself terminates, e.g. "unstable" in the same step the pen is lost).
@@ -22,8 +24,8 @@ trim (631 frames). It is NOT a lab recording.
 Every control step k (50 Hz) gives one row. Row k is the tick at which the policy reads observation k and issues
 action k: the state columns are the simulator state at that instant (the instant the observation was computed),
 the action/target columns are what the policy commands at that tick, and the eval_* columns are the
-5 cm / 60 deg check of eval_ckpts3.py evaluated after the 20 ms of physics that follow (reference frame not yet
-advanced). See ../README.md for every column.
+5 cm / 60 deg check of eval_20261203/eval_ckpts3.py (internal, not shipped; provenance only), evaluated after
+the 20 ms of physics that follow (reference frame not yet advanced). See ../README.md for every column.
 
 Outputs (in --out, default: the rollouts directory this script lives in):
   <run>.npz          every array; keys "columns" (JSON: per-key shape/units/frame/description) and "meta" (JSON)
@@ -34,8 +36,8 @@ Outputs (in --out, default: the rollouts directory this script lives in):
 
 Usage (any working directory; all paths default to the handoff layout relative to this file):
   python release/policy_ftA10000_20261203/rollouts/tools/make_traces.py
-  python make_traces.py --ckpt /path/model_10000.pt --wuji-root /path/wuji-mjlab
-  python make_traces.py --runs stress:4 --stress-scan none --out /tmp/x   # one extra trace, no selection
+  python make_traces.py --ckpt <CKPT_DIR>/model_10000.pt --wuji-root <WORKSPACE>/tasks/reorient/wuji-mjlab
+  python make_traces.py --runs stress:4 --stress-scan none --out <OUT_DIR>   # one extra trace, no selection
 Needs the handoff venv (mjlab 1.6, rsl_rl 5.4.2, torch, mujoco, matplotlib). CPU only, about 15 s per run.
 """
 from __future__ import annotations
@@ -55,8 +57,9 @@ HERE = Path(__file__).resolve().parent            # .../rollouts/tools
 ROLLOUTS = HERE.parent                            # .../rollouts
 HANDOFF = HERE.parents[3]                         # .../penspin_handoff_20261201
 DEFAULT_WUJI = HANDOFF / 'orcahand_training_workspace/tasks/reorient/wuji-mjlab'
-# The released checkpoint: ftA iteration 10000 of run carc_checkpoints/runpod/2026-12-03_10-32-53_ftA. The release
-# copy ../../policy/model_10000.pt and the training-run file are byte-identical (sha256 below).
+# The released checkpoint: ftA iteration 10000 of run carc_checkpoints/runpod/2026-12-03_10-32-53_ftA (internal,
+# not shipped; provenance only). The release copy ../../policy/model_10000.pt and the training-run file are
+# byte-identical (sha256 below). RELEASED_RUN is recorded in the outputs as provenance; it is not a path to load.
 RELEASED_LABEL = 'ftA 10000'
 RELEASED_RUN = 'carc_checkpoints/runpod/2026-12-03_10-32-53_ftA'
 RELEASED_SHA256 = '3c7d7c4bbecdd21e93290f3510800684c30964e917c884420fe4d1709ac216dd'
@@ -411,8 +414,9 @@ def run(mode: str, seed: int):
     pen_push = env.event_manager.get_term_cfg('object_disturbance').func
     tip_push = env.event_manager.get_term_cfg('fingertip_random_force').func
 
-  # eval_ckpts3.py: errors and failures exactly when the termination manager runs (post physics, reference frame
-  # not advanced). Everything else that belongs to "the 20 ms after tick k" is read here too, before any reset.
+  # As eval_20261203/eval_ckpts3.py (internal, not shipped; provenance only) does: errors and failures exactly when
+  # the termination manager runs (post physics, reference frame not advanced). Everything else that belongs to
+  # "the 20 ms after tick k" is read here too, before any reset.
   REC: dict = {}
   tm_compute = tm.compute
 
@@ -560,7 +564,8 @@ def run(mode: str, seed: int):
     R['tip_push_active'].append(tip_active)
     R['tip_push_count'].append(int(tip_active.sum()))
     if mode == 'stress':
-      # record_stress.py's flags, read after the step's events: they set the wrench of the NEXT tick.
+      # The flags eval_20261203/record_stress.py (internal, not shipped; provenance only) reads, read after the
+      # step's events: they set the wrench of the NEXT tick.
       R_next_flags.append((bool(pen_push._phase_active[0]), int(tip_push._active[0].sum())))
 
     if fail_step is None and REC['fail']:
@@ -571,8 +576,9 @@ def run(mode: str, seed: int):
         result = 'failed'
         break
     if bool(dones[0]):
-      # A failure judged this step wins over an env-side end (as in eval_ckpts3.py / record_stress.py): the physics
-      # often trips "unstable" in the same step the pen is lost, which ends the env (and this trace) immediately.
+      # A failure judged this step wins over an env-side end (as in the internal eval_20261203/eval_ckpts3.py and
+      # record_stress.py; internal, not shipped; provenance only): the physics often trips "unstable" in the same
+      # step the pen is lost, which ends the env (and this trace) immediately.
       env_terminations = [t for t in tm.active_terms if bool(tm.get_term(t)[0])]
       result = ('success' if 'reference_end' in env_terminations and ts >= L - 1 and fail_step is None
                 else ('failed' if fail_step is not None else '+'.join(env_terminations)))

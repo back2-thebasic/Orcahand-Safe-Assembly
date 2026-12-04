@@ -88,7 +88,7 @@ Joint order (the order of `reference_qpos`, of all `q_*` / `ticks_*` columns, an
 | Reference time | Time since the clip started advancing | 0.02 · k s |
 | Source frame | Fractional frame index in the 658-frame Wuji source clip at 50 Hz (`clip_002` of the official dataset, which is also the frame index of every `demo_repair` and V1/V2 array) | S[k] = `source_frame_for_training[k]` (`v3n8_clip_002_preparation.npz`). Monotonic; S[0] = 132.890, S[630] = 657; S[k+1] − S[k] = 0.30..1.00 |
 | Source time | Time in the Wuji source recording | S[k] / 50 s |
-| Source time after trim | The project's "source time" (eval scripts, SUMMARY): seconds after the V3 trim at source frame 92 = 1.84 s | S[k] / 50 − 1.84 s (0.818 s at k = 0, 11.300 s at k = 630) |
+| Source time after trim | The project's "source time" (as used by the evaluation scripts and summary, `eval_20261203/*.py` and `SUMMARY.md`: internal, not shipped; provenance only): seconds after the V3 trim at source frame 92 = 1.84 s | S[k] / 50 − 1.84 s (0.818 s at k = 0, 11.300 s at k = 630) |
 | Play control tick | Control tick after reset, play config. Each tick is 0.02 s = 4 × 0.005 s physics steps. | Frame k is observed **and** acted on at tick 49 + k. Frame 0 is observed on ticks 0..49. |
 | Deploy runtime | `penspin_deploy` `Clip.frame_at`, anchored to the wall clock | Frame = round(elapsed_s · 50) after entering `POLICY`, so the first `POLICY` tick shows frame 0 (= play tick 49). `HOLD` shows frame 0 for as long as the operator waits. |
 
@@ -116,7 +116,7 @@ Anchor rows, all values from `demonstration_v3n8.csv` (also listed in `verificat
 | `demonstration_v3n8.npz` | The same data plus link positions, joint velocities, the exact 73-wide `motion` command, names and the mapping constants (Section 6). |
 | `verification.json` | Results of the checks against the running env: max differences, observation layout, joint and link names, qpos0, gravity and its angles, palm axes, play timing, clamp-boundary shares, quaternion-sign counts and the anchor rows. |
 | `tools/export_demonstration.py` | Regenerates the three files above from `reference/` and re-runs the checks (Section 9). |
-| `SHA256SUMS` | sha256 of every file here except `README.md` and `SHA256SUMS`. |
+| `SHA256SUMS` | sha256 of every file here except `README.md` and `SHA256SUMS`. Leaving out `README.md` is by design (see the notes below the next table). |
 | `reference/` | Byte-identical copies (checked with `cmp`) of the source files, at their paths relative to the training workspace root. These are the same relative paths as in the team repo: `tasks/pen_spin/...`, `tasks/reorient/wuji-mjlab/...`. |
 
 Inside `reference/` (prefix `W = tasks/reorient/wuji-mjlab/src/wuji_mjlab/tasks/pen_spin/data`):
@@ -139,6 +139,12 @@ Inside `reference/` (prefix `W = tasks/reorient/wuji-mjlab/src/wuji_mjlab/tasks/
 | `tasks/pen_spin/data/demo_repair/results/converted/02_continuous_single_axis/clip_002/reference.npz` | First-pass MediaPipe→OrcaHand joint retarget (`training_eligible: false`) | e2fe3685e1ce20bc |
 | `tasks/pen_spin/data/demo_repair/results/wuji/02_continuous_single_axis__clip_002.npz` | Wuji reference in the Wuji palm frame: `pen_pose_palm`, link positions, contacts, `gravity_palm` | 783bfe40db835c62 |
 | `tasks/pen_spin/data/official/rawdata/clips/02_continuous_single_axis/clip_002.npz`, `index.json`, `../LICENSE`, `../NOTICE` | **Wuji source clip** (Wuji official pen-spin dataset, Apache-2.0): MediaPipe hand landmarks + pen pose. The index lists clips 001–004; only 002 is copied here. | a4f27add2002036e |
+
+Notes on the checksums and on the copied files:
+
+- **`SHA256SUMS` does not list `README.md`, by design.** The documentation can then be corrected without touching the data checksums. The package's top-level `SHA256SUMS` and `MANIFEST.json` do cover this README.
+- **`make_late_start.py`, line 3** cites `../../../../../eval_20261203/SUMMARY.md`. That is an internal diagnosis summary (internal, not shipped; provenance only). Its conclusion is restated in Section 7, stage 8. The comment is left as it is because the script is a byte-identical copy of the training-workspace file (the same sha256 as `../overlay/tasks/pen_spin/training/sim2real_20261130_v3/make_late_start.py`).
+- **Two upstream files contain an absolute path from a teammate's machine**: `tasks/pen_spin/training/sim2real_20261130_v2/clip_002_v2_report.json` (the `source_geometry` field) and the `metadata` string of `tasks/pen_spin/data/demo_repair/results/converted/02_continuous_single_axis/clip_002/reference.npz` (the `source` field). Both are kept byte-identical to the team-branch copies on purpose, so their sha256 can be checked against the team's files: the converted NPZ against `tasks/pen_spin/data/demo_repair/results/converted/...` on the team branches, the v2 report against the copy inside `tasks/pen_spin/training/handoff_20261201/training_workspace.tar.gz` on `share-penspin-handoff-20261201`. Those paths are provenance only: nothing in this folder reads them, and they do not need to exist on your machine.
 
 ## 5. Arrays in `clip_002.npz` (what the training reader loads)
 
@@ -224,7 +230,7 @@ Each stage keeps the 50 Hz frame index of the Wuji source clip until V3 retiming
    - Every array is sliced `[64:]` with no refitting, so v3n8 is bit-identical to v3n[64:] (verified).
    - The preparation map is sliced the same way.
    - This was the 2026-12-03 diagnosis: every policy stalls when clip2 starts at its first frame, but v3n completes the clip from source 0.8 s.
-9. **Policy**: v3n was trained from scratch for 7500 iterations on `OrcaHandV1_PenSpin_Lab20261130v3n_Clip2_DR`. Run `2026-12-03_10-32-53_ftA` resumed from that `model_7500.pt` and fine-tuned on `OrcaHandV1_PenSpin_Lab20261130v3n8_Clip2_DR` with `first_frame_hold_prob` = 0.4 (hold 0.5–3.0 s). The released checkpoint is ftA `model_10000`, after 2500 fine-tuning iterations. The `params/env.yaml` shipped with the policy names this recipe and these joint and link orders.
+9. **Policy**: v3n was trained from scratch for 7500 iterations on `OrcaHandV1_PenSpin_Lab20261130v3n_Clip2_DR`. Run `2026-12-03_10-32-53_ftA` resumed from that `model_7500.pt` (internal, not shipped; provenance only) and fine-tuned on `OrcaHandV1_PenSpin_Lab20261130v3n8_Clip2_DR` with `first_frame_hold_prob` = 0.4 (hold 0.5–3.0 s). The released checkpoint is ftA `model_10000`, after 2500 fine-tuning iterations. The `../policy/params/env.yaml` in this package names this recipe and these joint and link orders.
    - Why this checkpoint (large-sample GPU evaluation from source 0.8 s, details in `../eval`): stress test (full DR + disturbances, 2048 episodes) success 47.0% [44.9, 49.2], tied best with ftA 9000 and ft0 8500 (v3n 7500 before fine-tuning: 38.7%); DR only, no disturbances (1024 episodes) 89.6% ± 1.9, start-hold failures 0.1% (v3n 7500: 78.1%).
 
 How far the tracked reference is from the Wuji source pen (palm frame, at the same source instant): position median 16.9 mm, p95 24.5 mm, max 26.6 mm; shaft direction median 1.1°, p95 8.4°, max 10.8°. A real pen following the Wuji source pen path would therefore read about 2 cm away from what this policy expects, even with perfect perception.
@@ -232,7 +238,7 @@ How far the tracked reference is from the Wuji source pen (palm frame, at the sa
 ## 8. Checking the lab's perception against this reference
 
 1. **Frames**: the observer must publish the pen in `right_palm_link` as `[x, y, z, qw, qx, qy, qz]`, with the origin at the shaft midpoint and +X toward A_top. That is what `palm.py` `pen_in_palm` and `bridge.py` already do, and it matches the training side. Compare against `pen_palm_*` and `pen_palm_shaft_*`, not against `pen_w_*`, and compare rotations or shaft axes, not quaternion components. Only the two shaft points (`obs_pen_*`, A_top point first) reach the policy: roll about the shaft is never observed, but an observer that swaps A_top and A_bot shows the policy a reversed pen.
-2. **Static check**: pose the hand at frame 0, either `q_*_rad` or `ticks_*` (the deploy `EASE` state does this). Place the pen in that grasp and compare the observer pose with row 0:
+2. **Static check**: pose the hand at v3n8 frame 0, either `q_*_rad` or `ticks_*` of row 0. The deploy `EASE` state moves the hand to frame 0 of its bundle's clip, so it gives this pose **only with a bundle exported from the v3n8 task** (`OrcaHandV1_PenSpin_Lab20261130v3n8_Clip2_DR`; see the "Clip" item below). Do not use the `EASE` pose of the existing `clip002_004_dr_scratch` bundle: its `clip_002` frame 0 differs from v3n8 frame 0 by up to 38.4° per joint (middle_pip −38.4°, thumb_abd −35.5°, index_abd −21.4°, thumb_dip −18.2°), and its pen sits 19.2 mm away. Place the pen in that grasp and compare the observer pose with row 0:
    - pen position (−10.5, 71.1, 66.7) mm;
    - A_top direction (0.912, −0.065, 0.405).
    - The deploy runtime refuses to start beyond 50 mm or 60°, and reports "the pen is reversed" beyond 120°.
@@ -255,19 +261,21 @@ How far the tracked reference is from the Wuji source pen (palm frame, at the sa
 
 ## 9. Reproduce
 
-The commands below assume this release folder sits next to the training workspace, as in `penspin_handoff_20261201/release/...` and `penspin_handoff_20261201/orcahand_training_workspace/`. Paths contain spaces: quote them.
+`<workspace>` is the team training workspace with this release's `overlay/` applied (`orcahand_training_workspace` from "Rebuilding the task from the team repo" in `../README.md`). `<release>` is this release folder. Quote paths that contain spaces.
 
 ```bash
-cd "<penspin_handoff_20261201>/orcahand_training_workspace/tasks/reorient/wuji-mjlab"
+cd "<workspace>/tasks/reorient/wuji-mjlab"
 MPLCONFIGDIR=/tmp/mpl WARP_CACHE_PATH=/tmp/warp \
-  python ../../../../release/policy_ftA10000_20261203/demonstration/tools/export_demonstration.py
-cd ../../../../release/policy_ftA10000_20261203/demonstration
+  python -B "<release>/demonstration/tools/export_demonstration.py"
+cd "<release>/demonstration"
 shasum -a 256 -c SHA256SUMS
 ```
 
+The script finds `reference/` relative to its own location, so the release folder can sit anywhere. (The usage line in its docstring shows the relative path of the original layout, where the release folder sat next to the workspace.)
+
 The script's derivation reads only `reference/`. It points the task's recipe and clips root at the copies in this folder, builds the play environment on the CPU, asserts every equality listed in `verification.json`, checks that the reference never leaves the action clamp, steps one zero-action play episode (680 ticks) to verify the timing, and rewrites the CSV, NPZ and `verification.json`. It prints `ok` at the end.
 
-- It needs the training workspace's Python environment (torch, mjlab, mujoco, wuji-mjlab installed editable), run from the `wuji-mjlab` directory so that `src` is importable, and the task `OrcaHandV1_PenSpin_Lab20261130v3n8_Clip2_DR` must be registered there. The environment also loads the package's own `profile.json` and MJCF; the copies in `reference/` are byte-identical to the workspace files.
+- It needs the training workspace's Python environment (torch, mjlab, mujoco, wuji-mjlab installed editable), run from the `wuji-mjlab` directory so that `src` is importable, and the task `OrcaHandV1_PenSpin_Lab20261130v3n8_Clip2_DR` must be registered there (the team workspace registers it only after `../overlay/apply_overlay.sh`). The environment also loads the package's own `profile.json` and MJCF; the copies in `reference/` are byte-identical to the workspace files.
 - On macOS arm64 (CPU) a re-run reproduces `SHA256SUMS` exactly. On another platform, the env-derived values (`motion_command_73` in the NPZ and the max differences in `verification.json`) can differ in the last bits; compare those numerically. The CSV is pure numpy and should match exactly.
 - If you change anything, recompute `SHA256SUMS` (every file except `README.md` and `SHA256SUMS`).
 
@@ -276,4 +284,4 @@ The script's derivation reads only `reference/`. It points the task's recipe and
 - The v3n8 reference is a human pen spin (Wuji source clip) mapped onto the OrcaHand geometrically. Only stages 4–8 checked geometry, contacts and servo limits. The V3 audit found unsupported moments in all versions: about 16–26% of samples lack support even under gravity alone.
 - The palm frame's relation to the real hand depends on the wrist tag's measured pose, `perception/config/wrist_tag.yaml`. On the branch it is still a placeholder with `measured: false`.
 - The 15 Hz / 20 ms camera model comes from the 2026-11-30 profile (`camera.capture_hz` 15, "slow stereo camera: 1280x720 at 15 fps") plus the earlier 1-tick lag assumption; the profile itself notes that end-to-end latency has not been measured. It is not a measured latency distribution of the current pipeline.
-- History: this folder was first shipped with the ftA 9500 release candidate (`policy_ftA9500_20261203`). For ftA 10000 the reference data are unchanged: the CSV and `reference/` are byte-identical, and the NPZ has identical arrays with extended `metadata` and deterministic zip timestamps. The README and `verification.json` were corrected and extended (canonical gravity angles, quaternion sign, clamp boundary, exact anchor rows).
+- History: this folder was first prepared for an internal ftA 9500 build (never published). For ftA 10000 the reference data are unchanged: the CSV and `reference/` are byte-identical to that earlier preparation, and the NPZ has identical arrays with extended `metadata` and deterministic zip timestamps. The README and `verification.json` were corrected and extended (canonical gravity angles, quaternion sign, clamp boundary, exact anchor rows).

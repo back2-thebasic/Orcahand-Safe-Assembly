@@ -40,7 +40,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 RELEASE = HERE.parent
 TASK = 'OrcaHandV1_PenSpin_Lab20261130v3n8_Clip2_DR'
-FTA_OVERRIDES = ['env.commands.motion.first_frame_hold_prob=0.4']   # cloud/run_ft.sh, tag ftA
+FTA_OVERRIDES = ['env.commands.motion.first_frame_hold_prob=0.4']   # tag ftA in cloud/run_ft.sh (internal, not shipped; provenance only)
 CLIP_SHA256 = 'b23673335dd2d37023618ea41760d1c37284c0ab0fcff103390a46997adefd74'
 WUJI_REL = Path('tasks/reorient/wuji-mjlab')
 

@@ -11,18 +11,20 @@
    "run": "2026-12-03_10-32-53_ftA",
    "sha256": "3c7d7c4bbecdd21e93290f3510800684c30964e917c884420fe4d1709ac216dd",
    "iteration": 10000,
-   "path": "carc_checkpoints/runpod/2026-12-03_10-32-53_ftA/model_10000.pt"
+   "path": "../policy/model_10000.pt",
+   "path_note": "relative to this docs folder: the released checkpoint in the policy/ folder of this release",
+   "training_run_path": "carc_checkpoints/runpod/2026-12-03_10-32-53_ftA/model_10000.pt (internal, not shipped; provenance only; byte-identical to the released file, same sha256)"
   },
   "task": "OrcaHandV1_PenSpin_Lab20261130v3n8_Clip2_DR",
   "reference": "the v3n8 reference (Wuji clip_002 retargeted): Wuji official pen-spin dataset clip 02_continuous_single_axis/clip_002 (MediaPipe hand landmarks + pen pose, 658 frames at 50 Hz) retargeted to OrcaHand v1, refitted to the joint ranges measured on the lab hand on 2026-11-30, V3 \"v3n\" variant (trimmed at source frame 92 = 1.84 s, retimed x1.228 to the measured servo speed/acceleration budget, 695 frames), sliced at v3n frame 64 (source 0.818 s after the trim) = \"v3n8\", 631 frames. It is NOT a lab recording: \"20261130\" in names is the date of the lab hardware measurements.",
-  "history": "v3n trained from scratch for 7500 iterations on OrcaHandV1_PenSpin_Lab20261130v3n_Clip2_DR (CARC V100); fine-tuned 2500 iterations (7500 -> 10000) on OrcaHandV1_PenSpin_Lab20261130v3n8_Clip2_DR with env.commands.motion.first_frame_hold_prob=0.4 (RunPod A40, run 2026-12-03_10-32-53_ftA, same params/agent.yaml and params/env.yaml as the earlier ftA 9500 release)",
+  "history": "v3n trained from scratch for 7500 iterations on OrcaHandV1_PenSpin_Lab20261130v3n_Clip2_DR (CARC V100); fine-tuned 2500 iterations (7500 -> 10000) on OrcaHandV1_PenSpin_Lab20261130v3n8_Clip2_DR with env.commands.motion.first_frame_hold_prob=0.4 (RunPod A40, run 2026-12-03_10-32-53_ftA; ../policy/params/agent.yaml and ../policy/params/env.yaml record its configuration). An internal ftA 9500 build (never published) came from the same run with the same params.",
   "selection": {
-   "note": "quoted from the release's large-sample GPU evaluation from source 0.8 s (not re-measured here)",
+   "note": "quoted from the release's large-sample GPU evaluation from source 0.8 s (summaries in ../eval/; not re-measured here)",
    "stress_full_dr_plus_disturbances_2048_episodes": "success 47.0 % [44.9, 49.2], tied best with ftA 9000 and ft0 8500; v3n 7500 (before fine-tuning) 38.7 %",
    "dr_only_no_disturbances_1024_episodes": "success 89.6 % +/- 1.9 (best group, start-hold failures 0.1 %); v3n 7500 78.1 %",
    "nominal_play": "completes the clip",
    "failure_modes": "failures cluster in the 1 s start hold under pushes (~35 % of stress episodes, mostly disturbance-driven) and at source 5.75-7.0 s (fast shaft rotation, mostly shaft-axis errors)",
-   "training_stability": "occasional numerically exploding episodes caused value-loss blow-ups and policy collapses (ft0 >= 11800, ftB2k 13300+); ftA 10000 precedes ftA's minor event at 10147. When the pen is lost, the physics often also trips the \"unstable\" termination in the same step."
+   "training_stability": "occasional numerically exploding episodes caused value-loss blow-ups and policy collapses (ftA collapsed at 11666 and recovered; ft0 at 11760 and ftB2k at 13219 did not recover; ftB2k also collapsed at 9962 and recovered); ftA 10000 precedes ftA's minor event at 10147. When the pen is lost, the physics often also trips the \"unstable\" termination in the same step."
   },
   "network": "rsl_rl MLPModel actor: 127 -> 1024 -> 512 -> 256 -> 32 (ELU), reshaped [2, 16]; the deterministic action is the first row (Gaussian mean); clip_actions = None (raw output is unbounded)",
   "input_normalization": "(obs - mean) / (std + 0.01)  [rsl_rl EmpiricalNormalization, eps=1e-2], inside the actor; feed the RAW 127-D observation, the normalizer is part of the actor weights",
@@ -2422,16 +2424,16 @@
     "topic": "pen pose latency accounting",
     "training_expects": "pen observation age (true pose -> policy input) 20..80 ms without dropouts (1-tick lag + 15 Hz sample-and-hold; play mean 44 ms); training adds dropouts (this policy's training-config sample: 9.5 % of samples older than 80 ms, p95 140 ms, p99 300 ms). Hardware budget (POLICY_IO.md 2.4): with a free-running camera at f Hz and exposure-to-usable latency D, age = D .. D + 1000/f ms, mean D + 500/f. At 15 Hz max age <= 80 ms needs D <= 13.3 ms and the trained mean needs D = 10.7 ms (no room for latency beyond the modelled 20 ms); at 30 Hz D <= 46.7 ms (mean match at D = 27.3 ms).",
     "team_guide": "perception/pen_perception/camera.py:78 timestamps a frame with time.monotonic() after cv2 read() returns, so exposure, sensor readout and USB/driver buffering are not counted; pen_camera.py:29 converts it to an age in control ticks (a float), sampled at the start of the tick. The logged pen_age (README.md:183) is therefore a LOWER bound of the true age. The 150 ms timeout (README.md:156) bounds only the measured part.",
-    "recommendation": "Measure D end to end once (a blinking LED or a moving pen filmed next to a running clock), add it to the logged pen_age when comparing with the golden trace's cam_age_ticks, and prefer a 30 Hz capture if D is above ~13 ms. Keep using the latest valid pose without smoothing, interpolation or extrapolation, as the training model does."
+    "recommendation": "Measure D end to end once (a blinking LED or a moving pen filmed next to a running clock), add it to the logged pen_age when comparing with the golden trace's cam_age_ticks, and prefer a 30 Hz capture if D is above 13.3 ms (the 15 Hz bound; at 30 Hz the bound is 46.7 ms). Keep using the latest valid pose without smoothing, interpolation or extrapolation, as the training model does."
    },
    {
     "id": "M6",
     "status": "ambiguity",
     "severity": "medium",
     "topic": "palm-frame calibration source",
-    "training_expects": "pen pose in the right_palm_link frame; the policy tolerates a constant palm-frame error of up to about +/-8 mm per axis and 0.05 rad (2.9 deg) (training camera bias), plus +/-2 mm / 0.86 deg jitter per capture.",
+    "training_expects": "pen pose in the right_palm_link frame; the policy tolerates a constant palm-frame error of up to +/-8 mm / 0.05 rad (2.9 deg) (training camera bias: +/-8 mm per palm axis, 0.05 rad about a random axis), plus +/-2 mm / 0.86 deg jitter per capture.",
     "team_guide": "wrist_tag.yaml is a placeholder (sim site on the back of the palm, measured: false); the guide uses AprilTag 36h11 ID 0 (50.4 mm) rigid with the palm. The lab's own calibration uses AprilTag 36h11 id 320 (20 mm) on the wrist base plus a wrist-hinge model (cameras.json notes), and cameras.json T_cam_from_palm is valid only for the 2026-11-30 setup.",
-    "recommendation": "Use one documented chain to right_palm_link and verify it against a known pen placement (README.md step 5, the 20 mm move along a known palm axis at README.md:115) to well under 8 mm / 3 deg. If the tag is on the wrist base, the wrist angle must equal the calibrated one."
+    "recommendation": "Use one documented chain to right_palm_link and verify it against a known pen placement (README.md step 5, the 20 mm move along a known palm axis at README.md:115) to well inside +/-8 mm / 0.05 rad (2.9 deg). If the tag is on the wrist base, the wrist angle must equal the calibrated one."
    },
    {
     "id": "M7",

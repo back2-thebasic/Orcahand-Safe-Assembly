@@ -2,14 +2,15 @@
 
 The OrcaHand v1 pen-spin actor released in this package, exported so it can run outside mjlab / rsl_rl.
 
-- **Checkpoint:** run `ftA` (`carc_checkpoints/runpod/2026-12-03_10-32-53_ftA/`), `model_10000.pt`, sha256
-  `3c7d7c4bbecdd21e93290f3510800684c30964e917c884420fe4d1709ac216dd`. rsl_rl 5.4.2 PPO, a residual policy that tracks
-  **the v3n8 reference (Wuji clip_002 retargeted)**.
+- **Checkpoint:** `model_10000.pt` of run `ftA` (iteration 10000), sha256
+  `3c7d7c4bbecdd21e93290f3510800684c30964e917c884420fe4d1709ac216dd`, a byte-identical copy of the checkpoint in the run
+  directory `carc_checkpoints/runpod/2026-12-03_10-32-53_ftA/` (internal, not shipped; provenance only). rsl_rl 5.4.2
+  PPO, a residual policy that tracks **the v3n8 reference (Wuji clip_002 retargeted)**.
 - **History:** trained from scratch for 7500 iterations on `OrcaHandV1_PenSpin_Lab20261130v3n_Clip2_DR` (v3n 7500), then
   fine-tuned for 2500 iterations (7500 -> 10000) on **`OrcaHandV1_PenSpin_Lab20261130v3n8_Clip2_DR`** with
   `first_frame_hold_prob=0.4` (start holds of 0.5-3.0 s; training resets only). Use the v3n8 task and the v3n8
-  reference with this policy. This directory supersedes the earlier ftA 9500 build (`policy_ftA9500_20261203`), which
-  exported `model_9500.pt` of the same run; nothing here comes from that checkpoint.
+  reference with this policy. An internal ftA 9500 build (never published) exported `model_9500.pt` of the same run;
+  nothing here comes from that checkpoint.
 - **The reference is not a lab recording.** It is the Wuji official pen-spin dataset clip
   `02_continuous_single_axis/clip_002` (MediaPipe hand landmarks + pen pose, 658 frames at 50 Hz) retargeted to
   OrcaHand v1, refitted to the joint ranges measured on the lab hand on 2026-11-30 (the "20261130" in the task names is
@@ -17,8 +18,9 @@ The OrcaHand v1 pen-spin actor released in this package, exported so it can run 
   speed/acceleration budget, 695 frames), then sliced at v3n frame 64 (source 0.818 s after the trim) = "v3n8"
   (631 frames). Details and per-frame tables: [`../demonstration/README.md`](../demonstration/README.md).
 - **Exports verified** against `runner.get_inference_policy()` on a fresh ftA 10000 play-config episode and 1024
-  random/perturbed inputs: TorchScript is bit-identical; onnxruntime and numpy agree to float32 rounding (max
-  3.6e-6 on the episode, 9.9e-5 on absurd out-of-distribution inputs). Details:
+  random/perturbed inputs: TorchScript is bit-identical when called one row at a time (batch 1); batched calls differ
+  by float32 summation order (<= 3.8e-6 on episodes, 1.1e-4 on perturbed vectors). onnxruntime and numpy agree to
+  float32 rounding (max 3.6e-6 on the episode, 9.9e-5 on absurd out-of-distribution inputs). Details:
   [EXPORT_VERIFICATION.md](EXPORT_VERIFICATION.md).
 
 ## Why ftA 10000
@@ -32,24 +34,26 @@ Large-sample GPU evaluation from source 0.8 s (summaries in [`../eval/`](../eval
 - **Nominal play:** completes the clip.
 - **Where it fails:** failures cluster in the 1 s start hold under pushes (~35 % of stress episodes, mostly
   disturbance-driven) and at source 5.75-7.0 s (fast shaft rotation, mostly shaft-axis errors).
-- **Known training issue:** occasional numerically exploding episodes caused value-loss blow-ups and policy collapses
-  (ft0 >= 11800, ftB2k 13300+); ftA 10000 precedes ftA's minor event at 10147. When the pen is lost, the physics often
-  also trips the `unstable` termination in the same step.
+- **Known training issue:** occasional numerically exploding episodes caused value-loss blow-ups and policy collapses.
+  ftA had a minor event at iteration 10147 and collapsed at 11666, then recovered; ft0 collapsed at 11760 and ftB2k at
+  13219, and neither recovered (ftB2k also collapsed at 9962 and recovered). ftA 10000 precedes ftA's collapse.
+  Likely mechanism and suggested fixes: [`../README.md`](../README.md), "Known issues". When the pen is lost, the
+  physics often also trips the `unstable` termination in the same step.
 
 ## Files
 
 | File | What it is |
 |---|---|
-| `model_10000.pt` | Original rsl_rl checkpoint, byte-identical copy of `carc_checkpoints/runpod/2026-12-03_10-32-53_ftA/model_10000.pt`. Contains actor, critic, optimizer state (iteration 10000). |
+| `model_10000.pt` | Original rsl_rl checkpoint, byte-identical copy of `carc_checkpoints/runpod/2026-12-03_10-32-53_ftA/model_10000.pt` (internal, not shipped; provenance only). Contains actor, critic, optimizer state (iteration 10000). |
 | `params/agent.yaml`, `params/env.yaml` | The run's own config dump, byte-identical copies (the same files as for every checkpoint of run ftA). `env.yaml` is the **training** config (DR, noise, `first_frame_hold_prob=0.4`); the play config differs (no DR, noise or disturbances). |
-| `actor_torchscript.pt` | TorchScript actor, `forward(obs[B,127]) -> action[B,16]`, any batch size, normaliser included. Needs only `torch`. |
-| `actor.onnx` | ONNX actor (opset 13), input `obs` float32 `[1,127]`, output `actions` float32 `[1,16]`, normaliser included. Same I/O names, shape and opset as the lab's deploy `policy.onnx`. Metadata props name the checkpoint (`policy`, `checkpoint`, `checkpoint_iteration` = 10000, `checkpoint_sha256`) and summarise task, I/O and post-processing. |
+| `actor_torchscript.pt` | TorchScript actor, `forward(obs[B,127]) -> action[B,16]`, any batch size, normaliser included. Needs only `torch`. The `*.debug_pkl` records that `torch.jit.save` writes (source ranges with the exporting machine's file paths) are removed; `torch.jit.load` does not need them. |
+| `actor.onnx` | ONNX actor (opset 13), input `obs` float32 `[1,127]`, output `actions` float32 `[1,16]`, normaliser included. Same I/O names, shape and opset as the lab's deploy `policy.onnx`. Metadata props name the checkpoint (`policy`, `checkpoint`, `checkpoint_iteration` = 10000, `checkpoint_sha256`) and summarise task, I/O and post-processing; `checkpoint` gives the training path `carc_checkpoints/runpod/2026-12-03_10-32-53_ftA/model_10000.pt` (internal, not shipped; provenance only), which is `model_10000.pt` here. |
 | `actor_weights.npz` | All actor weights and the normaliser statistics as float32 arrays, plus `policy`, `checkpoint_iteration`, `checkpoint_sha256` (see below). |
 | `run_policy_numpy.py` | numpy-only forward pass (`load_weights`, `forward`) and a CLI that runs on a `.npz` of observations. |
 | `check_onnx.py` | Runs `actor.onnx` with onnxruntime on a `.npz` of observations, prints the model's metadata and compares with expected actions (warns if the `.npz` came from another checkpoint). |
 | `test_vectors.npz` | 1704 `obs` -> `action` pairs from the real ftA 10000 inference policy (rows 0-679 = one play-config episode, seed 7, in time order; then 1024 random/perturbed rows). |
 | `EXPORT_VERIFICATION.md`, `verification_results.json` | Verification report and its numbers. |
-| `export_policy.py`, `verify_export.py` | How the exports and the verification were produced (training venv). Both default to `model_10000.pt` in this directory. |
+| `export_policy.py`, `verify_export.py` | How the exports and the verification were produced (training venv, `python -B`). Both default to `--ckpt model_10000.pt` in this directory; they also need the team training workspace's wuji-mjlab (`--wuji-src` / `--wuji-mjlab`, see [Re-running the export](#re-running-the-export)). |
 | `sensitivity.py` | numpy-only, single-step sensitivity of the action to perception errors (table below). |
 | `SHA256SUMS` | sha256 of every file in this directory; check with `shasum -a 256 -c SHA256SUMS`. |
 
@@ -60,14 +64,37 @@ sha256 of the main files (all files: `SHA256SUMS`):
 | `model_10000.pt` | `3c7d7c4bbecdd21e93290f3510800684c30964e917c884420fe4d1709ac216dd` |
 | `params/agent.yaml` | `4c80e6d7093f8c8ae6b1b1c0722fd7304ac0db29f2cd03af601d218cbe196bba` |
 | `params/env.yaml` | `2f885248e8ed7806441253b4270b9d791298b354106d80f8ccde760c68118819` |
-| `actor_torchscript.pt` | `627fb70603717c8d540fe06d4f75321b1810e3b2408e3675cc8c5ece2f5f2296` |
+| `actor_torchscript.pt` | `0a748320b9457b47ba2cfc04f731fefde63d4db43664cfe054a4ea7c972b9f1c` |
 | `actor.onnx` | `974e6e43f59c495ccff9ad4f97c9d6c0e354127673f5595b24c26cb462f2bdd1` |
 | `actor_weights.npz` | `0e0cfc5d6a82c7e89b9f560a16168eb464f3e47160f2b9d717a4985d615ad5e2` |
 | `test_vectors.npz` | `9d1bf6de045a2596c4159f6b538f085cbc8a53dacae9586556bad418cf98211d` |
 
-`actor.onnx` and `actor_weights.npz` are byte-reproducible by `export_policy.py`. `actor_torchscript.pt` is not (the
-TorchScript zip archive differs between runs) but its outputs are bit-identical; re-running `verify_export.py`
-rewrites `test_vectors.npz` with identical arrays but a different zip checksum.
+`export_policy.py` reproduces `actor.onnx` and `actor_weights.npz` byte for byte. It also reproduces
+`actor_torchscript.pt` byte for byte in the environment that exported it, with `wuji_mjlab` importable: it pins
+`PYTHONHASHSEED` (which sets the order of the TorchScript `Final` constants) and strips the `*.debug_pkl` records
+right after `torch.jit.save`.
+Elsewhere only the 40-byte `.data/serialization_id` record can differ (PyTorch derives it from the platform's string
+hash and from the debug records before they are stripped); the outputs are bit-identical. Re-running
+`verify_export.py` in the same environment rewrites `test_vectors.npz` byte for byte.
+
+### Re-running the export
+
+Use the training venv (torch 2.7.1, rsl_rl 5.4.2, mjlab, onnx; see [`../README.md`](../README.md)). Both scripts
+default to `--ckpt model_10000.pt` in this folder. They also need `<wuji-mjlab>` =
+`<scratch>/orcahand_training_workspace/tasks/reorient/wuji-mjlab`, the team training workspace extracted and
+overlaid as in [`../README.md`](../README.md), "Rebuilding the task from the team repo". They find it without a flag
+when `orcahand_training_workspace/` is in the current directory; otherwise pass `--wuji-src <wuji-mjlab>/src`
+(`export_policy.py`) and `--wuji-mjlab <wuji-mjlab>` (`verify_export.py`). `export_policy.py` writes into this folder
+by default; `--out` sends the files elsewhere.
+
+```bash
+cd <scratch>    # the directory that holds orcahand_training_workspace/
+MPLCONFIGDIR=<TMP>/mpl WARP_CACHE_PATH=<TMP>/warp python -B <release>/policy/export_policy.py --out <TMP>/reexport
+shasum -a 256 <TMP>/reexport/actor* <release>/policy/actor*
+# checks the exports in <release>/policy and rewrites test_vectors.npz, EXPORT_VERIFICATION.md and
+# verification_results.json there
+MPLCONFIGDIR=<TMP>/mpl WARP_CACHE_PATH=<TMP>/warp python -B <release>/policy/verify_export.py --ort-python <python with onnxruntime>
+```
 
 ## Interface
 
@@ -203,9 +230,9 @@ action = forward(obs, W)            # (16,); also accepts (N, 127) -> (N, 16)
 Self-tests (each prints the policy it loaded and the max difference against the inference policy's actions):
 
 ```bash
-python run_policy_numpy.py test_vectors.npz     # numpy only
-python check_onnx.py                            # numpy + onnxruntime
-python run_policy_numpy.py my_obs.npz --key obs --out my_actions.npz   # your own (N,127) observations
+python -B run_policy_numpy.py test_vectors.npz     # numpy only
+python -B check_onnx.py                            # numpy + onnxruntime
+python -B run_policy_numpy.py my_obs.npz --key obs --out my_actions.npz   # your own (N,127) observations
 ```
 
 Expected: max |diff| 3.6e-06 on the episode rows and 9.9e-05 overall for both (numbers in `EXPORT_VERIFICATION.md`).
@@ -244,7 +271,7 @@ divided by `eps = 0.01` only, so they must come from the v3n8 reference data exa
 amplified 100x; `../docs/reference_command_v3n8_clip_002.npz` holds all 73 values per frame); they are reference
 data, not perception.
 
-**Single-step sensitivity** (`python sensitivity.py`, numpy only): one synthetic error applied to every one of the
+**Single-step sensitivity** (`python -B sensitivity.py`, numpy only): one synthetic error applied to every one of the
 631 tracking rows of the episode (`time_steps` >= 0), change of the raw action, and the steady-state change of the
 joint target it implies (the EMA converges to `clip(0.5 * raw, +/-0.6)`, so this is
 `|clip(0.5 * raw') - clip(0.5 * raw)|`, before the command-range clamp). Each cell is the max over the 16 joints,

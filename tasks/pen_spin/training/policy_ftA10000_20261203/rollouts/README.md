@@ -1,6 +1,6 @@
 # Rollout traces: ftA 10000 in simulation, tick by tick
 
-These are simulation traces of the released pen-spin policy **ftA 10000**: `../policy/model_10000.pt`, iteration 10000 of run `carc_checkpoints/runpod/2026-12-03_10-32-53_ftA`, sha256 `3c7d7c4bbecdd21e93290f3510800684c30964e917c884420fe4d1709ac216dd`. Each file has one row per 50 Hz control tick. Each row holds what the policy observed, what it commanded, and where the hand and pen actually were. Use them to line up a lab run, meaning the perception output and the `penspin_deploy --log` file, against what the policy saw and expected in training: by frame, by time and by convention. `tools/align_lab_log.py` does this alignment for a deploy log.
+These are simulation traces of the released pen-spin policy **ftA 10000**: `../policy/model_10000.pt`, iteration 10000 of training run `carc_checkpoints/runpod/2026-12-03_10-32-53_ftA` (internal, not shipped; provenance only), sha256 `3c7d7c4bbecdd21e93290f3510800684c30964e917c884420fe4d1709ac216dd`. Each file has one row per 50 Hz control tick. Each row holds what the policy observed, what it commanded, and where the hand and pen actually were. Use them to line up a lab run, meaning the perception output and the `penspin_deploy --log` file, against what the policy saw and expected in training: by frame, by time and by convention. `tools/align_lab_log.py` does this alignment for a deploy log.
 
 All runs use task `OrcaHandV1_PenSpin_Lab20261130v3n8_Clip2_DR`, which tracks **the v3n8 reference (Wuji clip_002 retargeted)**. The reference is **not a lab recording**. It is the Wuji official pen-spin dataset clip `02_continuous_single_axis/clip_002` (MediaPipe hand landmarks + pen pose, 658 frames at 50 Hz), retargeted to OrcaHand v1 and refitted to the joint ranges measured on the lab hand on 2026-11-30. It is the V3 "v3n" variant: trimmed at source frame 92 = 1.84 s, then retimed ×1.228 to the measured servo speed and acceleration budget (695 frames). It was then sliced at v3n frame 64 (source 0.818 s after the trim) into "v3n8" (631 frames). "20261130" in the names is the date of the lab hardware measurements. See `../demonstration/` for the reference itself.
 
@@ -24,8 +24,8 @@ Every number below comes from the running code. The scripts check their own cons
 | `*_joints.png` | All 16 joints in action order. Each panel plots the measured angle, the reference and the commanded target (deg). |
 | `summary.json` | Outcome of **every** run, including all 10 scanned stress seeds: failure step, time, frame and source time, failure reason, env terminations, tracking medians, push counts, servo delay, camera-age histogram and how often each joint target sits at its limit. Also records the selection of the stress traces. |
 | `tools/make_traces.py` | Regenerates everything (see [Regenerate](#regenerate)). The output is deterministic: repeated runs give bit-identical arrays. |
-| `tools/align_lab_log.py` | Aligns a `penspin_deploy --log` file with a trace and writes per-tick comparisons, summary statistics and optional plots (see [Align a lab log](#align-a-penspin_deploy---log-with-a-trace)). numpy only. **Tested on synthetic logs only.** |
-| `tools/test_align_lab_log.py` | Builds synthetic deploy logs with known injected deviations and checks that `align_lab_log.py` recovers them. |
+| `tools/align_lab_log.py` | Aligns a `penspin_deploy --log` file with a trace and writes per-tick comparisons, summary statistics and optional plots (see [Align a lab log](#align-a-penspin_deploy---log-with-a-trace)). It first checks that the log comes from a v3n8 bundle and starts at the v3n8 start pose, and refuses (exit status 3) otherwise unless `--force`. numpy only. **Tested on synthetic logs only.** |
+| `tools/test_align_lab_log.py` | Builds synthetic deploy logs with known injected deviations and checks that `align_lab_log.py` recovers them and that its input checks refuse logs from a wrong clip or a wrong start pose. |
 | `tools/verify_traces.py` | Independent numpy re-check of every trace (frames, axes, errors, observation layout, action processing, timing, CSV). |
 | `SHA256SUMS` | Checksums of every file in this folder: `shasum -a 256 -c SHA256SUMS`. |
 
@@ -51,14 +51,14 @@ Seeds that fail in the start hold are reported but never kept. The script delete
 | 9 | failed in hold | 19 / 0.38 s | 0 (hold) | 0.818 | axis | (tail kept) | – | 12 / 21 / 7 | 65 ms |
 | 10 | failed tracking | 453 / 9.06 s | 404 | 6.945 | axis | unstable | 2.21 cm / 7.79 deg | 101 / 302 / 87 | 65 ms |
 
-Totals: 3 successes, 4 hold failures and 3 tracking failures, all three tracking failures between source 6.07 and 6.95 s. Ten seeds are only an illustration; use the 2048-episode evaluation above for rates. Seeds 1–4 are the four episodes of `../videos/ftA10000_stress_seeds1-4_start0.8s.mp4` (record_stress.py with the same seeds). The outcomes match: the video's 1414 frames are exactly the four trace lengths (67 + 59 + 408 + 680) plus 50 result frames per episode, and episode 3 shows "FAILED (6.10 s)".
+Totals: 3 successes, 4 hold failures and 3 tracking failures, all three tracking failures between source 6.07 and 6.95 s. Ten seeds are only an illustration; use the 2048-episode evaluation above for rates. Seeds 1–4 are the four episodes of `../videos/ftA10000_stress_seeds1-4_start0.8s.mp4`, which was recorded with the same seeds by `eval_20261203/record_stress.py` (internal, not shipped; provenance only). The outcomes match: the video's 1414 frames are exactly the four trace lengths (67 + 59 + 408 + 680) plus 50 result frames per episode, and episode 3 shows "FAILED (6.10 s)".
 
-The stress config matches `eval_20261203/eval_ckpts3.py --mode stress` and `record_stress.py`:
+The stress config is the same as in the evaluation scripts `eval_20261203/eval_ckpts3.py --mode stress` and `eval_20261203/record_stress.py` (internal, not shipped; provenance only). `make_traces.py` sets it up itself, so those scripts are not needed to regenerate the traces:
 
 - the registered task's training config with startup DR, observation noise, pen and fingertip pushes, action masking and reset noise;
 - the disturbance curriculum at full strength (`total_env_steps=0`, `warmup_env_steps=-1`, checked == 1.0 after reset);
 - `trajectory_sampling_mode=uniform`, `first_frame_hold_prob=1.0`, `first_frame_hold_s=(1.0, 1.0)`;
-- the 5 cm / 60 deg failure terminations removed (failure is evaluated as eval_ckpts3 does). Other env terminations stay active. `unstable` ends the trace early when the physics explodes after the pen is lost;
+- the 5 cm / 60 deg failure terminations removed (failure is evaluated after each tick's physics, as `eval_ckpts3.py` does; internal, not shipped; provenance only). Other env terminations stay active. `unstable` ends the trace early when the physics explodes after the pen is lost;
 - `num_envs=1`. A stress trace stops 1 s after its first failure, at `reference_end`, or when the env terminates.
 
 ## Load a trace
@@ -88,7 +88,7 @@ df = pd.read_csv('nominal_seed7.csv')    # flat subset of the columns, one row p
 
 ### Joint order and lab mapping
 
-Lab joint names, servo IDs and the ticks→rad mapping come from the measured 2026-11-30 map in `profile.json` (`wuji_mjlab/tasks/pen_spin/data/sim2real_20261130/profile.json`). It holds the same values as the lab `orcahand_sim2real_info_20261130/joint_mapping/joint_mapping.json` / `.csv`. The mapping is `qpos_rad = rad_per_tick · ticks + offset_rad`. The command range is the lab usable range minus a 1 deg margin, and training clamps every target to it.
+Lab joint names, servo IDs and the ticks→rad mapping come from the measured 2026-11-30 map in `profile.json` (`wuji_mjlab/tasks/pen_spin/data/sim2real_20261130/profile.json`; copy in this release: `../demonstration/reference/tasks/reorient/wuji-mjlab/src/wuji_mjlab/tasks/pen_spin/data/sim2real_20261130/profile.json`). It holds the same values as the lab's own `orcahand_sim2real_info_20261130/joint_mapping/joint_mapping.json` / `.csv` (lab measurement files, not part of this release). The mapping is `qpos_rad = rad_per_tick · ticks + offset_rad`. The command range is the lab usable range minus a 1 deg margin, and training clamps every target to it.
 
 | # | training joint (action/obs order) | lab joint (`right_` + name in joint_mapping.json) | servo id | rad_per_tick | offset_rad | command range (deg) |
 |---|---|---|---|---|---|---|
@@ -120,7 +120,7 @@ The default joint position is 0 for every joint (absolute qpos), so the policy's
 | Reference | 631 frames at 50 fps, **one frame per tick**: 12.62 s of frames, a 12.60 s span from the first frame to the last. The lab deploy advances it by wall clock, `frame = round(elapsed·50)`, which gives the same result when no tick overruns. |
 | Start hold (play reset) | Frame 0 is observed on **ticks 0..49**. Ticks 0..48 have `ref_step` (motion `time_steps`) < 0: the HOLD, `hold = True`. **Tick 49** shows frame 0 with `ref_step = 0`, which is the deploy's first POLICY tick (t_s = 0.98 s). Frame k is shown at **tick 49 + k** (t_s = 0.98 + 0.02·k). 680 ticks in total. |
 | Clip end | The last row has `ref_step = 630` (frame 630, tick 679). `reference_end` fires during that tick's step. |
-| Source time | `source_s = source_frame/50 − 1.84` = seconds of the Wuji clip_002 after the 1.84 s trim (`source_frame` 92 = first frame of the v3n clip). Frame 0 is at **0.818 s** and frame 630 at **11.30 s**. `source_frame` is `source_frame_for_training` from `training/sim2real_20261130_v3/reports/v3n8_clip_002_preparation.npz`; v3n8 frame i = v3n frame i + 64. The reference was retimed and plays slower than the source, so source time advances by **0.30–1.00 source frames per tick**. Use `source_s` only to compare with the "source t" printed on the eval videos or with `../demonstration/`. There is no lab recording of this motion. |
+| Source time | `source_s = source_frame/50 − 1.84` = seconds of the Wuji clip_002 after the 1.84 s trim (`source_frame` 92 = first frame of the v3n clip). Frame 0 is at **0.818 s** and frame 630 at **11.30 s**. `source_frame` is `source_frame_for_training` from `training/sim2real_20261130_v3/reports/v3n8_clip_002_preparation.npz` (copy in this release: `../overlay/tasks/pen_spin/training/sim2real_20261130_v3/reports/v3n8_clip_002_preparation.npz`); v3n8 frame i = v3n frame i + 64. The reference was retimed and plays slower than the source, so source time advances by **0.30–1.00 source frames per tick**. Use `source_s` only to compare with the "source t" printed on the eval videos or with `../demonstration/`. There is no lab recording of this motion. |
 
 **Row semantics.** Row k is one policy tick:
 
@@ -146,19 +146,43 @@ The deploy writes its `--log` file in `penspin_deploy/__main__.py` from `loop.Lo
 - `pen_true` (T×7, NaN on the real hand);
 - `abort_reason`, only when the run was stopped.
 
+### Which logs can be aligned
+
+**Only logs from a deploy bundle exported from task `OrcaHandV1_PenSpin_Lab20261130v3n8_Clip2_DR` are meaningful here**, that is, after item **M1** in `../docs/POLICY_IO.md` is fixed: apply `../overlay/`, then export the bundle from `../policy/model_10000.pt` with the v3n8 task and without the recipe override, so that its clip_002 is the 631-frame v3n8 clip. With any other bundle, for example the earlier `clip002_004_dr_scratch` with its 658-frame clip_002, the lab `frame` index points into a different motion, and a frame-by-frame comparison with these traces means nothing.
+
+`align_lab_log.py` checks this before it aligns anything:
+
+- **Clip (M1).** Every logged `frame` must lie in 0..630, and a completed run must end (DONE) on frame 630. Otherwise it prints `WARNING [clip, M1]: ...` and names the frame it found.
+- **Start pose.** The median lab `qpos` over the first 5 HOLD ticks (0.1 s; `--hold-pose-ticks`) must be within 5 deg (`--hold-pose-tol-deg`) of reference frame 0 for every joint. Otherwise it prints `WARNING [start pose]: ...` with each joint over the tolerance and its offset. Such an offset means the hand was not at the v3n8 start pose when HOLD began: a different clip (M1), a different joint-angle convention or calibration (M3), or an ease to the first pose that did not finish. This check also covers a run that stops before frame 631, where the clip check cannot see a longer clip. The median over the whole HOLD is not a usable test, because the policy already moves the hand during the hold: in `nominal_seed7` the whole-HOLD median is up to 30 deg from frame 0, while the median of the first 5 ticks is within 0.15 deg.
+
+If a check fails, the tool writes nothing and exits with status 3. `--force` aligns anyway and records the failures under `input_checks` in `PREFIX_summary.json`. Log frames outside 0..630 then get no sim row and no reference; they are never clipped onto the v3n8 clip.
+
+**M2 does not block the alignment.** If the deploy still clamps targets to the bundle `ctrl_range_rad` (M2 in `../docs/POLICY_IO.md` not fixed), the input checks pass and the training-rule check (below) reports the clamp difference: `targets_outside_command_range` > 0 and a non-zero `target_lab_minus_training_rule_deg`, at most the width difference between the two ranges (1 deg for `hard_range_rad`, up to 19.1 deg for the MJCF ctrlrange). The synthetic test reproduces this case (3875 targets outside the command range, 1.0 deg). The rest of the comparison stays valid, but the lab policy then drives the hand into states the simulated policy never reached.
+
+Example, with `<...>` as placeholders:
+
+```bash
+# lab run with a bundle exported from the v3n8 task (M1 fixed), logging every tick
+python -m penspin_deploy <BUNDLE_V3N8> --clip clip_002 --hand real --pen camera --log <LOG_DIR>/spin_002_run1.npz
+# from this rollouts/ folder: align it with the nominal trace and plot
+python tools/align_lab_log.py <LOG_DIR>/spin_002_run1.npz --plot --out-prefix <OUT_DIR>/run1
+```
+
 ### With the tool (recommended)
 
 ```bash
 # from this rollouts/ folder; any python with numpy (the deploy venv works); --plot needs matplotlib
-python tools/align_lab_log.py /path/to/spin_002_YYYYmmdd_HHMMSS.npz                      # vs nominal_seed7.npz
+python tools/align_lab_log.py <LOG_DIR>/spin_002_YYYYmmdd_HHMMSS.npz                     # vs nominal_seed7.npz
 python tools/align_lab_log.py LOG.npz --trace stress_seed4.npz --plot                     # vs a stress run
-python tools/align_lab_log.py LOG.npz --hold-align end --out-prefix /tmp/run1            # align the HOLD at its end
+python tools/align_lab_log.py LOG.npz --hold-align end --out-prefix <OUT_DIR>/run1        # align the HOLD at its end
+python tools/align_lab_log.py LOG.npz --hold-pose-tol-deg 8                               # looser start-pose check
+python tools/align_lab_log.py LOG.npz --force                                             # align despite failed checks
 ```
 
 **How it aligns.** By reference frame, never by wall clock:
 
 - POLICY and DONE rows: lab `frame == f` ↔ trace row with `ref_step == f` (tick 49 + f).
-- HOLD rows: counted from the HOLD start (default: lab HOLD tick j ↔ trace row j, j < 49) or, with `--hold-align end`, from the HOLD end (the last lab HOLD tick ↔ trace row 48). The lab hold length depends on when the operator presses Enter. The sim hold is exactly 49 ticks, so lab HOLD ticks beyond that are reported as unmatched. During fine-tuning the hold length was random, 0.5–3.0 s in 40 % of resets (run `params/env.yaml`), so a lab hold of 0.5–3 s (ideally ≈ 1 s, as in eval) stays in distribution.
+- HOLD rows: counted from the HOLD start (default: lab HOLD tick j ↔ trace row j, j < 49) or, with `--hold-align end`, from the HOLD end (the last lab HOLD tick ↔ trace row 48). The lab hold length depends on when the operator presses Enter. The sim hold is exactly 49 ticks, so lab HOLD ticks beyond that are reported as unmatched. During fine-tuning the hold length was random, 0.5–3.0 s in 40 % of resets (`../policy/params/env.yaml`), so a lab hold of 0.5–3 s (ideally ≈ 1 s, as in eval) stays in distribution.
 - The reference (pen pose, axis points, joints) comes by frame from `--ref-trace`. The default is `nominal_seed7.npz`, which covers all 631 frames, so lab ticks past the end of a failed `--trace` still get reference metrics.
 
 **What it compares**, per lab tick and summarised separately for HOLD and POLICY. Medians, p95 and maxima go to `PREFIX_summary.json`; every tick goes to `PREFIX_aligned.csv` / `.npz`.
@@ -188,10 +212,17 @@ python tools/align_lab_log.py LOG.npz --hold-align end --out-prefix /tmp/run1   
 - raw-action noise;
 - a hard-range clamp.
 
-The tool recovers each one: offsets exact to 0.01 deg, bias 3.2 mm, ages 47–107 ms with mean 77 ms, the skipped frame, 3875 targets outside the command range with a 1.0 deg rule difference, and zero difference with the correct clamp. Run it with:
+The tool recovers each one: offsets exact to 0.01 deg, bias 3.2 mm, ages 47–107 ms with mean 77 ms, the skipped frame, 3875 targets outside the command range with a 1.0 deg rule difference, and zero difference with the correct clamp. Both synthetic logs pass the input checks (frames 0..630, start pose within 2.1 deg of frame 0). The test then edits copies of the first log, and the tool must refuse each one with exit status 3, write nothing, and align it with `--force`:
+
+- frames stretched to 0..657, as from the old 658-frame clip_002 (also run as a subprocess, to check the real exit status);
+- frames squeezed to 0..600, so that the run completes on frame 600 (a clip of the wrong length);
+- thumb_pip +8 deg on every row, a hand that is not at the v3n8 start pose (it passes with `--hold-pose-tol-deg 10`);
+- the unedited log with `--hold-pose-ticks 0` (whole HOLD), which fails because the policy moves the hand during the hold.
+
+Run it with:
 
 ```bash
-python tools/test_align_lab_log.py --deploy-src /path/to/Orcahand-pen-spin/tasks/pen_spin/deploy   # or without: local replica
+python -B tools/test_align_lab_log.py --deploy-src <TEAM_REPO>/tasks/pen_spin/deploy   # or without: local replica
 ```
 
 Caveats for real logs:
@@ -205,7 +236,7 @@ Caveats for real logs:
 
 | Lab log field | Trace column | Notes |
 |---|---|---|
-| `frame` | `ref_frame` (`ref_step` when ≥ 0) | v3n8 clip only: the deploy bundle's clip_002 must be exported from the v3n8 reference (631 frames). |
+| `frame` | `ref_frame` (`ref_step` when ≥ 0) | v3n8 clip only: the deploy bundle's clip_002 must be exported from the v3n8 reference (631 frames, M1). A frame above 630, or a DONE row on any frame other than 630, means it was not. |
 | `state` 2 / 3 / 4 | `hold` True / False / last row | the `ref_step = 0` tick (tick 49) is the first POLICY tick |
 | `t − t(first POLICY tick)` | `clip_time_s` = `t_s − 0.98` | wall clock; equals `0.02·frame` when no tick overruns |
 | `qpos` (rad, policy order) | `qpos_meas` = `obs_joint_pos` (nominal) | stress: `obs_joint_pos` includes ±0.015 rad noise. `qpos_meas_ticks` gives the raw servo reading. |
@@ -316,7 +347,7 @@ All arrays have T rows, where T is the number of ticks. Units and frames are rep
 | `pos_err_cm` | T | cm | palm | norm(pen_pos_palm − ref_pen_pos_palm) at tick k (the lab `score()` definition) |
 | `axis_err_deg` | T | deg | palm | angle between `pen_axis_palm` and `ref_pen_axis_palm` at tick k |
 | `rot_err_deg` | T | deg | palm | full rotation error including the uncontrolled roll about the shaft (informational; large values are normal) |
-| `eval_pos_err_cm`, `eval_axis_err_deg` | T | cm, deg | palm | the `eval_ckpts3.py` metrics: right after the tick's 20 ms of physics, against the frame shown in that tick (kinematics one 5 ms substep stale, as in training) |
+| `eval_pos_err_cm`, `eval_axis_err_deg` | T | cm, deg | palm | the metrics of `eval_ckpts3.py` (internal, not shipped; provenance only): right after the tick's 20 ms of physics, against the frame shown in that tick (kinematics one 5 ms substep stale, as in training) |
 | `eval_fail` | T | bool | - | eval_pos_err_cm > 5 or eval_axis_err_deg ≥ 60 (the training failure terminations) |
 | `action_raw` | T×16 | - | joint | policy output (deterministic mean), before scale (lab `raw`) |
 | `residual` | T×16 | rad | joint | EMA_0.5(clip(0.5·raw, ±0.6)) |
@@ -332,7 +363,7 @@ All arrays have T rows, where T is the number of ticks. Units and frames are rep
 Also stored: `columns` (JSON per key) and `meta` (JSON). `meta` contains:
 
 - the run summary;
-- the checkpoint name, iteration and sha256, and `policy_label`;
+- the checkpoint name, iteration and sha256, `policy_label`, and `checkpoint_run`, the training-run directory `carc_checkpoints/runpod/2026-12-03_10-32-53_ftA` (internal, not shipped; provenance only);
 - the reference name and description;
 - timing, conventions (including the gravity vector and the quaternion-sign note), `observation_layout`, `motion_layout`, `link_names`, `distal_links`;
 - action and camera parameters and failure thresholds;
@@ -351,7 +382,7 @@ Booleans are written as 0/1. Every other value is in the units above, with 7 sig
 
 ### summary.json
 
-- `policy`: the label, checkpoint and sha256.
+- `policy`: the label, checkpoint and sha256, and `checkpoint_run` (internal, not shipped; provenance only).
 - `trace_files`: the files that were written.
 - `stress_selection`: the scanned seeds, the rule, the selected seeds and the outcome per seed.
 - `definitions`: how each field is defined.
@@ -372,7 +403,7 @@ These come from comparing the traces with `tasks/pen_spin/deploy` and `perceptio
    - The wrist-tag `pos_in_palm` / `quat_in_palm` really express `right_palm_link`.
    - Any position offset is small: it shows up directly in `obs_object_pose`, and stress training covered a constant bias of only ±8 mm and 2.9 deg.
 6. **Mount orientation.** Gravity in the training palm frame is (0.0383, −0.9750, 0.2188): palm +Y is 12.8 deg from vertical-up and the fingers point 12.6 deg below horizontal. The deploy README says "palm facing up" and `--wrist-deg 0`. Measure the real tilt and compare.
-7. **Clip.** The lab `frame` index lines up with these traces only if the deploy bundle's clip_002 is the **v3n8 reference (Wuji clip_002 retargeted)**: 631 frames, starting at source 0.818 s. The earlier bundle `clip002_004_dr_scratch` uses a different clip_002, with a different trim and timing.
+7. **Clip.** The lab `frame` index lines up with these traces only if the deploy bundle's clip_002 is the **v3n8 reference (Wuji clip_002 retargeted)**: 631 frames, starting at source 0.818 s. The earlier bundle `clip002_004_dr_scratch` uses a different, 658-frame clip_002, with a different trim and timing. `align_lab_log.py` refuses a log whose frames go past 630, whose run completes on another frame, or whose HOLD does not start at the v3n8 start pose (see [Which logs can be aligned](#which-logs-can-be-aligned)).
 8. **Start hold.** Training and eval hold frame 0 for 1.0 s; fine-tuning used 0.5–3.0 s holds. At HOLD entry the deploy resets the EMA, the velocity estimate and the last action, which matches the training reset. The HOLD → POLICY handover, with frame 0 on the first POLICY tick, matches `ref_step = 0` (tick 49).
 9. **Matches (checked):** observation layout and widths (73/16/16/6/16); `last_action` = previous raw output; action scale 0.5, clip ±0.6, EMA α 0.5; pen axis-point mapping (radius 0.10 m, tanh scale 0.15 m, +X point first); palm frame = `right_palm_link`; quaternion order wxyz; 20 ms control period.
 
@@ -386,7 +417,7 @@ These come from comparing the traces with `tasks/pen_spin/deploy` and `perceptio
 - recomputing the bounded axis points from `cam_pose_palm` reproduces `obs_object_pose` (≤ 1e-5);
 - the palm stays at the fixed mount;
 - the recorded termination-time reference step matches the tick;
-- after the run, the applied push wrenches agree with the event terms' flags (`_phase_active`, `_active`, as `record_stress.py` reads them);
+- after the run, the applied push wrenches agree with the event terms' flags (`_phase_active`, `_active`, as `record_stress.py` reads them; internal, not shipped; provenance only);
 - the checkpoint sha256 is recorded and compared with the released one; only a match is labelled "ftA 10000" in the plots and `meta['policy_label']`.
 
 `tools/verify_traces.py` re-checks all three traces independently in numpy (`ALL OK`). Its checks and residuals:
@@ -406,24 +437,25 @@ Determinism: the three kept traces came out bit-identical in three generations. 
 
 ## Regenerate
 
-From the handoff root. Paths are resolved relative to `tools/make_traces.py`. This needs the handoff venv with mjlab 1.6, rsl_rl 5.4.2, torch, mujoco and matplotlib. It runs on CPU and takes about 2 minutes for the nominal run plus the 10-seed scan.
+The commands below run from the root of the internal working layout `<HANDOFF>`, which holds this folder under `release/` next to `orcahand_training_workspace/`. That workspace is the team training workspace (`training_workspace.tar.gz` of `handoff_20261201`) with `../overlay/` applied, as `../README.md` describes. Default paths are resolved relative to `tools/make_traces.py`. In the team repository, or any other layout, pass `--wuji-root` and `--reports` explicitly. This needs the handoff venv with mjlab 1.6, rsl_rl 5.4.2, torch, mujoco and matplotlib. It runs on CPU and takes about 2 minutes for the nominal run plus the 10-seed scan.
 
 ```bash
 python release/policy_ftA10000_20261203/rollouts/tools/make_traces.py
 # options:
-#   --ckpt PATH            default ../policy/model_10000.pt (byte-identical to
-#                          carc_checkpoints/runpod/2026-12-03_10-32-53_ftA/model_10000.pt, sha256 3c7d7c4b...)
+#   --ckpt PATH            default ../policy/model_10000.pt (byte-identical to the training-run file
+#                          carc_checkpoints/runpod/2026-12-03_10-32-53_ftA/model_10000.pt, sha256 3c7d7c4b...;
+#                          internal, not shipped; provenance only)
 #   --runs nominal:7       explicit mode:seed runs, always written
 #   --stress-scan 1-10     stress seeds to scan ("A-B", "A,B,C" or "none"); keeps the lowest success and the lowest
 #                          tracking failure and deletes stale stress_seed<N>.* files
-#   --wuji-root PATH       default <handoff>/orcahand_training_workspace/tasks/reorient/wuji-mjlab
-#   --reports PATH         default <handoff>/orcahand_training_workspace/tasks/pen_spin/training/sim2real_20261130_v3/reports
+#   --wuji-root PATH       default <HANDOFF>/orcahand_training_workspace/tasks/reorient/wuji-mjlab
+#   --reports PATH         default <HANDOFF>/orcahand_training_workspace/tasks/pen_spin/training/sim2real_20261130_v3/reports
 #   --out DIR  --tail-s 1.0  --no-plots
 python release/policy_ftA10000_20261203/rollouts/tools/verify_traces.py
 ```
 
-The published files were generated with `--ckpt carc_checkpoints/runpod/2026-12-03_10-32-53_ftA/model_10000.pt` (same sha256 as the release copy). `MPLCONFIGDIR` and `WARP_CACHE_PATH` default to subfolders of the system temp directory. Outside the handoff layout, pass `--wuji-root` and `--reports`; they are needed for the task registration, the v3n8 data and the source-frame tables. A different checkpoint is labelled "NOT the released ftA 10000" in the plots and the meta.
+The published files were generated with `--ckpt carc_checkpoints/runpod/2026-12-03_10-32-53_ftA/model_10000.pt` (internal, not shipped; provenance only), which has the same sha256 as the release copy `../policy/model_10000.pt`, so the default `--ckpt` reproduces them. `MPLCONFIGDIR` and `WARP_CACHE_PATH` default to subfolders of the system temp directory. Outside the handoff layout, pass `--wuji-root` and `--reports`; they are needed for the task registration, the v3n8 data and the source-frame tables. A different checkpoint is labelled "NOT the released ftA 10000" in the plots and the meta.
 
 ## History
 
-An earlier internal build of this folder (checkpoint ftA 9500, not shipped) contained `stress_seed3` (success) and `stress_seed2` (failure at source 5.68 s), picked by hand to match that build's stress video. For ftA 10000 the stress traces are selected by the rule above. Seed outcomes differ between checkpoints, so `stress_seed2` was removed and `stress_seed3` is now the tracking failure.
+An earlier version of this folder was made for an internal ftA 9500 build (never published). It contained `stress_seed3` (success) and `stress_seed2` (failure at source 5.68 s), picked by hand to match that build's stress video. For ftA 10000 the stress traces are selected by the rule above. Seed outcomes differ between checkpoints, so `stress_seed2` was removed and `stress_seed3` is now the tracking failure.

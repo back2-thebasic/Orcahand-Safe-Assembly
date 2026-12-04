@@ -32,7 +32,7 @@ Columns in the stress file:
 The stress file also lists paired McNemar comparisons. These pair the same seed and the same env index. Each checkpoint is compared with its run's 7500 reference: for ft0 and ftA that is v3n 7500 with the task default residual clip; for ftB2k it is the same weights scored with clip 0.8. Each is also compared with the best checkpoint.
 
 How to read the numbers:
-- **Stress success.** The top group is ft0 8500, ftA 9000 and ftA 10000, all at 47.0 %. v3n 7500 scores 38.7 %, and the improvement over it is significant at p < 1e-13.
+- **Stress success.** The top group is ft0 8500, ftA 9000 and ftA 10000, all at 47.0 %. v3n 7500 scores 38.7 %, and the improvement over it is significant for all three (paired McNemar p ≤ 3e-13; ftA 10000: p = 7e-14).
 - **Randomization only.** ftA 10000 scores 89.6 %, the same as the best within noise. Its start-hold failure rate is 0.1 %. v3n 7500 scores 78.1 %.
 - **Broken checkpoints.** ft0 12000 and ftB2k 13500, 14000 and 14100 score 0 %; they sit in training collapses. ft0 12300 and ftB2k 10000 are degraded.
 - **Paired statistics.** Paired statistics are valid only between results from the same device, seed and env count. Simulations on the CPU and the GPU with the same seed draw different random streams.

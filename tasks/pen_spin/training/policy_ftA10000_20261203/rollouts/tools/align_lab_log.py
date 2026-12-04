@@ -2,6 +2,23 @@
 
     python align_lab_log.py LAB_LOG.npz [--trace ../stress_seed4.npz] [--ref-trace ../nominal_seed7.npz]
                             [--hold-align start|end] [--out-prefix PREFIX] [--plot]
+                            [--hold-pose-tol-deg 5] [--hold-pose-ticks 5] [--force]
+
+Only logs from a deploy bundle exported from task OrcaHandV1_PenSpin_Lab20261130v3n8_Clip2_DR (the v3n8 clip,
+631 frames; item M1 in ../../docs/POLICY_IO.md) can be aligned with these traces. Two input checks run first:
+
+  clip       the log's frame index must stay within 0..630, and a completed run (a DONE row) must end on frame
+             630. A larger frame or a different last frame means the bundle's clip_002 is not the v3n8 clip.
+  start pose the median lab qpos over the first --hold-pose-ticks HOLD ticks (default 5 = 0.1 s, before the servos
+             have followed the first policy commands) must be within --hold-pose-tol-deg (default 5 deg) of
+             reference frame 0 for every joint. A larger difference means the hand was not at the v3n8 start pose:
+             a different clip (M1), a different joint-angle convention or calibration (M3), or an unfinished ease.
+             --hold-pose-ticks 0 uses the whole HOLD; the simulated run itself fails that variant (the policy moves
+             the hand by up to ~30 deg during the 0.98 s hold), so it is for diagnosis only.
+
+If a check fails, the tool prints a WARNING for each failure on stderr, writes nothing and exits with status 3.
+--force aligns anyway; the failures are then recorded under "input_checks" in PREFIX_summary.json. Log frames
+outside 0..630 are never clipped onto the clip: they get no sim row and no reference.
 
 LAB_LOG.npz is the file `python -m penspin_deploy BUNDLE --clip clip_002 ... --log LAB_LOG.npz` writes
 (tasks/pen_spin/deploy/penspin_deploy/loop.py `Log` + __main__.py on branch share-penspin-handoff-20261201):
@@ -52,6 +69,8 @@ LOG_KEYS = ('t', 'state', 'frame', 'qpos', 'qvel', 'pen_obs', 'pen_age', 'raw', 
 AXIS_RADIUS_M = 0.10       # bounded_axis_points radius (training: motion.axis_points, deploy: axis_point_radius_m)
 TANH_SCALE_M = 0.15        # object_position_tanh_scale_m
 FAIL_POS_CM, FAIL_SHAFT_DEG = 5.0, 60.0
+V3N8_TASK = 'OrcaHandV1_PenSpin_Lab20261130v3n8_Clip2_DR'
+EXIT_INPUT_CHECK = 3       # exit status when an input check fails and --force is not given
 
 
 # --------------------------------------------------------------------------------------------- geometry
@@ -167,6 +186,70 @@ def frame_rows(tr):
   return dict(zip(frames.tolist(), rows.tolist()))
 
 
+def input_checks(lab, ref, ref_by_frame, n_frames, joints, tol_deg, pose_ticks):
+  """Check that the log comes from a v3n8 bundle and starts at the v3n8 start pose. Returns a JSON-able dict."""
+  st, fr = lab['state'], lab['frame']
+  logged = (st == HOLD) | (st == POLICY) | (st == DONE)
+  last = n_frames - 1
+  issues, warnings = [], []
+  # ---- clip: frame range and the frame a completed run ends on
+  frames = fr[logged]
+  done_frames = sorted(set(fr[st == DONE].tolist()))
+  clip = dict(frame_min=int(frames.min()) if len(frames) else None, frame_max=int(frames.max()) if len(frames) else None,
+              done_frames=done_frames, v3n8_frames=n_frames,
+              rows_outside_v3n8_frames=int((logged & ((fr < 0) | (fr > last))).sum()))
+  why = []
+  if len(frames) and frames.max() > last:
+    why.append(f'the frame index reaches {int(frames.max())}, beyond the last v3n8 frame {last} '
+               f'(the bundle clip has at least {int(frames.max()) + 1} frames)')
+  if len(frames) and frames.min() < 0:
+    why.append(f'the frame index goes down to {int(frames.min())}')
+  if any(f != last for f in done_frames):
+    why.append(f"the run completed (DONE) on frame {', '.join(map(str, done_frames))}, not on {last} "
+               f'(the bundle clip has {done_frames[0] + 1} frames, the v3n8 clip {n_frames})')
+  clip['passed'] = not why
+  if why:
+    issues.append('clip')
+    warnings.append(
+      'WARNING [clip, M1]: ' + '; '.join(why) + '. This log was NOT made with a deploy bundle exported from '
+      f'{V3N8_TASK} (M1 in docs/POLICY_IO.md of this release), so its frames do not line up with these traces.')
+  # ---- start pose: lab qpos at HOLD entry vs reference frame 0
+  hold_rows = np.nonzero(st == HOLD)[0]
+  names = [j['lab_joint'] for j in joints]
+  ref0 = ref['ref_joint_pos'][ref_by_frame[0]].astype(np.float64)
+  sim_hold = np.nonzero(ref['hold'])[0]
+  k_sim = len(sim_hold) if pose_ticks <= 0 else min(pose_ticks, len(sim_hold))
+  sim_d = np.degrees(np.median(ref['qpos_meas'][sim_hold[:k_sim]], axis=0) - ref0) if k_sim else np.full(16, np.nan)
+  pose = dict(tol_deg=tol_deg, hold_ticks_used=None, hold_ticks_requested=pose_ticks or 'all',
+              reference='frame 0 of --ref-trace ref_joint_pos', passed=None, joints_over_tol=[],
+              lab_minus_ref0_deg=None, max_abs_deg=None,
+              ref_trace_sim_minus_ref0_deg_max_abs=rnd(np.nanmax(np.abs(sim_d)), 3),
+              note='median lab qpos over the first HOLD ticks minus reference frame 0; whole-HOLD medians are not '
+                   'a start-pose test because the policy moves the hand during HOLD (sim: up to ~30 deg)')
+  if len(hold_rows):
+    use = hold_rows if pose_ticks <= 0 else hold_rows[:pose_ticks]
+    d = np.degrees(np.nanmedian(lab['qpos'][use].astype(np.float64), axis=0) - ref0)
+    bad = np.nonzero(~(np.abs(d) <= tol_deg))[0]
+    pose.update(hold_ticks_used=int(len(use)), passed=not len(bad), max_abs_deg=rnd(np.nanmax(np.abs(d)), 3),
+                lab_minus_ref0_deg={n: rnd(v, 3) for n, v in zip(names, d)},
+                joints_over_tol=[names[k] for k in bad])
+    if len(bad):
+      issues.append('start_pose')
+      warnings.append(
+        'WARNING [start pose]: '
+        + (f'over the whole HOLD (median of all {len(use)} HOLD ticks)' if pose_ticks <= 0
+           else f'at HOLD entry (median of the first {len(use)} HOLD ticks)')
+        + ' the lab qpos differs from '
+        f'v3n8 reference frame 0 by more than {tol_deg:g} deg: '
+        + ', '.join(f'{names[k]} {d[k]:+.1f}' for k in bad)
+        + ' deg. The hand was not at the v3n8 start pose: the bundle clip is not v3n8 (M1), the joint-angle '
+          'convention or calibration differs (M3), or the ease to the first pose did not finish.')
+  else:
+    pose['note'] += '; not checked: the log has no HOLD rows'
+  return dict(passed=not issues, issues=issues, warnings=warnings, clip=clip, start_pose=pose,
+              v3n8_task=V3N8_TASK)
+
+
 # --------------------------------------------------------------------------------------------- main
 def main(argv=None):
   ap = argparse.ArgumentParser(description=__doc__.split('\n')[0],
@@ -180,6 +263,13 @@ def main(argv=None):
   ap.add_argument('--out-prefix', type=Path, default=None)
   ap.add_argument('--plot', action='store_true')
   ap.add_argument('--quiet', action='store_true')
+  ap.add_argument('--hold-pose-tol-deg', type=float, default=5.0,
+                  help='start-pose check: max |lab qpos - reference frame 0| per joint at HOLD entry (default 5 deg)')
+  ap.add_argument('--hold-pose-ticks', type=int, default=5,
+                  help='start-pose check: number of HOLD ticks from HOLD entry whose median is compared '
+                       '(default 5 = 0.1 s; 0 = the whole HOLD, diagnosis only)')
+  ap.add_argument('--force', action='store_true',
+                  help='align even when an input check fails (the failures go to PREFIX_summary.json)')
   args = ap.parse_args(argv)
 
   lab = load_log(args.log)
@@ -190,6 +280,22 @@ def main(argv=None):
   dt = float(meta['timing']['control_dt_s'])
   n_frames = int(meta['timing']['reference_frames'])
   joints = meta['joints']
+  for name, t_ in (('--trace', tr), ('--ref-trace', ref)):
+    if t_['meta'].get('task') != V3N8_TASK or int(t_['meta']['timing']['reference_frames']) != n_frames:
+      raise SystemExit(f'{name}: not a trace of {V3N8_TASK} with {n_frames} frames')
+
+  # ---- input checks (M1 clip, start pose): refuse to align unless --force
+  checks = input_checks(lab, ref, frame_rows(ref), n_frames, joints, args.hold_pose_tol_deg, args.hold_pose_ticks)
+  checks['forced'] = bool(args.force and not checks['passed'])
+  for w in checks['warnings']:
+    print(w, file=sys.stderr)
+  if not checks['passed']:
+    if not args.force:
+      print(f'align_lab_log.py: input checks failed ({", ".join(checks["issues"])}); nothing was written. '
+            'Fix the log/bundle, or re-run with --force to align anyway.', file=sys.stderr)
+      raise SystemExit(EXIT_INPUT_CHECK)
+    print('align_lab_log.py: --force: aligning despite the failed input checks; see input_checks in the summary.',
+          file=sys.stderr)
   jnames = [f"{j['training_joint']}.{j['lab_joint']}" for j in joints]
   cmd = np.array([j['command_range_rad'] for j in joints], dtype=np.float64)
   act = meta['action']
@@ -214,7 +320,8 @@ def main(argv=None):
   # ---- alignment
   tr_by_frame = frame_rows(tr)
   ref_by_frame = frame_rows(ref)
-  frame = np.clip(lab['frame'], 0, n_frames - 1)
+  frame = lab['frame']                  # never clipped: frames outside 0..n_frames-1 get no sim row and no reference
+  outside = (frame < 0) | (frame > n_frames - 1)
   sim_row = np.full(n, -1)
   for i in pol_rows:
     sim_row[i] = tr_by_frame.get(int(lab['frame'][i]), -1)
@@ -354,6 +461,7 @@ def main(argv=None):
                 trace_run=meta['run'], trace_policy=meta.get('policy_label'), trace_outcome=meta['summary']['outcome']
                 if 'outcome' in meta['summary'] else meta['summary'].get('result'),
                 ref_trace=str(ref_path), hold_align=args.hold_align),
+    input_checks=checks,
     log=dict(rows=n, hold_rows=n_hold_lab, policy_rows=int((st == POLICY).sum()), done_rows=int((st == DONE).sum()),
              other_state_rows=int(other.sum()), abort_reason=lab['abort_reason'], completed=bool((st == DONE).any()),
              raw_all_zero_replay=replay_like, pen_true_rows=int(true_ok.sum()),
@@ -371,7 +479,11 @@ def main(argv=None):
     alignment=dict(
       hold_align=args.hold_align, hold_matched=int((is_hold & ok).sum()), hold_unmatched=int((is_hold & ~ok).sum()),
       policy_matched=int((is_pol & ok).sum()), policy_unmatched=int((is_pol & ~ok).sum()),
-      policy_unmatched_reason='frame beyond the end of --trace (it failed earlier)' if (is_pol & ~ok).any() else None,
+      policy_unmatched_outside_v3n8_frames=int((is_pol & ~ok & outside).sum()),
+      policy_unmatched_reason=None if not (is_pol & ~ok).any() else '; '.join(r for r, c in (
+        ('frame beyond the end of --trace (it failed earlier)', (is_pol & ~ok & ~outside).any()),
+        (f'frame outside 0..{n_frames - 1}: the bundle clip is not the v3n8 clip (M1)', (is_pol & outside).any()))
+        if c),
       rule='POLICY/DONE: lab frame f <-> trace ref_step f (tick 49+f); HOLD: by tick count from the HOLD '
            + args.hold_align),
     pen=dict(hold=pen_block(is_hold), policy=pen_block(is_pol),
@@ -497,6 +609,10 @@ def main(argv=None):
 
 def digest(s, prefix):
   t, a, p = s['timing'], s['alignment'], s['pen']
+  c = s['input_checks']
+  print(f"input checks: {'passed' if c['passed'] else 'FAILED (' + ', '.join(c['issues']) + '), aligned with --force'}"
+        f"; frames {c['clip']['frame_min']}..{c['clip']['frame_max']}, start pose max |lab - ref frame 0| "
+        f"{c['start_pose']['max_abs_deg']} deg (tol {c['start_pose']['tol_deg']:g})")
   print(f"log: {s['log']['rows']} rows ({s['log']['hold_rows']} HOLD, {s['log']['policy_rows']} POLICY, "
         f"{s['log']['done_rows']} DONE); abort_reason={s['log']['abort_reason']}")
   print(f"alignment ({a['rule']}): HOLD matched {a['hold_matched']} unmatched {a['hold_unmatched']}; "
@@ -519,7 +635,9 @@ def digest(s, prefix):
          if j['lab_minus_sim_deg_median'] is not None and abs(j['lab_minus_sim_deg_median']) >= 1.0]
   print('joints, HOLD median lab - sim >= 1 deg:', big or 'none')
   print(f"targets outside the command range: {s['actions']['targets_outside_command_range']}; "
-        f"lab target vs training rule: max {s['actions']['target_lab_minus_training_rule_deg'].get('max')} deg")
+        f"lab target vs training rule: max {s['actions']['target_lab_minus_training_rule_deg'].get('max')} deg"
+        + (' (the deploy clamps wider than training: M2 not fixed?)' if s['actions']['targets_outside_command_range']
+           else ''))
   lt = s['lab_tracking']['first_policy_tick_over_5cm_or_60deg']
   print('first POLICY tick beyond 5 cm / 60 deg (observed pen):', lt)
   print(f'wrote {prefix}_aligned.csv, _aligned.npz, _summary.json')

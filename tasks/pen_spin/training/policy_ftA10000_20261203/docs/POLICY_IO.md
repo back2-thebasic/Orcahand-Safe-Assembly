@@ -4,11 +4,11 @@ This document specifies exactly what the released policy reads and writes. Use i
 
 | | |
 |---|---|
-| Checkpoint | `carc_checkpoints/runpod/2026-12-03_10-32-53_ftA/model_10000.pt` (iteration 10000, sha256 `3c7d7c4bbecdd21e93290f3510800684c30964e917c884420fe4d1709ac216dd`; the same file is `../policy/model_10000.pt`) |
+| Checkpoint | `../policy/model_10000.pt` (iteration 10000, sha256 `3c7d7c4bbecdd21e93290f3510800684c30964e917c884420fe4d1709ac216dd`). It is byte-identical to the training-run file `carc_checkpoints/runpod/2026-12-03_10-32-53_ftA/model_10000.pt` (internal, not shipped; provenance only). |
 | Task | `OrcaHandV1_PenSpin_Lab20261130v3n8_Clip2_DR`: tracks the v3n8 reference (Wuji clip_002 retargeted), starting at source 0.818 s after the trim |
 | Reference | The Wuji official pen-spin dataset clip `02_continuous_single_axis/clip_002` (MediaPipe hand landmarks + pen pose, 658 frames at 50 Hz), retargeted to OrcaHand v1 and refitted to the joint ranges measured on the lab hand on 2026-11-30. V3 "v3n" variant: trimmed at source frame 92 (1.84 s) and retimed ×1.228 to the measured servo speed and acceleration budget (695 frames). Then sliced at v3n frame 64 = "v3n8" (631 frames). It is **not** a lab recording: "20261130" in the names is the date of the lab hardware measurements. |
-| History | v3n was trained from scratch for 7500 iterations. It was then fine-tuned for 2500 iterations (7500 → 10000) on v3n8 with `first_frame_hold_prob=0.4`, which applies only to training resets. Same run, `params/agent.yaml` and `params/env.yaml` as the earlier ftA 9500 release. |
-| Why ftA 10000 | Quoted from the release's large-sample GPU evaluation from source 0.8 s (not re-measured here). **Stress test** (full DR + disturbances, 2048 episodes): success 47.0 % [44.9, 49.2], tied best with ftA 9000 and ft0 8500; v3n 7500 (before fine-tuning) 38.7 %. **DR only, no disturbances** (1024 episodes): 89.6 % ± 1.9, the best group, with 0.1 % start-hold failures; v3n 7500 78.1 %. **Nominal play:** completes the clip. |
+| History | v3n was trained from scratch for 7500 iterations. It was then fine-tuned for 2500 iterations (7500 → 10000) on v3n8 with `first_frame_hold_prob=0.4`, which applies only to training resets. The run's configuration is in `../policy/params/agent.yaml` and `../policy/params/env.yaml`. An internal ftA 9500 build (never published) came from the same run with the same params. |
+| Why ftA 10000 | Quoted from the release's large-sample GPU evaluation from source 0.8 s (summaries in `../eval/`; not re-measured here). **Stress test** (full DR + disturbances, 2048 episodes): success 47.0 % [44.9, 49.2], tied best with ftA 9000 and ft0 8500; v3n 7500 (before fine-tuning) 38.7 %. **DR only, no disturbances** (1024 episodes): 89.6 % ± 1.9, the best group, with 0.1 % start-hold failures; v3n 7500 78.1 %. **Nominal play:** completes the clip. |
 | Software used for the checks | mjlab 1.6.0, rsl-rl-lib 5.4.2, torch 2.7.1, mujoco / mujoco-warp 3.11.0, CPU |
 
 The numbers below were read from, or measured on, the running environment by `tools/dump_io.py`. They were not copied from config files alone. Section 6 lists the checks. The machine-readable version is `policy_io.json`.
@@ -37,7 +37,7 @@ What perception must deliver, compared with what the policy was trained on:
 | Pen origin / axis | geometric centre; +X toward A_top | The two ends must never swap. A swap is a 180° shaft error, and training terminates at 60°. Roll about the shaft is not observed and need not be accurate. |
 | Update rate | 15 Hz sample-and-hold inside the 50 Hz loop. A new value every 3 or 4 ticks (measured 14.9/s) | ≥ 15 Hz; 30 Hz gives far more latency room (next row) |
 | Age at the policy input | 20 to 80 ms without dropouts. Play mean 44 ms. In training, ages above 80 ms come only from dropouts (section 2.4). | Measure the end-to-end latency D, from exposure until the pose is usable by the control tick. A free-running camera at f Hz gives ages of D to D + 1000/f ms. **At 15 Hz, keeping the maximum ≤ 80 ms needs D ≤ 13.3 ms, and matching the 44 ms mean needs D ≈ 10.7 ms: there is no room for latency beyond the modelled 20 ms. At 30 Hz: D ≤ 46.7 ms (mean match at 27.3 ms).** Derivation in section 2.4. The deploy's logged `pen_age` is only a lower bound. |
-| Constant calibration error | position bias up to ±8 mm per palm axis and 0.05 rad (2.9°) rotation, drawn per episode | palm-frame calibration well inside ±8 mm / 3° |
+| Constant calibration error | position bias up to ±8 mm per palm axis and 0.05 rad (2.9°) rotation, drawn per episode | palm-frame calibration well inside ±8 mm / 0.05 rad (2.9°) (M6) |
 | Jitter | ±2 mm per axis and ±0.015 rad (0.86°) per capture, uniform | similar or better (the training config cites a measured PnP jitter of σ 0.2 to 0.3 mm and 0.15°, `pen_spin_env_cfg.py:110`) |
 | Dropouts | the last frame is held and ages (enter 0.03, continue 0.78, at most 40 ticks) | hold the last valid pose; no smoothing, interpolation or prediction |
 
@@ -135,7 +135,7 @@ Function: `mjlab.envs.mdp.observations.generated_commands` → `SingleHandTracki
 | 16:22 | reference pen axis points [p_plus.xyz, p_minus.xyz], bounded `0.15·tanh(c/0.15)`. Computed from the reference pen pose in the reference palm frame, `subtract_frame_transforms(wrist_pose_w, object_pose_w)` (`commands.py:751-757`, `observations.py:144-183`) | m, palm |
 | 22:73 | reference body-origin positions of 17 bodies, xyz each, not bounded (`commands.py:758-762`). Order: 0 `right_palm_link`, 1 to 4 `right_finger1_link1..4`, 5 to 7 `right_finger2_link1..3`, 8 to 10 `right_finger3_link1..3`, 11 to 13 `right_finger4_link1..3`, 14 to 16 `right_finger5_link1..3`. `right_palm_link` is always 0 and the link1 bodies are constant. | m, palm |
 
-All 73 values for each of the 631 frames are in `reference_command_v3n8_clip_002.npz["command"]`. They were recomputed independently from the clip `.npz` and match the live observation to 7e-8. That file does not depend on the checkpoint; it is byte-identical to the one in the ftA 9500 release.
+All 73 values for each of the 631 frames are in `reference_command_v3n8_clip_002.npz["command"]`. They were recomputed independently from the clip `.npz` and match the live observation to 7e-8. That file does not depend on the checkpoint; it is byte-identical to the one made for an internal ftA 9500 build (never published).
 
 ### 2.2 `joint_pos` [73:89]
 `measured_joint_pos` (`…/mdp/lab20261130.py:192-197`) = `servo.nominal_position(true qpos) − default_joint_pos`, where the default is 0.
@@ -186,7 +186,7 @@ obs[105:111] = 0.15 · tanh([p_plus, p_minus] / 0.15)     # per coordinate, metr
 | play rollout, 680 ticks | 1: 204, 2: 204, 3: 203, 4: 68 (plus age 0 once, at reset) | 44 ms | at most 80 ms |
 | training (bias and jitter zeroed to read the age exactly), 16 envs × 300 ticks with this policy | 1: 940, 2: 969, 3: 996, 4: 393, 5 to 30: 347 (plus age 0 four times) | 58 ms | 40 / 140 / 300 / 600 ms; 9.5 % older than 80 ms |
 
-New pen values arrive every 3 ticks (134 times) or 4 ticks (68 times), 14.9 per second. The training row is a sample. Its dropout tail varies from run to run, because the policy's resets change the random draws. The ftA 9500 sample gave p95 120 ms.
+New pen values arrive every 3 ticks (134 times) or 4 ticks (68 times), 14.9 per second. The training row is a sample. Its dropout tail varies from run to run, because the policy's resets change the random draws. (History: the same measurement on an internal ftA 9500 build (never published) gave p95 120 ms.)
 
 **Translating to hardware: the latency budget.**
 
@@ -395,8 +395,8 @@ This compares the policy against branch `origin/share-penspin-handoff-20261201` 
 | M2 | high | target clamp | clamp to `command_range_rad` (section 3); binds every tick | `control.py:58-60` clamps to the MJCF ctrlrange. It is wider than the training clamp by up to 19.1° (thumb_mcp lower), 15.6° (ring_abd upper), 10.8° (index_mcp lower), 10.3° (ring_abd lower), 9.4° (middle_abd lower) and 7.0° (middle_pip upper). For ring_mcp upper, which binds 99.9 % of ticks, it is +4.9°. Re-exporting with the same script would give `hard_range` (still 1° wider). | clamp to `target_clamp_range_rad` |
 | M3 | high | joint angle convention | lab `joint_mapping.json` (ticks → MuJoCo qpos); the calibration randomization covers only ±1.5 to 5.5° | `joint_map.py`: orca_core degrees + MJCF `ref` offset, sign +1, "still has to be confirmed on the hand". The lab notes warn against mixing the two. | read and write through `joint_mapping.json`, or prove that orca_core + qpos0 matches it within about 1° |
 | M4 | medium | palm orientation | gravity in the palm frame (0.0383, −0.9750, 0.2188): palm +Y 12.8° from vertical-up, fingers 12.6° below horizontal | `--wrist-deg 0` (`README.md:70`) has no stated relation to gravity. The lab measured "palm up, flat". Wrist servo 17 is unmapped. | Set the mount or wrist so the gravity direction matches within a few degrees. Use the same wrist angle for calibration and runs. |
-| M5 | medium | pen latency accounting | age 20 to 80 ms (mean 44). At 15 Hz that needs D ≤ 13.3 ms, at 30 Hz D ≤ 46.7 ms (section 2.4). | `camera.py:78` timestamps a frame after `cv2.read()` returns, so exposure, readout and USB/driver time are not counted. The logged `pen_age` is a **lower bound**, and the 150 ms timeout bounds only the measured part. | Measure D end to end once (LED or clock test). Prefer 30 Hz if D > ~13 ms. Keep "latest valid pose, no smoothing". |
-| M6 | medium | palm-frame calibration | error well inside ±8 mm / 2.9° | `wrist_tag.yaml` is a placeholder (`measured: false`, a sim site on the back of the palm). The guide uses AprilTag ID 0 (50.4 mm) on the palm. The lab uses tag id 320 (20 mm) on the wrist base plus a wrist-hinge model, and the `cameras.json` extrinsics are valid only for the 2026-11-30 setup. | Pick one chain to `right_palm_link`. Check it with a known pen placement (README step 5, `README.md:115`). |
+| M5 | medium | pen latency accounting | age 20 to 80 ms (mean 44). At 15 Hz that needs D ≤ 13.3 ms, at 30 Hz D ≤ 46.7 ms (section 2.4). | `camera.py:78` timestamps a frame after `cv2.read()` returns, so exposure, readout and USB/driver time are not counted. The logged `pen_age` is a **lower bound**, and the 150 ms timeout bounds only the measured part. | Measure D end to end once (LED or clock test). Prefer 30 Hz if D > 13.3 ms. Keep "latest valid pose, no smoothing". |
+| M6 | medium | palm-frame calibration | error well inside ±8 mm / 0.05 rad (2.9°) | `wrist_tag.yaml` is a placeholder (`measured: false`, a sim site on the back of the palm). The guide uses AprilTag ID 0 (50.4 mm) on the palm. The lab uses tag id 320 (20 mm) on the wrist base plus a wrist-hinge model, and the `cameras.json` extrinsics are valid only for the 2026-11-30 setup. | Pick one chain to `right_palm_link`. Check it with a known pen placement (README step 5, `README.md:115`). |
 | M7 | medium | hold length | frame 0 observed 0.5 to 3.0 s in training (HOLD 0.48 to 2.98 s); 1.0 s (HOLD 49 ticks) in evaluation | HOLD lasts until Enter is pressed (`loop.py:262-263`). The guide says "watch for a few seconds". | Start the clip about 1 s (at most 3 s) after entering HOLD. |
 | M8 | medium | start tolerance | exact frame-0 pose; only ±2 cm axial slide and ±20° roll seen | `loop.py:205-221` starts within 5 cm / 60° (the failure thresholds) | Treat 5 cm / 60° as a failure limit, not as the start region. |
 | M9 | low | joint velocity | exact velocity (+U(±0.05) rad/s) × 0.25 | `control.py:63-89`: finite difference with a 100 Hz low-pass. Quantization (0.096 rad/s per tick) is about twice the training noise, and it lags about 10 ms. | Acceptable. Consider the servo's speed register. |
@@ -410,14 +410,17 @@ This compares the policy against branch `origin/share-penspin-handoff-20261201` 
 
 ## 8. How to check the lab perception against this spec
 
-1. **Run the reference implementation.** `python3 tools/obs_builder_reference.py` needs only numpy and should print PASS (any python with numpy, for example the handoff `.venv`). Use its `build_observation` and `ActionProcessor`, or diff your own code against `golden_trace_play.npz`. That file records obs, raw, ema, target, qpos, qvel, the true and observed pen pose, the camera age, the frame, time_step and the tracking errors.
-2. **Check the frame and the pen ends.**
-   - Hold the hand at reference frame 0. Command `start_pose.reference_qpos_frame0_rad` and read it back through `joint_mapping.json`; each joint should agree within the 3-tick deadband of about 0.35°.
-   - Place the pen in the start grasp and log the perceived pose.
-   - Compare it with `start_pose.reference_pen_pose_palm_frame0_wxyz`. Compare the rotation or the shaft axis, not the quaternion components (section 1.1). The centre should be within about 1 to 2 cm. The A_top direction should be close to (0.912, −0.065, 0.405), and certainly not reversed.
+1. **Run the reference implementation.** `python3 -B tools/obs_builder_reference.py` needs only numpy and should print PASS (any python with numpy). Use its `build_observation` and `ActionProcessor`, or diff your own code against `golden_trace_play.npz`. That file records obs, raw, ema, target, qpos, qvel, the true and observed pen pose, the camera age, the frame, time_step and the tracking errors.
+2. **Check the start pose, the frame and the pen ends.**
+   - Put the hand at v3n8 reference frame 0. Command row 0 of the `ticks_*` columns of `../demonstration/demonstration_v3n8.csv` (rounded to whole ticks), or `start_pose.reference_qpos_frame0_rad` in `policy_io.json` mapped through `joint_mapping.json`. Read the joints back through `joint_mapping.json`; each should agree within the 3-tick deadband of about 0.35°.
+   - **Do not use the start (EASE) pose of the existing `clip002_004_dr_scratch` bundle.** Its frame 0 differs from v3n8 frame 0 by up to 38° (middle_pip; thumb_abd 35.5°).
+   - Place the pen in the start grasp and log the perceived pose in the palm frame.
+   - Compare it with `start_pose.reference_pen_pose_palm_frame0_wxyz` (the same pose as the `pen_palm_*` columns of CSV row 0). Compare the rotation or the shaft axis, not the quaternion components (section 1.1).
+   - **Pass criterion:** the centre is within 1 to 2 cm of (−0.0105, 0.0711, 0.0667) m, and the A_top direction is ≈ (0.912, −0.065, 0.405) in the palm frame, never reversed.
+   - The result depends on the palm-frame calibration (M6). A failure can come from the calibration chain to `right_palm_link`, not only from the pen detection.
    - Then move the pen about 20 mm along palm +X, +Y and +Z (the axes in 1.2) and check the sign and size of each change.
-3. **Check the calibration error.** Any constant offset of the palm frame larger than about 8 mm or 3° is outside training.
-4. **Check latency and rate.** Measure the exposure → control-tick latency D end to end (section 2.4). The deploy's `pen_age` alone underestimates it. At 15 Hz, ages stay within the trained 20 to 80 ms only if D ≤ 13 ms. At 30 Hz the limit is D ≤ 47 ms. Dropouts should be rare and short.
+3. **Check the calibration error.** Any constant offset of the palm frame beyond ±8 mm / 0.05 rad (2.9°) is outside training (M6).
+4. **Check latency and rate.** Measure the exposure → control-tick latency D end to end (section 2.4). The deploy's `pen_age` alone underestimates it. At 15 Hz, ages stay within the trained 20 to 80 ms only if D ≤ 13.3 ms. At 30 Hz the limit is D ≤ 46.7 ms. Dropouts should be rare and short.
 5. **Check the joint conventions.** Readings and commands go through `joint_mapping.json`, and targets are clamped to section 3 (M2, M3).
 6. **Check gravity.** Gravity in the palm frame should be (0.0383, −0.9750, 0.2188): palm +Y 12.8° from vertical-up and fingers 12.6° below horizontal (M4).
 7. **Check the hold.** Start the clip about 1 s after entering HOLD (M7).
@@ -439,13 +442,15 @@ This compares the policy against branch `origin/share-penspin-handoff-20261201` 
 | `tools/deploy_guide_comparison.json` | the section 7 comparison with the team deployment guide |
 | `SHA256SUMS` | sha256 of every file in this folder (`shasum -a 256 -c SHA256SUMS` from this folder) |
 
-To regenerate, run from `orcahand_training_workspace/tasks/reorient/wuji-mjlab` with the handoff venv. The default checkpoint is `$HANDOFF/carc_checkpoints/runpod/2026-12-03_10-32-53_ftA/model_10000.pt`, and its sha256 is checked. Pass `--ckpt PATH` to use a copy, for example `../policy/model_10000.pt`.
+To regenerate, use a python with mjlab 1.6.0 and a training workspace that registers the v3n8 task (the handoff workspace, or the team workspace after `../overlay/apply_overlay.sh`). `tools/dump_io.py` reads the released checkpoint `../policy/model_10000.pt` by default (resolved relative to the script, so it works from any directory) and checks its sha256; `--ckpt PATH` selects another copy. It finds the training repo `<workspace>/tasks/reorient/wuji-mjlab` as the current directory if that is such a checkout, else through the handoff layout (this release in `<handoff>/release/`, the workspace in `<handoff>/orcahand_training_workspace/`).
+
+**Outside the handoff layout** (for example this release inside the team repo), pass the workspace argument explicitly: `--wuji-mjlab <workspace>/tasks/reorient/wuji-mjlab`, or run from that folder. Pass `--ckpt` as well if this `docs` folder is no longer next to the release's `policy/` folder.
 
 ```bash
-MPLCONFIGDIR=/tmp/mpl WARP_CACHE_PATH=/tmp/warp "$VENV/bin/python" "$DOCS/tools/dump_io.py"
-python3 "$DOCS/tools/build_policy_io.py"
-"$VENV/bin/python" "$DOCS/tools/obs_builder_reference.py"
+MPLCONFIGDIR="$TMP/mpl" WARP_CACHE_PATH="$TMP/warp" "$VENV/bin/python" -B "$DOCS/tools/dump_io.py" --wuji-mjlab "$WS/tasks/reorient/wuji-mjlab"
+python3 -B "$DOCS/tools/build_policy_io.py"
+"$VENV/bin/python" -B "$DOCS/tools/obs_builder_reference.py"
 cd "$DOCS" && find . -type f ! -name SHA256SUMS ! -name .DS_Store | sed 's|^\./||' | sort | xargs shasum -a 256 > SHA256SUMS
 ```
 
-Here `HANDOFF` is the `penspin_handoff_20261201` folder, `VENV` is `$HANDOFF/.venv`, and `DOCS` is this `docs` folder.
+Here `DOCS` is this `docs` folder, `VENV` is the python environment (for example the handoff `.venv`), `WS` is the training workspace root (`orcahand_training_workspace`), and `TMP` is any scratch directory.

@@ -15,7 +15,7 @@
 | 检查点 | [`policy/model_10000.pt`](policy/model_10000.pt)，训练 run `2026-12-03_10-32-53_ftA`，第 10000 轮，sha256 `3c7d7c4bbecdd21e93290f3510800684c30964e917c884420fe4d1709ac216dd` |
 | 导出格式 | TorchScript、ONNX（opset 13，`obs[1,127] → actions[1,16]`，与团队 `export_bundle.py` 的约定一致）、纯 numpy。都和原策略逐一核对过，见 [`policy/`](policy/README.md)。 |
 | 任务 | `OrcaHandV1_PenSpin_Lab20261130v3n8_Clip2_DR`（mjlab 1.6 + rsl_rl 5.4.2 PPO，在参考关节目标上叠加残差） |
-| 训练过程 | 两段：<br>• v3n（第 0–7500 轮）：从头训练，clip2 从第一帧起步。<br>• ftA（第 7500–10000 轮）：同一段动作改为从源时间 0.8 s 起步继续微调，起步保持比例 0.4，4096 个环境。<br>任务代码、奖励、随机化、实测舵机模型、15 Hz 相机模型都和团队交接时一样。 |
+| 训练过程 | 两段：<br>• v3n（第 0–7500 轮）：从头训练，clip2 从第一帧起步。<br>• ftA（第 7500–10000 轮）：同一段动作改为从源时间 0.8 s 起步继续微调，起步保持比例 0.4，4096 个环境。0.8 s 是设定的起点，最近的 v3n 帧（第 64 帧）在 0.818 s。<br>任务代码、奖励、随机化、实测舵机模型、15 Hz 相机模型都和团队交接时一样。 |
 | 跟踪的参考动作 | **v3n8 参考（Wuji clip_002 重定向）**，见下方说明。 |
 
 关于参考动作：
@@ -36,7 +36,7 @@
 - **成功的定义**：起步保持 1 s 后跑完整段参考，期间笔的中心在手掌系下始终没有偏离超过 5 cm，笔轴偏角始终没有超过 60°。
 - **选它的理由**：
   - 压力测试和 ftA 9000、ft0 8500 在误差内并列第一，无推力时也在第一梯队；
-  - 起步掉笔最少；
+  - 起步掉笔最少：压力测试下 34.4%，无推力时 0.1%；
   - 位于训练中第 10147 轮那次小的不稳定之前。
 - 所有微调检查点的完整表格见 [`eval/`](eval/README.md)。
 
@@ -45,7 +45,7 @@
 - **快速转动阶段**：其余失败大多集中在源时间 5.75–7.0 s 的快速转笔，以笔轴偏离为主。
 
 视频：
-- [`videos/ftA10000_nominal_start0.8s.mp4`](videos/ftA10000_nominal_start0.8s.mp4)：名义条件。
+- [`videos/ftA10000_nominal_start0.8s.mp4`](videos/ftA10000_nominal_start0.8s.mp4)：名义条件。最后一帧是环境自动复位回起始姿态的画面，不是转笔结束时的画面。
 - [`videos/ftA10000_stress_seeds1-4_start0.8s.mp4`](videos/ftA10000_stress_seeds1-4_start0.8s.mp4)：压力测试，连续 4 个回合，没有挑选。结果依次是：起步掉笔、起步掉笔、6.10 s 失败、成功。
 
 ## 目录
@@ -82,12 +82,16 @@
 
 1. **先读规范**：读 [`docs/POLICY_IO.md`](docs/POLICY_IO.md) 第 0–2 节，了解感知需要提供什么；再按第 8 节的步骤逐项核对。
 2. **核对起始姿态**：
-   - 把手摆到参考第 0 帧，笔放进起始握姿。
-   - 把感知到的笔在手掌系下的位姿，和 [`demonstration/demonstration_v3n8.csv`](demonstration/demonstration_v3n8.csv) 第 0 帧比较，或和 `docs/policy_io.json → start_pose` 比较。
-   - 比较笔轴方向或旋转本身，**不要逐分量比四元数**：各文件里四元数的正负号不统一。
+   - 把手摆到 v3n8 参考的第 0 帧：发送 [`demonstration/demonstration_v3n8.csv`](demonstration/demonstration_v3n8.csv) 第 0 行的 `ticks_*` 列，或者把 `docs/policy_io.json → start_pose.reference_qpos_frame0_rad` 经 `joint_mapping.json` 换算后发送。**不要用现有 `clip002_004_dr_scratch` 部署包的起始（EASE）姿态**：它的第 0 帧和 v3n8 的第 0 帧最多差 38°（中指 pip；拇指 abd 差 35.5°）。
+   - 笔放进起始握姿，把感知到的笔在手掌系下的位姿，和该 CSV 第 0 行的 `pen_palm_*` 列比较，或和 `policy_io.json` 里的 `start_pose` 比较。比较笔轴方向或旋转本身，**不要逐分量比四元数**：各文件里四元数的正负号不统一。
+   - 通过标准：笔的中心相差 1–2 cm 以内；手掌系下 A_top 方向约为 (0.912, −0.065, 0.405)，且绝不能反向。结果取决于手掌坐标系的标定（M6）。
 3. **核对一次实际运行**：
-   - 用 `penspin_deploy --log` 录一次运行。
-   - 用 [`rollouts/tools/align_lab_log.py`](rollouts/tools/align_lab_log.py) 把日志对到 `rollouts/nominal_seed7.npz` 上，逐帧比较笔的观测、笔的数据年龄、关节位置、原始动作、关节目标，和策略在仿真里看到的是否一致。
+   - 只有用从 `OrcaHandV1_PenSpin_Lab20261130v3n8_Clip2_DR` 导出的部署包（先完成 M1）录的日志才有意义；用现有部署包录的日志跟踪的是另一段动作。如果 M2 没修，工具里的训练规则检查会报出夹限差异。
+   - 用 [`rollouts/tools/align_lab_log.py`](rollouts/tools/align_lab_log.py) 把日志对到 `rollouts/nominal_seed7.npz` 上：
+     ```bash
+     python -B rollouts/tools/align_lab_log.py <spin_log>.npz --plot --out-prefix <dir>/run1
+     ```
+   - 工具会逐帧比较笔的观测、笔的数据年龄、关节位置、原始动作、关节目标，和策略在仿真里看到的是否一致。如果日志的帧数或起始姿态和 v3n8 参考对不上，工具会拒绝处理，加 `--force` 可以强制执行。
    - 这个工具目前只用按部署代码格式构造的合成日志测过。
 4. **核对仿真回答不了的部分**：相机端到端延迟、手掌坐标系的标定链、手相对重力的倾斜、关节角约定。见下面的列表。
 
@@ -128,8 +132,10 @@
   - 对应舵机 ID 依次为 13、14、16、15、3、2、1、4、9、8、12、10、11、5、7、6。
 - **四元数和坐标系**：
   - 四元数是 (w, x, y, z)，实部在前，Hamilton 约定；各文件之间正负号不统一。
-  - 手掌坐标系就是 MuJoCo 的 `right_palm_link` 刚体。
+  - 手掌坐标系就是 MuJoCo 的 `right_palm_link` 刚体：+X 从拇指/食指一侧指向小指，+Y 指出掌心（手指弯曲的那一侧），+Z 指向指尖（见 `docs/POLICY_IO.md` 第 1.2 节）。
   - 训练时重力在手掌系下是 (0.0383, −0.9750, 0.2188)：手掌 +Y 偏离竖直向上 12.8°，手指方向（手掌 +Z）比水平低 12.6°。
+  - 团队的笔标签坐标系（`pen_tags.json`）是 +Z 指向 A_top，策略的笔坐标系是 +X 指向 A_top，部署代码里的 `POLICY_IN_TAG` 负责两者的转换。
+- **关节映射**：`joint_mapping.json` 在团队训练工作区的 `orcahand_training_workspace/tasks/pen_spin/orcahand_sim2real_info_20261130/joint_mapping/joint_mapping.json`。同样的系数也在 `docs/policy_io.json → joints[].lab_rad_per_tick / lab_offset_rad` 里。
 
 ## 上真机前要处理的问题
 
@@ -142,16 +148,19 @@
 | M3 | 高 | **关节角约定**：部署代码通过 orca_core 的角度加 MJCF 的 qpos0 偏移来换算，它自己的文档也写着“还需要在手上确认”。策略训练用的是 `joint_mapping.json`，两者需要确认相差在 1° 左右以内。 |
 | M4 | 中 | **手的朝向**：训练时手指比水平低 12.6°。部署指南的 `--wrist-deg 0` 和实验室“手掌朝上、放平”的测量，都没有说明和重力的关系。 |
 | M5 | 中 | **笔的延迟**：从来没有端到端测过。日志里的 `pen_age` 不含曝光、USB 和驱动的时间。 |
-| M6 | 中 | **手掌坐标系的标定链**：`wrist_tag.yaml` 还是占位值。部署指南用的是 AprilTag 0，实验室用的是 tag 320 加手腕铰链模型。误差需要远小于 ±8 mm / 3°。 |
+| M6 | 中 | **手掌坐标系的标定链**：`wrist_tag.yaml` 还是占位值。部署指南用的是 AprilTag 0，实验室用的是 tag 320 加手腕铰链模型。误差需要远小于 ±8 mm / 0.05 rad（2.9°）。 |
 | M7–M12 | 中/低 | 起步保持时长（训练时第 0 帧保持 0.5–3 s）、起步容差、关节速度估计、执行器延迟、部署配置里的相机字段、实时跳帧时的帧序号。见第 7 节。 |
 
 ## 从团队仓库建出这个任务
 
+在 git 仓库以外的临时目录里运行。`<repo>` 是你本地 clone 的这个仓库（back2-thebasic/Orcahand-Safe-Assembly），`<release>` 是本目录。
+
 ```bash
-git -C <Orcahand-pen-spin> show origin/share-penspin-handoff-20261201:tasks/pen_spin/training/handoff_20261201/training_workspace.tar.gz > training_workspace.tar.gz
+git -C <repo> fetch origin
+git -C <repo> show origin/share-penspin-handoff-20261201:tasks/pen_spin/training/handoff_20261201/training_workspace.tar.gz > training_workspace.tar.gz
 tar -xzf training_workspace.tar.gz
-bash overlay/apply_overlay.sh orcahand_training_workspace
-python overlay/smoke_test.py --workspace orcahand_training_workspace
+bash <release>/overlay/apply_overlay.sh orcahand_training_workspace
+python -B <release>/overlay/smoke_test.py --workspace orcahand_training_workspace
 ```
 
 Python 环境用团队交接说明里的那套：Python 3.11、torch 2.7.1、mjlab 1.6.0、mujoco 3.11.0、warp-lang 1.19.0、rsl-rl-lib 5.4.2。细节和测试记录见 [`overlay/README.md`](overlay/README.md)。
@@ -159,13 +168,15 @@ Python 环境用团队交接说明里的那套：Python 3.11、torch 2.7.1、mjl
 ## 验证与完整性
 
 - [`VERIFICATION.md`](VERIFICATION.md)：对整个包的独立复核。
-- 每个子目录也有自己的验证文件和 `SHA256SUMS`：
+- 每个子目录也有自己的验证：
   - `policy/EXPORT_VERIFICATION.md`
   - `docs/POLICY_IO.md` 第 6 节
   - `rollouts/tools/verify_traces.py`
   - `demonstration/verification.json`
   - `overlay/TEST_LOG.md`
-- [`MANIFEST.json`](MANIFEST.json) 和 [`SHA256SUMS`](SHA256SUMS) 覆盖包里的所有文件，可以用 `shasum -a 256 -c SHA256SUMS` 校验。
+- `policy/`、`docs/`、`rollouts/`、`demonstration/`、`overlay/` 各有 `SHA256SUMS`；`eval/` 和 `videos/` 由顶层文件覆盖。
+- [`SHA256SUMS`](SHA256SUMS) 覆盖除它自己以外的所有文件，[`MANIFEST.json`](MANIFEST.json) 覆盖除它自己和 `SHA256SUMS` 以外的所有文件，可以用 `shasum -a 256 -c SHA256SUMS` 校验。
+- 运行包里的 Python 工具时加 `-B`（`python -B`），避免在包里生成 `__pycache__`。
 - 所有文件都在 macOS arm64（CPU）上生成和检查。发布的脚本没有在 Linux 或 CUDA 上测过。
 
 ## 已知问题
@@ -174,7 +185,8 @@ Python 环境用团队交接说明里的那套：Python 3.11、torch 2.7.1、mjl
   - ftA 在第 11666 轮崩过一次，之后恢复了；
   - ft0 在第 11760 轮、ftB2k 在第 13219 轮崩溃，都没恢复；ftB2k 在第 9962 轮也崩过一次，之后恢复了；
   - ftA 10000 在 ftA 那次崩溃之前，不受影响。
-  - 继续训练前值得先修：限制奖励、把数值不稳定的回合从价值目标里剔除，或者自动保留最好的检查点。
+  - 可能的原因：`action_rate` 惩罚项按策略的原始输出计算，而训练配置没有给原始输出设上限（`policy/params/agent.yaml` 里 `clip_actions: null`）。ftA 在第 11666 轮崩溃时，日志里的 `Episode_Reward/action_rate` 是 −7526（平时约 −1），平均回合奖励是 −2.86e6，价值函数损失冲到 3.7e12。
+  - 继续训练前值得先修：给原始输出设上限（`agent.clip_actions`）、限制奖励、把数值不稳定的回合从价值目标里剔除，或者自动保留最好的检查点。
 - **“unstable”终止**：笔丢掉的那一步，物理常常同时触发 `unstable` 终止（速度超限）。评估里这些回合都算作失败。
 - **笔质心随机化没生效**：任务配置里的笔质心随机化，会被后面的质量/惯量事件覆盖掉，策略从没见过质心偏移。这是训练侧的问题，是生成轨迹时发现的。
-- **许可证**：Wuji 数据集的 clip 是 Apache-2.0，LICENSE 和 NOTICE 在 `demonstration/reference/` 下。
+- **许可证**：Wuji 的 clip 以及由它派生的数据（`demonstration/`、`overlay/`、`docs/`、`rollouts/`）都是 Apache-2.0，数据集的 LICENSE 和 NOTICE 在 `demonstration/reference/tasks/pen_spin/data/official/` 下。`overlay/` 里的 wuji-mjlab 文件是 Apache-2.0，其中两个有修改（见 `overlay/README.md`、`overlay/LICENSE.wuji-mjlab`、`overlay/NOTICE.wuji-mjlab`）。

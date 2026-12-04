@@ -1,6 +1,7 @@
 # Overlay: build the ftA 10000 task in the team training workspace
 
-The team repo's training workspace (branch `origin/share-penspin-handoff-20261201`, file
+The team repo's training workspace (repository `back2-thebasic/Orcahand-Safe-Assembly`, the same repository this
+release is published in; branch `origin/share-penspin-handoff-20261201`, file
 `tasks/pen_spin/training/handoff_20261201/training_workspace.tar.gz`, sha256 `b96ca00b46b136fa…`) predates the
 policy in this release. It cannot build the task the policy was trained on,
 **`OrcaHandV1_PenSpin_Lab20261130v3n8_Clip2_DR`**, and it lacks the source-time map that the release's scripts
@@ -55,28 +56,40 @@ training logs.
 | `tasks/…` | The 14 overlay files at their workspace-relative paths. |
 | `OVERLAY_FILES.tsv` | One row per overlay file: action (`add`/`replace`), group, sha256, bytes, and the team-tarball sha256 of a replaced file. |
 | `apply_overlay.sh` | Installs the overlay into a workspace root. It is idempotent and prints every change (section 3). |
-| `training_snapshot_wuji-mjlab.sha256` | sha256 of all 640 files under `tasks/reorient/wuji-mjlab` (logs, caches, v3o/v3d/v3s excluded) in the workspace bundle that trained ftA (`cloud/penspin_bundle.tar.gz`, packed 2026-12-03 02:20 PST, about 13 min before run `2026-12-03_10-32-53_ftA` started; the run name is UTC). `apply_overlay.sh` checks the patched workspace against it. |
+| `training_snapshot_wuji-mjlab.sha256` | sha256 of all 640 files under `tasks/reorient/wuji-mjlab` (logs, caches, v3o/v3d/v3s excluded) in the workspace bundle that trained ftA (`cloud/penspin_bundle.tar.gz`, internal, not shipped; provenance only; packed 2026-12-03 02:20 PST, about 13 min before run `2026-12-03_10-32-53_ftA` started; the run name is UTC). `apply_overlay.sh` checks the patched workspace against it. |
 | `smoke_test.py` | Builds the task from a workspace, loads the released actor and runs one nominal episode (section 3). |
 | `TEST_LOG.md` | Transcript of the end-to-end test on fresh extractions of the team tarball. |
+| `LICENSE.wuji-mjlab`, `NOTICE.wuji-mjlab` | Byte-identical copies of wuji-mjlab's `LICENSE` (Apache License 2.0) and `NOTICE` (the same files are at `tasks/reorient/wuji-mjlab/` in the team tarball). See section 7. |
 | `SHA256SUMS` | sha256 of every file in this folder except `SHA256SUMS` itself (`shasum -a 256 -c SHA256SUMS`). |
 
 ## 3. Use it
 
 Paths below are placeholders; quote any path that contains spaces.
 
+- `<repo>`: your clone of `back2-thebasic/Orcahand-Safe-Assembly`. This is the same clone this release folder came
+  from: the team workspace is on another branch of the same repository, so there is no second repo to clone.
+- `<release>`: this release folder, `<repo>/tasks/pen_spin/training/policy_ftA10000_20261203` on branch
+  `share-penspin-policy-20261203`.
+- `<scratch>`: an empty directory **outside** the git checkout. The 78 MB tarball, the extracted workspace
+  (about 1,200 files), the Python caches of the workspace and any `--save`/`--out` files go there, so `<repo>`
+  stays clean.
+
 ```bash
-# 1. The team workspace (read-only use of the team repo; the tarball is a normal git blob, 78 MB)
-git -C <Orcahand-pen-spin> fetch origin
-git -C <Orcahand-pen-spin> show origin/share-penspin-handoff-20261201:tasks/pen_spin/training/handoff_20261201/training_workspace.tar.gz > training_workspace.tar.gz
+# 0. Work in a scratch directory outside the git checkout
+mkdir -p <scratch> && cd <scratch>
+
+# 1. The team workspace (read-only use of <repo>: `git show` writes the blob to stdout, nothing is checked out)
+git -C <repo> fetch origin   # a --single-branch clone needs: git -C <repo> fetch origin share-penspin-handoff-20261201:refs/remotes/origin/share-penspin-handoff-20261201
+git -C <repo> show origin/share-penspin-handoff-20261201:tasks/pen_spin/training/handoff_20261201/training_workspace.tar.gz > training_workspace.tar.gz
 shasum -a 256 training_workspace.tar.gz   # b96ca00b46b136fa7d323c79833844048869d4815f2f6f6917193f362e5d8b76
-tar -xzf training_workspace.tar.gz         # -> orcahand_training_workspace/
+tar -xzf training_workspace.tar.gz         # -> <scratch>/orcahand_training_workspace/
 (cd orcahand_training_workspace && python verify_handoff.py)   # team check; run it BEFORE the overlay (see below)
 
-# 2. The overlay
+# 2. The overlay (writes only inside <scratch>/orcahand_training_workspace)
 bash <release>/overlay/apply_overlay.sh --check orcahand_training_workspace   # dry run
 bash <release>/overlay/apply_overlay.sh orcahand_training_workspace           # apply (safe to repeat)
 
-# 3. Smoke test (CPU, about 1 min)
+# 3. Smoke test (CPU, about 1 min; run from <scratch>, so a --save file also lands there)
 python <release>/overlay/smoke_test.py --workspace orcahand_training_workspace
 ```
 
@@ -117,7 +130,7 @@ The release's own scripts run against the patched workspace with these arguments
 | Script | How to point it at the workspace | Tested here |
 |---|---|---|
 | `../rollouts/tools/make_traces.py` | `--wuji-root <ws>/tasks/reorient/wuji-mjlab --reports <ws>/tasks/pen_spin/training/sim2real_20261130_v3/reports --out <dir>` | yes: `nominal_seed7`, `stress_seed3` and `stress_seed4` identical to `../rollouts/` (max abs diff 0) |
-| `../docs/tools/dump_io.py` | run with the working directory `<ws>/tasks/reorient/wuji-mjlab`; `--ckpt`, `--out <dir>` | yes: golden trace identical to `../docs/golden_trace_play.npz`; the reference command was rebuilt with identical arrays |
+| `../docs/tools/dump_io.py` | `--wuji-mjlab <ws>/tasks/reorient/wuji-mjlab` (or run with that working directory), `--out <dir>`; `--ckpt` defaults to `../policy/model_10000.pt` | yes: golden trace identical to `../docs/golden_trace_play.npz`; the reference command was rebuilt with identical arrays |
 | `../policy/verify_export.py`, `../policy/export_policy.py` | `--wuji-mjlab <ws>/tasks/reorient/wuji-mjlab` (verify), `--wuji-src <ws>/tasks/reorient/wuji-mjlab/src --out <dir>` (export) | not run: `verify_export.py` writes next to itself, and `export_policy.py` writes to `../policy/` unless `--out` is given |
 | `../demonstration/tools/export_demonstration.py` | run with the working directory `<ws>/tasks/reorient/wuji-mjlab`; it reads the clip from `../demonstration/reference/` | not run: it writes into `../demonstration/` |
 | `../rollouts/tools/align_lab_log.py` | does not need the workspace (numpy only) | n/a |
@@ -125,7 +138,7 @@ The release's own scripts run against the patched workspace with these arguments
 ## 4. Training with this task
 
 `params/env.yaml` of the run equals the task's training config plus one command-line override, the one tag `ftA`
-uses in `cloud/run_ft.sh`. With it, 40% of training resets hold frame 0 for 0.5–3.0 s; the task default is 15%:
+uses in `cloud/run_ft.sh` (internal, not shipped; provenance only). With it, 40% of training resets hold frame 0 for 0.5–3.0 s; the task default is 15%:
 
 ```bash
 cd <ws>/tasks/reorient/wuji-mjlab
@@ -134,12 +147,13 @@ python scripts/train/train_rsl_rl.py --task OrcaHandV1_PenSpin_Lab20261130v3n8_C
 ```
 
 `smoke_test.py`'s config check shows that this single line is the only difference. The play config sets its own
-hold (probability 1.0, exactly 1.0 s), and so do the stress runs of `make_traces.py` and the GPU evaluation scripts.
+hold (probability 1.0, exactly 1.0 s), and so do the stress runs of `make_traces.py` and the GPU evaluation scripts (internal, not shipped; provenance
+only).
 The override therefore changes neither the play episode nor the release's traces. The launcher
 also sets three fields at run time: `seed` (= agent seed 42) and `scene.terrain.num_envs` / `env_spacing`, which
-mjlab copies from `scene`. ftA started from `init_v3n_7500/model_7500.pt`, which was trained from scratch on
-`OrcaHandV1_PenSpin_Lab20261130v3n_Clip2_DR`. That checkpoint is not in this release. The released checkpoint is ftA's iteration 10000, after 2,500 fine-tuning
-iterations. Large GPU evaluations from source 0.8 s:
+mjlab copies from `scene`. ftA started from `init_v3n_7500/model_7500.pt` (internal, not shipped; provenance only), which was trained from
+scratch on `OrcaHandV1_PenSpin_Lab20261130v3n_Clip2_DR`. The released checkpoint is ftA's iteration 10000, after
+2,500 fine-tuning iterations. Large GPU evaluations from source 0.8 s:
 
 - Stress test (full DR plus disturbances, 2048 episodes): ftA 10000 reached 47.0% [44.9, 49.2], against 38.7% for
   v3n 7500.
@@ -161,7 +175,7 @@ re-measured here.
 4. **Stale status text in the team tarball**: `README_HANDOFF.md` and `HANDOFF_MANIFEST.json` say "candidate
    references only; no training started". That was true on 2026-12-01. This policy was trained afterwards.
 5. **Platform**: ftA was trained on RunPod (Linux, CUDA builds torch 2.7.1+cu126 and warp-lang 1.19.0+cu12,
-   mujoco 3.11.0, mjlab 1.6.0, rsl-rl-lib 5.4.2; `cloud/setup_pod.sh`). Its evaluation ran on GPU. The smoke test
+   mujoco 3.11.0, mjlab 1.6.0, rsl-rl-lib 5.4.2; `cloud/setup_pod.sh`, internal, not shipped; provenance only). Its evaluation ran on GPU. The smoke test
    and the release traces are CPU runs (macOS arm64). They reproduce each other exactly, but GPU and CPU physics
    are not bit-identical.
 6. **Deploy tooling on the team branch is set up for an older policy.** As it stands, it would not export a correct
@@ -182,3 +196,18 @@ re-measured here.
 ```bash
 cd <release>/overlay && shasum -a 256 -c SHA256SUMS
 ```
+
+## 7. Licence
+
+wuji-mjlab (`tasks/reorient/wuji-mjlab`) is licensed under the Apache License 2.0. `LICENSE.wuji-mjlab` and
+`NOTICE.wuji-mjlab` in this folder are byte-identical copies of its `LICENSE` and `NOTICE`.
+
+`pyproject.toml` and `config/.../__init__.py` are modified files of wuji-mjlab (Apache-2.0); `pyproject.toml` adds
+3 package-data globs, `__init__.py` adds the V3/v3n8 registration loop. Their full paths are
+`tasks/reorient/wuji-mjlab/pyproject.toml` and
+`tasks/reorient/wuji-mjlab/src/wuji_mjlab/tasks/pen_spin/config/orcahand_v1_lab20261130/__init__.py`. Compared
+with the team tarball's copies (sha256 in the `team_tarball_sha256` column of `OVERLAY_FILES.tsv`),
+`pyproject.toml` only adds the 3 globs and `__init__.py` only adds the loop and its `from pathlib import Path`
+import. The two files carry no change notice of their own because they must stay byte-identical to the training
+bundle (`apply_overlay.sh` checks them against `training_snapshot_wuji-mjlab.sha256`); this section is that notice.
+

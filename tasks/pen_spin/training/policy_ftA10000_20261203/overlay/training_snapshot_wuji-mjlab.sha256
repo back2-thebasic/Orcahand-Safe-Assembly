@@ -1,5 +1,5 @@
 # sha256 of every file under tasks/reorient/wuji-mjlab (logs/, __pycache__/, *.egg-info excluded) in the workspace
-# bundle that trained ftA on RunPod (cloud/penspin_bundle.tar.gz, made 2026-12-03 02:20 PST, before run 2026-12-03_10-32-53_ftA started).
+# bundle that trained ftA on RunPod (cloud/penspin_bundle.tar.gz, internal, not shipped; provenance only; made 2026-12-03 02:20 PST, before run 2026-12-03_10-32-53_ftA started).
 # The v3o/v3d/v3s data and the v3n clip4/clip2_clip4 recipes of that bundle are left out: they are not needed for this policy.
 # Paths are relative to the workspace root (orcahand_training_workspace). apply_overlay.sh checks the patched workspace against this list.
 d4091195618e404a29ef5f75fbae6ede60f30b4dfcb3c1797f44af9e840f9c12  tasks/reorient/wuji-mjlab/.gitmodules

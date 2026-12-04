@@ -12,6 +12,15 @@ lab clock with known, injected deviations, runs align_lab_log.py on them and che
     bundle ctrl_range_rad) instead of the profile command range; pen_true is NaN as on the real hand.
   variant B ("twin"): the same without the stall, the clamp mismatch and the bias; pen_true present.
 
+Both must pass the input checks. Then the input checks are tested on edited copies of log A, each of which must make
+align_lab_log.py warn, write nothing and exit with status 3 (and run with --force, recording the failure):
+  clip658     frames stretched to 0..657, as from a bundle with the old 658-frame clip_002 (M1); also run as a
+              subprocess to check the real exit status
+  clip601     frames squeezed to 0..600: the run completes (DONE) on frame 600, a clip of the wrong length
+  start pose  thumb_pip +8 deg on every row: the hand is not at the v3n8 start pose at HOLD entry; passes with
+              --hold-pose-tol-deg 10
+  whole HOLD  --hold-pose-ticks 0 on the unedited log A fails, because the policy moves the hand during the hold
+
 With --deploy-src (a checkout or `git archive` of tasks/pen_spin/deploy from branch share-penspin-handoff-20261201)
 the log is written with the deploy's own `Log` class and targets come from its `ActionMap`; without it, an
 identical local replica of both is used (float64 arrays from np.asarray(rows, dtype=float64), np.savez_compressed).
@@ -19,7 +28,10 @@ identical local replica of both is used (float64 arrays from np.asarray(rows, dt
 from __future__ import annotations
 
 import argparse
+import contextlib
 import importlib.util
+import io
+import subprocess
 import sys
 import tempfile
 from pathlib import Path
@@ -179,6 +191,81 @@ def check(cond, msg):
   return bool(cond)
 
 
+def run_align(argv):
+  """align.main with stderr captured: (exit status, summary or None, stderr text)."""
+  err = io.StringIO()
+  with contextlib.redirect_stderr(err):
+    try:
+      return 0, align.main(argv), err.getvalue()
+    except SystemExit as e:
+      return e.code, None, err.getvalue()
+
+
+def edited_log(src, dst, *, frame_scale=None, joint_offset_deg=None):
+  """Copy of a synthetic log with the POLICY/DONE frames rescaled and/or one joint offset on every row."""
+  with np.load(src) as d:
+    data = {k: d[k].copy() for k in d.files}
+  if frame_scale is not None:
+    pol = data['state'] != STATE_CODES['hold']
+    data['frame'][pol] = np.rint(data['frame'][pol] * frame_scale)
+  if joint_offset_deg is not None:
+    k, deg = joint_offset_deg
+    data['qpos'][:, k] += np.radians(deg)
+  np.savez_compressed(dst, **data)
+  return dst
+
+
+def input_check_cases(out, trace):
+  """Logs that do not come from a v3n8 bundle, or do not start at its first pose, are refused unless --force."""
+  ok = True
+  base = out / 'synthetic_lab_log_A.npz'
+  common = ['--trace', str(trace), '--ref-trace', str(trace), '--quiet']
+  stop = align.EXIT_INPUT_CHECK
+  print('--- input checks')
+  # Old 658-frame clip_002 (M1): frames run past 630.
+  p = edited_log(base, out / 'clip658_log.npz', frame_scale=657 / 630)
+  pre = out / 'clip658'
+  code, s, err = run_align([str(p), '--out-prefix', str(pre)] + common)
+  ok &= check(code == stop and s is None and 'WARNING [clip, M1]' in err and 'reaches 657' in err
+              and 'OrcaHandV1_PenSpin_Lab20261130v3n8_Clip2_DR' in err and not Path(f'{pre}_summary.json').exists(),
+              f"clip658: exit {code}, nothing written, warning: {(err.splitlines() or [''])[0][:110]}...")
+  cli = subprocess.run([sys.executable, '-B', str(HERE / 'align_lab_log.py'), str(p), '--out-prefix', str(pre)]
+                       + common, capture_output=True, text=True)
+  ok &= check(cli.returncode == stop and 'WARNING [clip, M1]' in cli.stderr,
+              f'clip658 as a subprocess: exit status {cli.returncode}')
+  code, s, err = run_align([str(p), '--out-prefix', str(pre), '--force'] + common)
+  ic = (s or {}).get('input_checks', {})
+  ok &= check(code == 0 and ic.get('forced') and ic.get('issues') == ['clip'] and ic['clip']['frame_max'] == 657
+              and s['alignment']['policy_unmatched_outside_v3n8_frames'] > 0 and Path(f'{pre}_summary.json').exists(),
+              f"clip658 --force: aligned, issues {ic.get('issues')}, "
+              f"{(s or {}).get('alignment', {}).get('policy_unmatched_outside_v3n8_frames')} POLICY rows beyond frame "
+              '630 left unmatched (not clipped)')
+  # A clip of the wrong length that stays within 0..630: the run completes on frame 600.
+  p = edited_log(base, out / 'clip601_log.npz', frame_scale=600 / 630)
+  code, s, err = run_align([str(p), '--out-prefix', str(out / 'clip601')] + common)
+  ok &= check(code == stop and 'WARNING [clip, M1]' in err and '(DONE) on frame 600, not on 630' in err,
+              f'clip601 (DONE on frame 600): exit {code}')
+  # Hand not at the v3n8 start pose: thumb_pip +8 deg.
+  p = edited_log(base, out / 'startpose_log.npz', joint_offset_deg=(2, 8.0))
+  code, s, err = run_align([str(p), '--out-prefix', str(out / 'startpose')] + common)
+  ok &= check(code == stop and 'WARNING [start pose]' in err and 'thumb_pip +8.' in err and 'M1' in err,
+              f'start pose thumb_pip +8 deg: exit {code}')
+  code, s, err = run_align([str(p), '--out-prefix', str(out / 'startpose'), '--hold-pose-tol-deg', '10'] + common)
+  ok &= check(code == 0 and s['input_checks']['passed'], f'start pose thumb_pip +8 deg with --hold-pose-tol-deg 10: '
+              f"passes (max {s and s['input_checks']['start_pose']['max_abs_deg']} deg)")
+  code, s, err = run_align([str(p), '--out-prefix', str(out / 'startpose'), '--force'] + common)
+  sp = (s or {}).get('input_checks', {}).get('start_pose', {})
+  ok &= check(code == 0 and s['input_checks']['forced'] and sp.get('joints_over_tol') == ['thumb_pip']
+              and abs(sp['lab_minus_ref0_deg']['thumb_pip'] - 8.0) < 0.5,
+              f"start pose --force: aligned, over tolerance {sp.get('joints_over_tol')} "
+              f"({sp.get('lab_minus_ref0_deg', {}).get('thumb_pip')} deg)")
+  # The whole-HOLD median is not a start-pose test: it fails even on the unedited synthetic log.
+  code, s, err = run_align([str(base), '--out-prefix', str(out / 'wholehold'), '--hold-pose-ticks', '0'] + common)
+  ok &= check(code == stop and 'WARNING [start pose]' in err,
+              f'--hold-pose-ticks 0 (whole HOLD) flags even the replayed sim run: exit {code}')
+  return ok
+
+
 def main():
   out = args.keep or Path(tempfile.mkdtemp(prefix='align_test_'))
   out.mkdir(parents=True, exist_ok=True)
@@ -193,6 +280,10 @@ def main():
                    + (['--plot'] if args.plot else []))
     a, tm, pen, age, jh = s['alignment'], s['timing'], s['pen'], s['pen_age'], s['joints']['hold']
     print(f'--- variant {variant}: injected {truth}')
+    ic = s['input_checks']
+    ok &= check(ic['passed'] and ic['clip']['frame_max'] == 630 and ic['start_pose']['max_abs_deg'] < 5.0,
+                f"input checks pass: frames {ic['clip']['frame_min']}..{ic['clip']['frame_max']}, start pose max "
+                f"|lab - ref frame 0| {ic['start_pose']['max_abs_deg']} deg")
     ok &= check(a['hold_matched'] == 49 and a['hold_unmatched'] == truth['n_hold'] - 49,
                 f"HOLD alignment from the start: matched {a['hold_matched']}, unmatched {a['hold_unmatched']}")
     ok &= check(a['policy_unmatched'] == 0, f"all POLICY rows matched by frame ({a['policy_matched']})")
@@ -243,6 +334,7 @@ def main():
     ok &= check(s['alignment']['policy_unmatched'] > 0 and s['pen']['policy']['lab_vs_ref_pos_cm']['n'] > 0,
                 f"failed trace {failed[0].name}: {s['alignment']['policy_unmatched']} POLICY rows past its end are "
                 'unmatched, reference metrics still computed')
+  ok &= input_check_cases(out, args.trace)
   print('ALL PASS' if ok else 'SOME CHECKS FAILED')
   return 0 if ok else 1
 
