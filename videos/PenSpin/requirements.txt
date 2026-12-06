@@ -1,0 +1,7 @@
+mjlab==1.6.0
+mujoco==3.11.0
+torch==2.7.1
+warp-lang==1.19.0
+gym==0.26.2
+omegaconf>=2.3,<3
+PyYAML>=6,<7
